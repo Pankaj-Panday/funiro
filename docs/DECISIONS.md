@@ -1,0 +1,82 @@
+# Decisions
+
+Each entry records what was decided, what else was considered, and why. Newest last.
+
+## 1. Next.js App Router, Server Components by default
+
+**Context:** the store started as a Vite single-page app with React Router.
+
+**Decision:** port it to the Next.js App Router. Pages are Server Components, and `"use client"` is kept to the small interactive leaves: forms, the cart and wishlist buttons, and carousels.
+
+**Alternatives:**
+
+- Keep the Vite SPA and add a separate API server. That means two deployments, and product pages render in the browser, which is weaker for SEO and first load.
+- Next.js Pages Router. It's stable but legacy, and it has no Server Components or Server Actions.
+
+**Why:** product and shop pages arrive as HTML with their data already in place, forms can submit to Server Actions without hand-written API routes, and the whole app is one deployment. The trade-off is learning where the server/client boundary sits, and keeping browser-only state (the cart) out of server code.
+
+## 2. Shop filters and sorting live in the URL
+
+**Decision:** the shop's search, category, color, rating, price, sort, page size and view are search params. The server parses and validates them (`lib/shop/shop-filters.ts`) and renders the filtered list. The controls only update the URL.
+
+**Alternatives:**
+
+- React state or Context, as the Vite version did. The result can't be shared or bookmarked, and refreshing loses it.
+- Fetching filtered results from the browser. It needs a loading state for every change and duplicates the server's work.
+
+**Why:** a filtered view is a link you can share, the back button steps through filter changes, and the first render is already filtered. Invalid params fall back to defaults instead of breaking the page.
+
+## 3. Product pages are statically generated
+
+**Decision:** `app/product/[id]` uses `generateStaticParams` to build every product page at build time, with `generateMetadata` for titles and descriptions.
+
+**Alternatives:** render on every request, or render in the browser.
+
+**Why:** product pages are the most visited and change rarely, so serving prebuilt HTML is fastest and best for SEO. Once products move to the database, this becomes incremental regeneration, so edits appear without a full rebuild.
+
+## 4. Zustand for the cart and wishlist
+
+**Decision:** the cart and wishlist are Zustand stores, saved to `localStorage` with Zustand's `persist` middleware and synced across tabs through the `storage` event.
+
+**Alternatives:**
+
+- Context with `useReducer`, as the Vite version did. Every consumer re-renders on any change, and saving to storage is hand-written.
+- A custom store on `useSyncExternalStore`. It was tried first, but it was more code to explain for the same result.
+- Redux Toolkit. Too much setup for two small stores.
+
+**Why:** components subscribe only to the state they read, so a wishlist change never re-renders the cart, and persistence is a few lines. The browser's copy is only for guests: prices and stock in it are display hints, and once orders go through the server, it will recalculate both.
+
+## 5. React Hook Form with Zod for forms
+
+**Decision:** checkout uses React Hook Form with a Zod schema (`lib/checkout/checkout-schema.ts`) through `zodResolver`.
+
+**Alternatives:**
+
+- Controlled inputs with hand-written validation. It re-renders on every keystroke, and the rules end up scattered.
+- Formik. It re-renders the form on every change, and schema validation needs an adapter.
+- Native HTML validation only. It can't express rules like Indian pincodes or mobile numbers, and the server can't reuse it.
+
+**Why:** one schema defines the rules, the TypeScript type (`z.infer`) and the error messages, and the same schema validates the order on the server. Inputs stay uncontrolled, so typing doesn't re-render the form.
+
+## 6. Tailwind CSS v4 and shadcn/ui on Base UI
+
+**Decision:** replace the Vite app's CSS Modules with Tailwind v4. Design tokens (colors, type scale, spacing) are defined once in `app/globals.css`. Accessible primitives (select, sheet, tabs, radio group) come from shadcn/ui on Base UI.
+
+**Alternatives:**
+
+- Keep CSS Modules. Values were repeated per file, with no shared tokens.
+- A full component library like MUI or Chakra. Its look is harder to make match the brand, and it adds weight.
+
+**Why:** tokens live in one place, styles sit next to the markup, and shadcn copies the component source into the repo, so it can be changed freely. Buttons use a fixed set of variants, so hover and press behave the same everywhere.
+
+## 7. Pre-commit hooks for fast feedback, CI as the gate
+
+**Decision:** Husky runs lint-staged before every commit: ESLint (with `--fix`) and Prettier on the staged files only. GitHub Actions runs the full lint, format check, typecheck and build on every push.
+
+**Alternatives:**
+
+- CI only. Mistakes show up minutes later, after the push.
+- Hooks only. They can be skipped (`--no-verify`) and only run on machines where `npm install` set them up, so they can't be the guarantee.
+- Running the typecheck and build in the hook. Thorough, but every commit would take as long as a build.
+
+**Why:** the hook catches cheap mistakes in seconds and fixes formatting automatically, and CI is the check nobody can skip. Slow checks stay in CI so committing stays fast.

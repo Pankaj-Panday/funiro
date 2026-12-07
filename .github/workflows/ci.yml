@@ -1,0 +1,28 @@
+name: CI
+
+# Every push, on any branch. PRs show the result of their branch's latest push.
+on: push
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: 0 # git hooks are for local commits only
+      # prisma generate reads it but never connects, so any well-formed URL works
+      DATABASE_URL: mongodb://localhost:27017/funiro
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm run build
