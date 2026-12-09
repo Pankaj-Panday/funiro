@@ -1,40 +1,30 @@
-import Image from "next/image";
-import Link from "next/link";
-
 import { categories } from "@/constants/homepage/homepage";
+
+import CategoryCard from "./category-card";
 
 export default function Categories() {
   return (
-    <section className="mt-14">
-      <div className="content-container">
-        <h2 className="text-heading text-ink text-center font-semibold">Browse The Range</h2>
+    <section className="mt-20">
+      <div className="content-container flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-12">
+        <div>
+          <p className="text-primary text-sm font-semibold tracking-[3px] uppercase">
+            Shop by Room
+          </p>
+          <h2 className="text-heading text-ink mt-2 font-semibold">Browse The Range</h2>
+        </div>
 
-        <p className="text-ink-muted mt-2 text-center text-xl">
+        <p className="text-ink-muted max-w-sm text-lg md:text-right">
           Furniture for every room, made from solid wood and built to last.
         </p>
-
-        <div className="mt-[3.8rem] flex flex-wrap justify-center gap-6">
-          {categories.map((category) => (
-            <div key={category.name} className="w-4/5 min-w-68 md:w-[30%]">
-              <Link href="/shop" className="block overflow-hidden rounded-[10px]">
-                <Image
-                  src={category.img}
-                  alt={category.name}
-                  width={500}
-                  height={650}
-                  className="h-full w-full object-cover transition-transform duration-200 ease-out hover:scale-105"
-                />
-              </Link>
-
-              <h3 className="text-subheading mt-3 text-center font-bold md:mt-7.5">
-                <Link href="/shop" className="text-ink">
-                  {category.name}
-                </Link>
-              </h3>
-            </div>
-          ))}
-        </div>
       </div>
+
+      <ul className="lg:content-container mt-10 flex snap-x snap-mandatory scroll-px-[4%] scrollbar-none gap-4 overflow-x-auto px-[4%] pb-2 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+        {categories.map((category, index) => (
+          <li key={category.name} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-auto">
+            <CategoryCard category={category} number={index + 1} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

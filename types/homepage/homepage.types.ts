@@ -9,3 +9,8 @@ export interface ExploreSlide {
   id: number;
   image: string;
 }
+
+export interface Category {
+  name: string;
+  img: string;
+}
