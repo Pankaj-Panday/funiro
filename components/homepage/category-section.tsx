@@ -10,7 +10,7 @@ export default function Categories() {
         <h2 className="text-heading text-ink text-center font-semibold">Browse The Range</h2>
 
         <p className="text-ink-muted mt-2 text-center text-xl">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+          Furniture for every room, made from solid wood and built to last.
         </p>
 
         <div className="mt-[3.8rem] flex flex-wrap justify-center gap-6">

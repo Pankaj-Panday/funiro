@@ -44,7 +44,7 @@ export default function OrderSummary({ control, items, totals, submitting }: Pro
         <div className="flex items-center justify-between">
           <dt>Shipping</dt>
           <dd className="font-light">
-            <FormatPrice price={totals.shipping} />
+            {totals.shipping === 0 ? "Free" : <FormatPrice price={totals.shipping} />}
           </dd>
         </div>
         <div className="flex items-center justify-between">

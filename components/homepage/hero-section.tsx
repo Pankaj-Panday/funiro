@@ -12,12 +12,12 @@ export default function HeroSection() {
           </h1>
 
           <p className="text-ink mb-8 text-lg leading-6 font-medium sm:leading-[1.3]">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec
-            ullamcorper mattis.
+            Solid sheesham and mango wood, shaped by hand in our Ramnagar workshop. Furniture made
+            to be lived with, for years.
           </p>
 
           <ButtonLink href="/shop" size="none" className="px-[4.2rem] py-[1.3rem] text-sm">
-            Buy Now
+            Shop Now
           </ButtonLink>
         </div>
       </div>

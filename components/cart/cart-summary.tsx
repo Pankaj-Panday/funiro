@@ -23,7 +23,7 @@ export default function CartSummary({ totals }: Props) {
         <div className="flex justify-between">
           <dt>Shipping:</dt>
           <dd className="font-normal">
-            <FormatPrice price={shipping} />
+            {shipping === 0 ? "Free" : <FormatPrice price={shipping} />}
           </dd>
         </div>
         <div className="flex items-center justify-between">

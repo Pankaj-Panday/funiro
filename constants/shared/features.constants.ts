@@ -1,22 +1,24 @@
+import { FREE_SHIPPING_THRESHOLD } from "./brand.constants";
+
 export const features = [
   {
     icon: "/assets/shared/trophyIcon.svg",
-    name: "High Quality",
-    description: "Crafted from top materials",
+    name: "Solid Wood",
+    description: "Built to last for years",
   },
   {
     icon: "/assets/shared/warrantyIcon.svg",
-    name: "Warranty Protection",
-    description: "Over 2 years",
+    name: "2-Year Warranty",
+    description: "On every piece",
   },
   {
     icon: "/assets/shared/shippingIcon.svg",
-    name: "Free Shipping",
-    description: "Order over $150",
+    name: "Free Delivery",
+    description: `Above ₹${FREE_SHIPPING_THRESHOLD.toLocaleString("en-IN")}`,
   },
   {
     icon: "/assets/shared/supportIcon.svg",
-    name: "24 / 7 Support",
-    description: "Dedicated support",
+    name: "Real People",
+    description: "Support, Mon–Sat",
   },
 ];
