@@ -15,7 +15,7 @@ type Props = {
 };
 
 const actionHeight = "h-11 sm:h-13 lg:h-16";
-const actionClass = `rounded-[1rem] px-6 text-xl font-normal sm:px-8 ${actionHeight}`;
+const actionClass = `px-6 text-sm sm:px-8 ${actionHeight}`;
 const stepperClass = "h-full w-6 rounded-none px-0 sm:w-8";
 
 export default function ProductPurchase({ product }: Props) {
@@ -77,7 +77,7 @@ export default function ProductPurchase({ product }: Props) {
       <div className="mt-8 flex flex-wrap gap-1.5 lg:gap-5">
         <div
           className={cn(
-            "border-dark flex items-center overflow-hidden rounded-[1rem] border",
+            "border-dark flex items-center overflow-hidden rounded-sm border",
             actionHeight,
           )}
         >

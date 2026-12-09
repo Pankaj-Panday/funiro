@@ -39,7 +39,7 @@ export default function CartContents() {
         {items.length === 0 ? (
           <div className="pt-12 text-center">
             <p>No Items in Cart</p>
-            <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-base">
+            <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-sm">
               Continue Shopping
             </ButtonLink>
           </div>
@@ -53,11 +53,7 @@ export default function CartContents() {
 
             <hr className="border-light" />
 
-            <Button
-              size="none"
-              onClick={clear}
-              className="mt-8 px-8 py-2.75 text-xs tracking-[1px]"
-            >
+            <Button size="none" onClick={clear} className="mt-8 px-8 py-2.75 text-xs">
               Clear All
             </Button>
           </>

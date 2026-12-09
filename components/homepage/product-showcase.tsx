@@ -8,7 +8,7 @@ export default function ProductShowCase() {
 
   return (
     <section className="mt-14">
-      <div className="page-container">
+      <div className="content-container">
         <h2 className="text-heading text-ink text-center font-bold">Our Products</h2>
 
         <ProductGrid products={featuredProducts} />

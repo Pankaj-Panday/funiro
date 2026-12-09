@@ -6,7 +6,7 @@ export default function ShowMoreLink() {
       href="/shop"
       variant="outline-primary"
       size="none"
-      className="mx-auto mt-8 flex w-[15.3rem] rounded-none py-3 text-base font-semibold"
+      className="mx-auto mt-8 flex w-[15.3rem] py-3 text-sm"
     >
       Show More
     </ButtonLink>

@@ -11,7 +11,7 @@ type Props = {
 };
 
 const badgeClass =
-  "text-primary-foreground rounded-[5px] p-1 text-sm sm:grid sm:size-10 sm:place-items-center sm:rounded-full sm:p-0";
+  "text-primary-foreground inline-flex h-6 items-center rounded-sm px-2.5 text-xs font-medium";
 
 export default function ProductList({ products }: Props) {
   return (
@@ -32,28 +32,25 @@ export default function ProductList({ products }: Props) {
             <h3 className="mb-2">
               <Link
                 href={`/product/${product.id}`}
-                className="text-ink text-subheading leading-tight font-semibold"
+                className="text-ink text-subheading font-serif leading-tight font-medium"
               >
-                {product.name.toUpperCase()}
+                {product.name}
               </Link>
             </h3>
 
             <p className="text-muted-foreground mb-2 font-medium">{product.category}</p>
 
             <p className="text-dark/70 mb-2 text-sm">
-              {product.rating > 0 ? `(${product.rating})` : "No rating"}
+              {product.rating > 0 ? `★ ${product.rating}` : "No rating"}
             </p>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex items-baseline gap-2">
+              <FormatPrice price={getEffectivePrice(product)} className="text-ink font-semibold" />
               {product.discountPercent > 0 && (
                 <s>
-                  <FormatPrice price={product.price} className="text-light" />
+                  <FormatPrice price={product.price} className="text-light text-sm font-normal" />
                 </s>
               )}
-              <FormatPrice
-                price={getEffectivePrice(product)}
-                className="text-ink text-xl font-semibold"
-              />
             </div>
           </div>
 
@@ -63,7 +60,7 @@ export default function ProductList({ products }: Props) {
             className="absolute right-3 bottom-3"
           />
 
-          <div className="absolute top-4 left-4 flex gap-1 sm:top-3 sm:right-3 sm:left-auto">
+          <div className="absolute top-4 left-4 flex flex-col items-end gap-2 sm:top-3 sm:right-3 sm:left-auto">
             {product.discountPercent > 0 && (
               <span className={`bg-badge-sale ${badgeClass}`}>-{product.discountPercent}%</span>
             )}

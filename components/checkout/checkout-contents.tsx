@@ -64,7 +64,7 @@ export default function CheckoutContents() {
           has been placed. We&apos;ll send the details to{" "}
           <span className="text-dark">{placedOrder.email}</span>.
         </p>
-        <ButtonLink href="/shop" variant="outline-primary" className="mt-8 h-11 px-8 text-base">
+        <ButtonLink href="/shop" variant="outline-primary" className="mt-8 h-11 px-8 text-sm">
           Continue Shopping
         </ButtonLink>
       </section>
@@ -76,7 +76,7 @@ export default function CheckoutContents() {
       {items.length === 0 ? (
         <div className="pt-12 text-center">
           <p>Your cart is empty, so there&apos;s nothing to check out yet.</p>
-          <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-base">
+          <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-sm">
             Continue Shopping
           </ButtonLink>
         </div>

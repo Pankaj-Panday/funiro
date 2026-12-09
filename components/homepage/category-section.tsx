@@ -6,7 +6,7 @@ import { categories } from "@/constants/homepage/homepage";
 export default function Categories() {
   return (
     <section className="mt-14">
-      <div className="page-container">
+      <div className="content-container">
         <h2 className="text-heading text-ink text-center font-semibold">Browse The Range</h2>
 
         <p className="text-ink-muted mt-2 text-center text-xl">

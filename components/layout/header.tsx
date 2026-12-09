@@ -3,11 +3,10 @@
 import { User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { navItems } from "@/constants/header/header.constants";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import Logo from "../shared/logo";
 import CartIcon from "./cart-icon";
@@ -18,16 +17,20 @@ export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-
-  if (isDesktop && open) {
-    setOpen(false);
-  }
+  // Close the mobile menu when the viewport grows to the desktop layout.
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false);
+    };
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
   return (
     <>
-      <header className="bg-background sticky top-0 z-40">
-        <div className="page-container h-header flex items-center justify-between gap-12.5">
+      <header className="bg-background sticky top-0 z-50">
+        <div className="content-container h-header flex items-center justify-between gap-12.5">
           <Logo />
 
           <div className="hidden w-[62%] justify-between gap-12.5 lg:flex">
@@ -76,7 +79,7 @@ export default function Header() {
       {/* Mobile Menu */}
       <Sheet open={open} onOpenChange={setOpen}>
         <div className="pointer-events-none fixed inset-x-0 top-0 z-50 lg:hidden">
-          <div className="page-container h-header flex items-center justify-end">
+          <div className="content-container h-header flex items-center justify-end">
             <SheetTrigger
               render={
                 <HamburgerIcon
@@ -92,7 +95,7 @@ export default function Header() {
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="w-screen items-center justify-start gap-7.5 overflow-y-auto pt-31.5 data-[side=right]:w-screen data-[side=right]:sm:max-w-120"
+          className="top-header data-[side=right]:top-header h-[calc(100%-var(--header-height))] w-screen items-center justify-start gap-7.5 overflow-y-auto pt-6.5 data-[side=right]:h-[calc(100%-var(--header-height))] data-[side=right]:w-screen data-[side=right]:sm:max-w-120"
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
 

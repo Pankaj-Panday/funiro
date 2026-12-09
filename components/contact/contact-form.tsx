@@ -70,11 +70,7 @@ export default function ContactForm() {
         />
       </div>
 
-      <Button
-        type="submit"
-        size="none"
-        className="rounded-[5px] px-20 py-3.75 text-base font-normal"
-      >
+      <Button type="submit" size="none" className="px-20 py-3.75 text-sm">
         Send
       </Button>
     </form>
