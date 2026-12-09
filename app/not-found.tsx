@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="page-container flex flex-col items-center py-20 text-center sm:py-28 lg:py-32">
+    <section className="content-container flex flex-col items-center py-20 text-center sm:py-28 lg:py-32">
       <div className="text-primary flex items-center gap-2">
         <Compass className="size-4" />
         <span className="text-sm font-medium tracking-wide uppercase">Error 404</span>

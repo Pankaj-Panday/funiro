@@ -16,9 +16,9 @@ export default function WishlistButton({ productId, name, className }: Props) {
   const wishlisted = useWishlist((state) => state.ids.includes(productId));
   const toggle = useWishlist((state) => state.toggle);
 
-  // The solid backing keeps the button readable over any product photo.
+  // The near-solid backing keeps the button readable over any product photo.
   return (
-    <span className={cn("bg-background z-10 rounded-full", className)}>
+    <span className={cn("bg-background/90 z-10 rounded-full", className)}>
       <Button
         variant="ghost"
         size="icon"
@@ -27,7 +27,10 @@ export default function WishlistButton({ productId, name, className }: Props) {
         onClick={() => toggle(productId)}
         className="rounded-full"
       >
-        <Heart className={cn("size-4.5", wishlisted && "fill-primary text-primary")} />
+        <Heart
+          strokeWidth={1.5}
+          className={cn("size-4.5", wishlisted && "fill-primary text-primary")}
+        />
       </Button>
     </span>
   );

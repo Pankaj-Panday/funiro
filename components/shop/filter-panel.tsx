@@ -150,12 +150,7 @@ export default function FilterPanel({ filters, options, onChange }: Props) {
           onChange={(e) => handleSearch(e.target.value)}
           className="border-light placeholder:text-light focus-visible:border-primary focus-visible:ring-primary/30 h-10 w-52 rounded-[7px]"
         />
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleReset}
-          className="h-10 rounded-[7px] px-6 text-xs tracking-[2px] uppercase"
-        >
+        <Button type="button" variant="outline" onClick={handleReset} className="h-10 px-6 text-xs">
           Reset filters
         </Button>
       </div>

@@ -25,7 +25,7 @@ export default function WishlistContents({ products }: Props) {
       ) : (
         <div className="text-center">
           <p>Wishlist is empty</p>
-          <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-base">
+          <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-sm">
             Continue Shopping
           </ButtonLink>
         </div>

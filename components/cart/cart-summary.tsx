@@ -39,7 +39,7 @@ export default function CartSummary({ totals }: Props) {
           href="/checkout"
           variant="outline"
           size="none"
-          className="mx-auto mt-12 flex w-4/5 rounded-[1rem] py-3.5 text-xl font-normal"
+          className="mx-auto mt-12 flex w-4/5 py-3.5 text-sm"
         >
           Check out
         </ButtonLink>

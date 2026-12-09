@@ -8,19 +8,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-poppins);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-serif: var(--font-fraunces);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -78,53 +66,40 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --background: #fcfaf7;
+  --foreground: #231f1a;
+  --card: #fcfaf7;
+  --card-foreground: #231f1a;
+  --popover: #fcfaf7;
+  --popover-foreground: #231f1a;
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: #f4efe8;
+  --secondary-foreground: #231f1a;
+  --muted: #f4efe8;
+  --muted-foreground: #7a7168;
+  --accent: #f4efe8;
+  --accent-foreground: #231f1a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: #e8e1d8;
+  --input: #e8e1d8;
+  --ring: #b9ad9f;
+  --radius: 0.25rem;
 
-  --primary: #b98f32;
-  --primary-active: #9e792a;
+  --primary: #a8802b;
+  --primary-active: #8c6a22;
 
-  --light: #9f9f9f;
-  --dark: #000000;
+  --light: #8a8178;
+  --dark: #231f1a;
   --cream: #faf3ea;
   --cream-light: #fcf8f3;
   --peach: #fff3e3;
-  --surface: #f4f5f7;
-  --ink: #3a3a3a;
-  --ink-muted: #616161;
-  --badge-sale: #e97171;
-  --badge-new: #2ec1ac;
+  --surface: #f4efe8;
+  --ink: #231f1a;
+  --ink-muted: #6b635a;
+  --badge-sale: #c4553f;
+  --badge-new: #4f7a5a;
   --star: #f8c90f;
-  --body: #313131;
+  --body: #3a342e;
 
   --header-height: 100px;
 }
@@ -148,19 +123,6 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -172,6 +134,12 @@
   }
   html {
     @apply font-sans;
+  }
+  /* headings use the serif; weights still come from each heading's classes */
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
   }
   /* every rem-based size scales from here, so pages don't set their own responsive font sizes */
   @media (width < 64rem) {
@@ -188,8 +156,4 @@
 
 @utility content-container {
   @apply mx-auto w-[92%] max-w-310 lg:w-[82%];
-}
-
-@utility page-container {
-  @apply mx-auto w-[92%] max-w-7xl lg:w-[calc(82%+40px)];
 }

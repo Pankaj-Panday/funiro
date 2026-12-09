@@ -102,7 +102,7 @@ export default function OrderSummary({ control, items, totals, submitting }: Pro
         variant="outline"
         size="none"
         disabled={submitting}
-        className="mx-auto flex w-[45%] min-w-56 rounded-[10px] px-12 py-4 text-xl font-normal"
+        className="mx-auto flex w-[45%] min-w-56 px-12 py-4 text-sm"
       >
         Place order
       </Button>

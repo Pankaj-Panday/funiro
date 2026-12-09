@@ -19,11 +19,7 @@ export default function ExploreSection() {
             Our designer already made a lot of beautiful prototype of rooms that inspire you.
           </p>
 
-          <ButtonLink
-            href="/shop"
-            size="none"
-            className="mt-6 min-w-44 rounded-none px-9 py-3 text-base font-semibold"
-          >
+          <ButtonLink href="/shop" size="none" className="mt-6 min-w-44 px-9 py-3 text-sm">
             Explore More
           </ButtonLink>
         </div>

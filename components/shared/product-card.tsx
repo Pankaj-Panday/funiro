@@ -10,61 +10,61 @@ type Props = {
   product: Product;
 };
 
+const badgeClass =
+  "text-primary-foreground inline-flex h-6 items-center rounded-sm px-2.5 text-xs font-medium";
+
 export default function ProductCard({ product }: Props) {
   const { id, name, category, price, rating, discountPercent, isNew, thumbnail } = product;
 
   const effectivePrice = getEffectivePrice(product);
 
   return (
-    <div className="h-full w-full">
-      <div className="relative h-75 w-full overflow-hidden sm:h-60">
+    <div className="group h-full w-full">
+      <div className="relative aspect-[4/5] w-full overflow-hidden">
         <Image
           src={thumbnail}
           alt={name}
           fill
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
         />
 
         <WishlistButton productId={id} name={name} className="absolute top-2 left-2" />
 
-        {discountPercent > 0 && (
-          <span className="bg-badge-sale text-primary-foreground absolute top-2 right-2 grid size-12 place-items-center rounded-full text-sm font-medium">
-            -{discountPercent}%
-          </span>
-        )}
-
-        {isNew && (
-          <span className="bg-badge-new text-primary-foreground absolute top-16 right-2 grid size-12 place-items-center rounded-full text-sm font-medium">
-            New
-          </span>
+        {(discountPercent > 0 || isNew) && (
+          <div className="absolute top-2 right-2 flex flex-col items-end gap-2">
+            {discountPercent > 0 && (
+              <span className={`bg-badge-sale ${badgeClass}`}>-{discountPercent}%</span>
+            )}
+            {isNew && <span className={`bg-badge-new ${badgeClass}`}>New</span>}
+          </div>
         )}
       </div>
 
-      <div className="bg-surface p-4 pb-7.5">
+      <div className="px-0.5 pt-3.5 pb-2">
         <h4>
           <Link
             href={`/product/${id}`}
-            className="text-ink mb-2 block text-xl leading-[1.2] font-semibold"
+            className="text-ink mb-1 block font-serif text-xl leading-[1.2] font-medium"
           >
-            {name.toUpperCase()}
+            {name}
           </Link>
         </h4>
 
-        <div className="text-muted-foreground mb-2 flex items-center justify-between text-base font-medium">
+        <div className="text-muted-foreground mb-2 flex items-center justify-between text-sm">
           <span>{category}</span>
 
-          <span className="text-dark/70 text-sm font-normal">
-            {rating > 0 ? `(${rating})` : "No rating"}
+          <span className="text-muted-foreground text-xs">
+            {rating > 0 ? `★ ${rating}` : "No rating"}
           </span>
         </div>
 
-        <div className="flex items-center justify-between">
-          <FormatPrice price={effectivePrice} className="text-ink text-xl font-semibold" />
+        <div className="flex items-baseline gap-2">
+          <FormatPrice price={effectivePrice} className="text-ink font-semibold" />
 
           {discountPercent > 0 && (
             <s>
-              <FormatPrice price={price} className="text-light text-base font-normal" />
+              <FormatPrice price={price} className="text-light text-sm font-normal" />
             </s>
           )}
         </div>

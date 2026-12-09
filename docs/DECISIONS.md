@@ -80,3 +80,23 @@ Each entry records what was decided, what else was considered, and why. Newest l
 - Running the typecheck and build in the hook. Thorough, but every commit would take as long as a build.
 
 **Why:** the hook catches cheap mistakes in seconds and fixes formatting automatically, and CI is the check nobody can skip. Slow checks stay in CI so committing stays fast.
+
+## 8. Design direction: editorial refinement of the existing look
+
+**Context:** the site was ported from a learning project. It worked, but read as generic: cool grey cards, uppercase product names, bright teal and coral badges, and nine font weights loaded.
+
+**Decision:** keep the layout, the gold primary and Poppins for body text, and refine the rest towards a furniture catalogue:
+
+- Fraunces, a serif, for headings and product names
+- warm neutrals instead of cool greys
+- earthy badge colors (terracotta and sage) that suit the gold
+- taller product images (4:5), with no grey box behind the card text
+- nearly square corners, and uppercase letter-spaced buttons
+- slow, calm motion
+
+**Alternatives:**
+
+- A light polish: warm neutrals, rounder corners, Poppins only. Safe, but it still looks like a template.
+- A softer, rounder look with a second brand color (forest green) and filled icons. Friendly, but further from the current site, and every radius changes.
+
+**Why:** a serif and larger images are what most signal "premium furniture", and they change little else. The body text, gold and layout stay the same, so existing pages and new features all look like one site.
