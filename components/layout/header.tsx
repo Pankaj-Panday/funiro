@@ -57,7 +57,7 @@ export default function Header() {
               <ul className="flex justify-between gap-3.75">
                 <li>
                   <Link href="#">
-                    <User className="h-5 w-5" />
+                    <User className="size-5" />
                   </Link>
                 </li>
 
@@ -105,7 +105,7 @@ export default function Header() {
             <ul className="flex gap-10.25">
               <li>
                 <SheetClose nativeButton={false} render={<Link href="#" />}>
-                  <User className="h-5 w-5" />
+                  <User className="size-5" />
                 </SheetClose>
               </li>
 

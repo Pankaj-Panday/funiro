@@ -10,7 +10,7 @@ import ExploreCarousel from "./explore-carousel";
 export default function ExploreSection() {
   return (
     <section className="bg-cream-light mt-[4.3rem] py-11">
-      <div className="mx-auto flex w-[95%] max-w-[90rem] flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mx-auto flex w-[95%] max-w-360 flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         {/* Left Content */}
         <div className="w-full lg:w-[42%]">
           <h2 className="text-heading text-ink font-bold">50+ Beautiful rooms inspiration</h2>
@@ -33,7 +33,7 @@ export default function ExploreSection() {
             className="object-cover"
           />
 
-          <div className="bg-background/70 absolute bottom-[6%] left-[6%] px-8 py-8 backdrop-blur-sm">
+          <div className="bg-background/70 absolute bottom-[6%] left-[6%] p-8 backdrop-blur-sm">
             <p className="text-ink-muted mb-2 flex items-center text-sm font-medium">
               <span>01</span>
 
@@ -46,15 +46,15 @@ export default function ExploreSection() {
 
             <Link
               href="/shop"
-              className="bg-primary text-primary-foreground absolute bottom-0 left-full flex h-12 w-12 items-center justify-center"
+              className="bg-primary text-primary-foreground absolute bottom-0 left-full flex size-12 items-center justify-center"
             >
-              <ArrowRight className="h-5 w-5" />
+              <ArrowRight className="size-5" />
             </Link>
           </div>
         </div>
 
         {/* Carousel */}
-        <div className="h-[34rem] w-full max-w-[23.2rem] self-start">
+        <div className="h-136 w-full max-w-[23.2rem] self-start">
           <ExploreCarousel slides={exploreSlides} />
         </div>
       </div>

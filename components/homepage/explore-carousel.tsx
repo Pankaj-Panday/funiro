@@ -44,7 +44,7 @@ export default function ExploreCarousel({ slides }: ExploreCarouselProps) {
         <CarouselContent>
           {slides.map((slide) => (
             <CarouselItem key={slide.id}>
-              <div className="relative h-[34rem] w-full overflow-hidden">
+              <div className="relative h-136 w-full overflow-hidden">
                 <Image src={slide.image} alt="" fill className="object-cover" />
               </div>
             </CarouselItem>
@@ -53,9 +53,9 @@ export default function ExploreCarousel({ slides }: ExploreCarouselProps) {
 
         <button
           onClick={() => api?.scrollNext()}
-          className="bg-background absolute top-1/2 right-4 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full shadow-lg transition hover:scale-105 active:scale-95"
+          className="bg-background absolute top-1/2 right-4 z-20 flex size-12 -translate-y-1/2 items-center justify-center rounded-full shadow-lg transition hover:scale-105 active:scale-95"
         >
-          <ChevronRight className="text-primary h-5 w-5" />
+          <ChevronRight className="text-primary size-5" />
         </button>
       </Carousel>
 
@@ -64,8 +64,8 @@ export default function ExploreCarousel({ slides }: ExploreCarouselProps) {
           <button
             key={index}
             onClick={() => api?.scrollTo(index)}
-            className={`h-[11px] w-[11px] rounded-full transition-all ${
-              current === index ? "bg-primary ring-primary ring-1 ring-offset-8" : "bg-neutral-300"
+            className={`size-[11px] rounded-full transition-all ${
+              current === index ? "bg-primary ring-primary ring-1 ring-offset-8" : "bg-ink-muted/30"
             }`}
           />
         ))}

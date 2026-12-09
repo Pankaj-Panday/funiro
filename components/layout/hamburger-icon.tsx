@@ -18,17 +18,17 @@ export function HamburgerIcon({ open, className, ...props }: HamburgerIconProps)
     >
       <span
         className={cn(
-          "bg-primary h-[3px] w-[25px] rounded transition-all duration-300",
-          open && "-translate-x-[7px]",
+          "bg-primary h-[3px] w-[25px] rounded-sm transition-all duration-300",
+          open && "translate-x-[-7px]",
         )}
       />
 
-      <span className="bg-primary h-[3px] w-[25px] rounded transition-all duration-300" />
+      <span className="bg-primary h-[3px] w-[25px] rounded-sm transition-all duration-300" />
 
       <span
         className={cn(
-          "bg-primary h-[3px] w-[25px] rounded transition-all duration-300",
-          open && "-translate-x-[7px]",
+          "bg-primary h-[3px] w-[25px] rounded-sm transition-all duration-300",
+          open && "translate-x-[-7px]",
         )}
       />
     </button>

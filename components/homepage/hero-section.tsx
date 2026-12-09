@@ -11,7 +11,7 @@ export default function HeroSection() {
             Discover Our <br /> New Collection
           </h1>
 
-          <p className="text-ink mb-8 text-lg leading-6 font-medium sm:leading-[1.3]">
+          <p className="text-ink mb-8 text-lg/6 font-medium sm:leading-[1.3]">
             Solid sheesham and mango wood, shaped by hand in our Ramnagar workshop. Furniture made
             to be lived with, for years.
           </p>

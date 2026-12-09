@@ -19,8 +19,8 @@ export default function ProductCard({ product }: Props) {
   const effectivePrice = getEffectivePrice(product);
 
   return (
-    <div className="group h-full w-full">
-      <div className="relative aspect-[4/5] w-full overflow-hidden">
+    <div className="group size-full">
+      <div className="relative aspect-4/5 w-full overflow-hidden">
         <Image
           src={thumbnail}
           alt={name}

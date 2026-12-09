@@ -12,9 +12,7 @@ export default function FeaturesStrip() {
 
             <div>
               <h2 className="text-foreground mb-0.5 text-xl font-semibold">{feature.name}</h2>
-              <p className="text-muted-foreground text-base leading-normal">
-                {feature.description}
-              </p>
+              <p className="text-muted-foreground text-base/normal">{feature.description}</p>
             </div>
           </div>
         ))}

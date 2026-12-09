@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export default function SetupGallery() {
   return (
     <section className="mx-auto mt-[4.2rem] mb-12.5 w-full max-w-360">
-      <p className="text-ink-muted mb-2 text-center text-xl leading-6 font-semibold">
+      <p className="text-ink-muted mb-2 text-center text-xl/6 font-semibold">
         Share your setup with
       </p>
 
