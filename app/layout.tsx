@@ -5,6 +5,7 @@ import { Fraunces, Poppins } from "next/font/google";
 
 import Footer from "@/components/layout/footer";
 import Header from "@/components/layout/header";
+import MotionProvider from "@/components/shared/motion-provider";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -31,9 +32,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <MotionProvider>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

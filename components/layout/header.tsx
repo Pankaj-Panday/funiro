@@ -40,8 +40,10 @@ export default function Header() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={`font-medium capitalize transition-colors ${
-                        pathname === item.href ? "text-primary" : "text-dark"
+                      className={`after:bg-primary hover:text-primary relative font-medium capitalize transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100 ${
+                        pathname === item.href
+                          ? "text-primary after:scale-x-100"
+                          : "text-dark after:scale-x-0"
                       }`}
                     >
                       {item.label}
@@ -51,11 +53,11 @@ export default function Header() {
               </ul>
             </nav>
 
-            <nav className="text-dark w-[15%] max-lg:w-auto">
+            <nav className="text-dark [&_a:hover]:text-primary w-[15%] max-lg:w-auto [&_a]:transition-colors">
               <ul className="flex justify-between gap-3.75">
                 <li>
                   <Link href="#">
-                    <User className="h-5 w-5" />
+                    <User className="size-5" />
                   </Link>
                 </li>
 
@@ -99,11 +101,11 @@ export default function Header() {
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
 
-          <nav aria-label="secondary">
+          <nav aria-label="secondary" className="[&_a:hover]:text-primary [&_a]:transition-colors">
             <ul className="flex gap-10.25">
               <li>
                 <SheetClose nativeButton={false} render={<Link href="#" />}>
-                  <User className="h-5 w-5" />
+                  <User className="size-5" />
                 </SheetClose>
               </li>
 
@@ -130,7 +132,7 @@ export default function Header() {
                     render={
                       <Link
                         href={item.href}
-                        className={`font-medium capitalize transition-colors ${
+                        className={`hover:text-primary font-medium capitalize transition-colors ${
                           pathname === item.href ? "text-primary" : "text-dark"
                         }`}
                       />

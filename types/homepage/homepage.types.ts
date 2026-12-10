@@ -5,7 +5,14 @@ export interface GalleryImage {
   className: string;
 }
 
-export interface ExploreSlide {
-  id: number;
+export interface RoomIdea {
   image: string;
+  room: string;
+  name: string;
+  story: string;
+}
+
+export interface Category {
+  name: string;
+  img: string;
 }

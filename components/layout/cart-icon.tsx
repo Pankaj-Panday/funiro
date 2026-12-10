@@ -12,7 +12,7 @@ export default function CartIcon() {
 
   return (
     <span className="relative block">
-      <ShoppingCart className="h-5 w-5" />
+      <ShoppingCart className="size-5" />
       <CountBadge count={totalItems} />
     </span>
   );

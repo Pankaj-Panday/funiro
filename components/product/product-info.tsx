@@ -27,7 +27,7 @@ export default function ProductInfo({ product }: Props) {
 
   return (
     <div>
-      <h1 className="text-heading text-dark leading-normal">{name}</h1>
+      <h1 className="text-heading/normal text-dark">{name}</h1>
 
       <p className="mb-2.5 flex items-baseline gap-2.5">
         <FormatPrice price={getEffectivePrice(product)} className="text-subheading font-medium" />

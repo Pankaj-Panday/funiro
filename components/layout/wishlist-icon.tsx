@@ -11,7 +11,7 @@ export default function WishlistIcon() {
 
   return (
     <span className="relative block">
-      <Heart className="h-5 w-5" />
+      <Heart className="size-5" />
       <CountBadge count={count} />
     </span>
   );

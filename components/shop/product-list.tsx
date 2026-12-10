@@ -32,7 +32,7 @@ export default function ProductList({ products }: Props) {
             <h3 className="mb-2">
               <Link
                 href={`/product/${product.id}`}
-                className="text-ink text-subheading font-serif leading-tight font-medium"
+                className="text-ink text-subheading/tight font-serif font-medium"
               >
                 {product.name}
               </Link>

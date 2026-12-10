@@ -2,6 +2,11 @@ import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { MASK_CLASS } from "@/constants/shared/motion.constants";
+
+// Plain CSS so the banner plays before hydration.
+const enter = "animate-in fill-mode-both ease-expo-out motion-reduce:animate-none";
+
 type Props = {
   title: string;
 };
@@ -20,9 +25,17 @@ export default function PageBanner({ title }: Props) {
       <div className="bg-background/40 absolute inset-0 md:hidden" />
 
       <div className="text-dark relative">
-        <h1 className="text-title mb-0.5 font-medium">{title}</h1>
+        <h1 className="text-title mb-0.5 font-medium">
+          <span className={MASK_CLASS}>
+            <span className={`${enter} slide-in-from-bottom-[110%] block delay-150 duration-1100`}>
+              {title}
+            </span>
+          </span>
+        </h1>
 
-        <p className="flex items-center justify-center gap-0.5">
+        <p
+          className={`${enter} fade-in slide-in-from-bottom-5 flex items-center justify-center gap-0.5 delay-350 duration-1000`}
+        >
           <Link href="/" className="hover:text-primary font-medium transition-colors">
             Home
           </Link>
