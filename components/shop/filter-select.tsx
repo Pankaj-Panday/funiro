@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   Select,
   SelectContent,
@@ -12,6 +14,8 @@ type Props<T> = {
   value: T | null;
   items: readonly { label: string; value: T | null }[];
   onChange: (value: T | null) => void;
+  // Shown before the value (muted).
+  prefix?: ReactNode;
   className?: string;
 };
 
@@ -20,6 +24,7 @@ export default function FilterSelect<T extends string | number>({
   value,
   items,
   onChange,
+  prefix,
   className,
 }: Props<T>) {
   return (
@@ -27,16 +32,24 @@ export default function FilterSelect<T extends string | number>({
       <SelectTrigger
         aria-label={label}
         className={cn(
-          "bg-background border-light data-placeholder:text-foreground cursor-pointer rounded-[7px] text-base data-[size=default]:h-10",
+          "bg-background border-border data-placeholder:text-foreground data-popup-open:border-ink hover:border-ink cursor-pointer rounded-sm px-4 text-sm transition-colors data-[size=default]:h-10",
           className,
         )}
       >
-        <SelectValue />
+        {prefix}
+        <SelectValue className="flex-none" />
       </SelectTrigger>
 
-      <SelectContent alignItemWithTrigger={false}>
+      <SelectContent
+        alignItemWithTrigger={false}
+        className="border-border rounded-sm border p-1.5 shadow-sm ring-0"
+      >
         {items.map((item) => (
-          <SelectItem key={item.label} value={item.value} className="cursor-pointer text-base">
+          <SelectItem
+            key={item.label}
+            value={item.value}
+            className="hover:bg-surface focus:bg-surface data-highlighted:bg-surface [&_svg]:text-primary cursor-pointer rounded-xs py-2.5 pr-9 pl-3 text-sm transition-colors"
+          >
             {item.label}
           </SelectItem>
         ))}

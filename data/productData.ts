@@ -34,7 +34,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#18dcff", "#fff200"],
+    colors: ["#b08a5a", "#9aa68a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -74,7 +74,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#7d5fff", "#ff3838"],
+    colors: ["#3b3a38", "#b8654a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -114,7 +114,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#18dcff", "#fff200"],
+    colors: ["#9aa68a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -154,7 +154,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#fff200", "#ff9f1a"],
+    colors: ["#e6dccb", "#b08a5a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -194,7 +194,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#7d5fff", "#ff3838", "#ff9f1a", "#fff200"],
+    colors: ["#3b3a38", "#b8654a", "#b08a5a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -234,7 +234,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#ff9f1a", "#fff200"],
+    colors: ["#b8654a", "#b08a5a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -274,7 +274,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#fff200"],
+    colors: ["#b8654a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -314,7 +314,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#18dcff", "#fff200", "#ff9f1a"],
+    colors: ["#9aa68a", "#e6dccb", "#b08a5a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -354,7 +354,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#18dcff", "#ff9f1a"],
+    colors: ["#9aa68a", "#b08a5a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -394,7 +394,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#fff200"],
+    colors: ["#b08a5a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -434,7 +434,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#ff3838"],
+    colors: ["#b08a5a", "#b8654a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -474,7 +474,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#fff200", "#18dcff"],
+    colors: ["#e6dccb", "#9aa68a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -514,7 +514,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#fff200", "#ff3838", "#7d5fff"],
+    colors: ["#e6dccb", "#b8654a", "#3b3a38"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -554,7 +554,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#ff9f1a"],
+    colors: ["#b8654a", "#b08a5a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -594,7 +594,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#fff200", "#ff3838"],
+    colors: ["#b08a5a", "#e6dccb", "#b8654a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -634,7 +634,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#ff3838"],
+    colors: ["#b08a5a", "#b8654a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -674,7 +674,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#ff9f1a", "#fff200"],
+    colors: ["#b8654a", "#b08a5a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -714,7 +714,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#fff200", "#ff3838"],
+    colors: ["#e6dccb", "#b8654a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -754,7 +754,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#fff200"],
+    colors: ["#b8654a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -794,7 +794,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#fff200"],
+    colors: ["#b8654a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -834,7 +834,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#7d5fff", "#fff200"],
+    colors: ["#3b3a38", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -874,7 +874,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#fff200", "#18dcff"],
+    colors: ["#b08a5a", "#e6dccb", "#9aa68a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -914,7 +914,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#fff200", "#ff9f1a"],
+    colors: ["#e6dccb", "#b08a5a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -954,7 +954,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#7d5fff"],
+    colors: ["#b08a5a", "#3b3a38"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -994,7 +994,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#fff200"],
+    colors: ["#b8654a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -1034,7 +1034,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#ff9f1a", "#fff200"],
+    colors: ["#b8654a", "#b08a5a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -1074,7 +1074,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#7d5fff", "#ff9f1a", "#ff3838"],
+    colors: ["#3b3a38", "#b08a5a", "#b8654a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -1114,7 +1114,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff9f1a", "#7d5fff"],
+    colors: ["#b08a5a", "#3b3a38"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -1154,7 +1154,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#ff3838", "#fff200", "#ff9f1a"],
+    colors: ["#b8654a", "#e6dccb", "#b08a5a"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
@@ -1194,7 +1194,7 @@ const productsList: Product[] = [
         name: "Chair",
       },
     ],
-    colors: ["#7d5fff", "#ff3838", "#fff200"],
+    colors: ["#3b3a38", "#b8654a", "#e6dccb"],
     shortDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
     tags: ["sofa", "chair", "home", "shop"],
