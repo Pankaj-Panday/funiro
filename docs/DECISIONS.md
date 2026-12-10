@@ -100,3 +100,21 @@ Each entry records what was decided, what else was considered, and why. Newest l
 - A softer, rounder look with a second brand color (forest green) and filled icons. Friendly, but further from the current site, and every radius changes.
 
 **Why:** a serif and larger images are what most signal "premium furniture", and they change little else. The body text, gold and layout stay the same, so existing pages and new features all look like one site.
+
+## 9. Shop layout: filter sidebar, navbar search and page numbers
+
+**Context:** the shop's filters opened as a panel that pushed the products down, search sat inside that panel, and the page offered "show N per page" and a grid/list toggle.
+
+**Decision:**
+
+- A sticky filter sidebar on desktop and the same filters in a side drawer below 1024px. Filters are grouped and collapsible, show how many products each option would match, and apply as soon as they change.
+- Search moves to the navbar, so it works from every page and lands on `/shop?q=…`. The shop shows the search term as a removable chip, next to the other active filters.
+- Offset pagination with page numbers (`?page=`), 12 products per page. "Show N per page" and the list view are gone.
+
+**Alternatives:**
+
+- A drawer on every screen size. Keeps a four-column grid, but hides the filters on desktop, where there is room to show them.
+- Search only on the shop page, or inside the filters. Harder to find, and the AI search planned later needs one entry point.
+- Cursor pagination or "Load more". Cursors suit endless feeds; a catalogue needs page numbers, a total count and links that can be shared, and the catalogue is small enough that offsets cost nothing.
+
+**Why:** this is how established furniture stores lay out a catalogue, and every part of the state stays in the URL, so links can be shared and the back button works.

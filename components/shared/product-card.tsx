@@ -13,11 +13,8 @@ type Props = {
   product: Product;
 };
 
-const badgeClass =
-  "text-primary-foreground inline-flex h-6 items-center rounded-sm px-2.5 text-xs font-medium";
-
 export default function ProductCard({ product }: Props) {
-  const { id, name, category, price, rating, discountPercent, isNew, thumbnail } = product;
+  const { id, name, category, price, rating, discountPercent, thumbnail } = product;
 
   const effectivePrice = getEffectivePrice(product);
 
@@ -35,45 +32,49 @@ export default function ProductCard({ product }: Props) {
           />
         }
       >
-        <WishlistButton productId={id} name={name} className="absolute top-2 left-2 z-10" />
-
-        {(discountPercent > 0 || isNew) && (
-          <div className="absolute top-2 right-2 flex flex-col items-end gap-2">
-            {discountPercent > 0 && (
-              <span className={`bg-badge-sale ${badgeClass}`}>-{discountPercent}%</span>
-            )}
-            {isNew && <span className={`bg-badge-new ${badgeClass}`}>New</span>}
-          </div>
-        )}
+        {/* Fades in on hover or focus where there is a pointer; always shown on touch or once wishlisted. */}
+        <WishlistButton
+          productId={id}
+          name={name}
+          className="absolute top-2 right-2 z-10 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 has-aria-pressed:opacity-100 pointer-fine:opacity-0"
+        />
       </ImageReveal>
 
-      <Reveal delay={AFTER_HEADING} className="px-0.5 pt-3.5 pb-2">
+      <Reveal delay={AFTER_HEADING} className="pt-4">
         {/* The link's ::after covers the whole card, so the photo and price are clickable too.
             The wishlist button sits above it with z-10. */}
+        <div className="text-muted-foreground mb-1 flex items-baseline justify-between gap-2 text-xs">
+          <p className="tracking-widest uppercase">{category}</p>
+          <span className="tabular-nums">
+            {rating > 0 ? (
+              <>
+                <span className="text-primary">★</span> {rating.toFixed(1)}
+              </>
+            ) : (
+              "No rating"
+            )}
+          </span>
+        </div>
+
         <h4>
           <Link
             href={`/product/${id}`}
-            className="text-ink mb-1 block font-serif text-xl leading-[1.2] font-medium after:absolute after:inset-0"
+            className="text-ink mb-2 block font-serif text-xl/tight font-normal after:absolute after:inset-0"
           >
             {name}
           </Link>
         </h4>
 
-        <div className="text-muted-foreground mb-2 flex items-center justify-between text-sm">
-          <span>{category}</span>
-
-          <span className="text-muted-foreground text-xs">
-            {rating > 0 ? `★ ${rating}` : "No rating"}
-          </span>
-        </div>
-
-        <div className="flex items-baseline gap-2">
-          <FormatPrice price={effectivePrice} className="text-ink font-semibold" />
+        <div className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
+          <FormatPrice price={effectivePrice} className="text-ink font-medium" />
 
           {discountPercent > 0 && (
-            <s>
-              <FormatPrice price={price} className="text-light text-sm font-normal" />
-            </s>
+            <>
+              <s>
+                <FormatPrice price={price} className="text-light text-xs font-normal" />
+              </s>
+              <span className="text-primary text-xs font-medium">−{discountPercent}%</span>
+            </>
           )}
         </div>
       </Reveal>

@@ -62,8 +62,6 @@
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
-  --color-badge-sale: var(--badge-sale);
-  --color-badge-new: var(--badge-new);
   --color-star: var(--star);
   --color-body: var(--body);
 }
@@ -99,12 +97,16 @@
   --surface: #f4efe8;
   --ink: #231f1a;
   --ink-muted: #6b635a;
-  --badge-sale: #c4553f;
-  --badge-new: #4f7a5a;
   --star: #f8c90f;
   --body: #3a342e;
 
   --header-height: 100px;
+}
+
+@media (max-width: 1023.98px) {
+  :root {
+    --header-height: 72px;
+  }
 }
 
 .dark {

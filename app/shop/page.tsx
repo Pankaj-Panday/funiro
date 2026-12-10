@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import FeaturesStrip from "@/components/shared/features-strip";
 import PageBanner from "@/components/shared/page-banner";
 import ProductGrid from "@/components/shared/product-grid";
-import ProductList from "@/components/shop/product-list";
-import ShopControls from "@/components/shop/shop-controls";
+import Reveal from "@/components/shared/reveal";
+import ClearFiltersButton from "@/components/shop/clear-filters-button";
+import FilterSidebar from "@/components/shop/filter-sidebar";
+import ShopFiltersProvider from "@/components/shop/shop-filters-provider";
+import ShopPagination from "@/components/shop/shop-pagination";
+import ShopResults from "@/components/shop/shop-results";
+import ShopToolbar from "@/components/shop/shop-toolbar";
 import { getShopFilterOptions, getShopProducts } from "@/lib/shop/get-shop-products";
 import { parseShopFilters, type RawSearchParams } from "@/lib/shop/shop-filters";
 
@@ -19,29 +24,39 @@ type Props = {
 export default async function ShopPage({ searchParams }: Props) {
   const options = getShopFilterOptions();
   const filters = parseShopFilters(await searchParams, options);
-  const products = getShopProducts(filters);
-  const visibleProducts = products.slice(0, filters.show);
+  const { products, total, page, pageCount, from, to, facets } = getShopProducts(filters);
 
   return (
     <>
       <PageBanner title="Shop" />
 
-      <ShopControls
-        filters={filters}
-        options={options}
-        shown={visibleProducts.length}
-        total={products.length}
-      />
+      <ShopFiltersProvider filters={filters}>
+        <div className="content-container grid gap-x-10 py-8 lg:grid-cols-[16rem_1fr] xl:gap-x-14">
+          <FilterSidebar options={options} facets={facets} />
 
-      <div className="content-container">
-        {products.length === 0 ? (
-          <p className="my-20 text-center">No Products Found. Try changing the filters.</p>
-        ) : filters.view === "grid" ? (
-          <ProductGrid products={visibleProducts} />
-        ) : (
-          <ProductList products={visibleProducts} />
-        )}
-      </div>
+          <div className="min-w-0 lg:pt-8">
+            <Reveal>
+              <ShopToolbar options={options} facets={facets} total={total} from={from} to={to} />
+            </Reveal>
+
+            <ShopResults>
+              {products.length === 0 ? (
+                <div className="my-16 flex flex-col items-center gap-5 text-center">
+                  <p className="text-subheading font-serif">We could not find a match</p>
+                  <p className="text-muted-foreground">
+                    Try removing a filter or two to see more of the collection.
+                  </p>
+                  <ClearFiltersButton />
+                </div>
+              ) : (
+                <ProductGrid products={products} columns={3} />
+              )}
+
+              <ShopPagination filters={filters} page={page} pageCount={pageCount} />
+            </ShopResults>
+          </div>
+        </div>
+      </ShopFiltersProvider>
 
       <FeaturesStrip />
     </>
