@@ -157,3 +157,10 @@
 @utility content-container {
   @apply mx-auto w-[92%] max-w-310 lg:w-[82%];
 }
+
+/* The lightbox locks scrolling by giving <body> height:100%, which shrinks the sticky header's
+   containing block and pushes the header out of view while it is open. overflow:hidden alone
+   is enough to lock scrolling. */
+body.yarl__no_scroll {
+  height: auto;
+}

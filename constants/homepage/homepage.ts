@@ -11,7 +11,8 @@ export const galleryImages: GalleryImage[] = [
     id: 1,
     src: "/assets/homepage/galleryImg1.jpg",
     alt: "Modern shelving unit with indoor plants and home decor",
-    className: "lg:row-span-3 lg:bg-right",
+    className:
+      "row-span-2 md:col-span-2 md:row-span-2 lg:col-start-1 lg:col-span-1 lg:row-start-1 lg:row-span-3",
   },
   {
     id: 2,
@@ -29,37 +30,39 @@ export const galleryImages: GalleryImage[] = [
     id: 4,
     src: "/assets/homepage/galleryImg4.jpg",
     alt: "Wooden side tables with a vase of flowers and a camera",
-    className: "lg:col-start-5 lg:col-span-2 lg:row-start-2 lg:row-span-3",
+    className:
+      "col-span-2 row-span-2 md:row-span-1 lg:col-start-5 lg:col-span-2 lg:row-start-2 lg:row-span-3",
   },
   {
     id: 5,
     src: "/assets/homepage/galleryImg5.jpg",
     alt: "Bright dining room with a modern pendant light",
-    className: "lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:row-span-4",
+    className: "md:row-span-2 lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:row-span-4",
   },
   {
     id: 6,
     src: "/assets/homepage/galleryImg6.jpg",
     alt: "Contemporary bedroom with a padded headboard",
-    className: "lg:col-start-1 lg:col-span-2 lg:row-start-4 lg:row-span-4 lg:bg-right",
+    className:
+      "row-span-2 md:col-span-2 md:row-span-1 lg:col-start-1 lg:col-span-2 lg:row-start-4 lg:row-span-4",
   },
   {
     id: 7,
     src: "/assets/homepage/galleryImg7.jpg",
     alt: "Sunlit dining area with a wooden table and indoor plants",
-    className: "lg:col-start-3 lg:row-start-4 lg:row-span-3",
+    className: "md:row-span-2 lg:col-start-3 lg:row-start-4 lg:row-span-3",
   },
   {
     id: 8,
     src: "/assets/homepage/galleryImg8.jpg",
     alt: "Framed wall art with decorative vase on a marble surface",
-    className: "lg:col-start-5 lg:row-start-5 lg:row-span-3",
+    className: "row-span-2 md:row-span-1 lg:col-start-5 lg:row-start-5 lg:row-span-3",
   },
   {
     id: 9,
     src: "/assets/homepage/galleryImg9.jpg",
     alt: "Modern kitchen with open shelves and patterned backsplash",
-    className: "lg:col-start-6 lg:col-span-2 lg:row-start-5 lg:row-span-2 lg:bg-left",
+    className: "row-span-2 md:row-span-1 lg:col-start-6 lg:col-span-2 lg:row-start-5 lg:row-span-2",
   },
 ];
 
