@@ -19,17 +19,17 @@ export default function ProductCard({ product }: Props) {
   const effectivePrice = getEffectivePrice(product);
 
   return (
-    <div className="group size-full">
+    <div className="group relative size-full">
       <div className="relative aspect-4/5 w-full overflow-hidden">
         <Image
           src={thumbnail}
           alt={name}
           fill
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
         />
 
-        <WishlistButton productId={id} name={name} className="absolute top-2 left-2" />
+        <WishlistButton productId={id} name={name} className="absolute top-2 left-2 z-10" />
 
         {(discountPercent > 0 || isNew) && (
           <div className="absolute top-2 right-2 flex flex-col items-end gap-2">
@@ -42,10 +42,12 @@ export default function ProductCard({ product }: Props) {
       </div>
 
       <div className="px-0.5 pt-3.5 pb-2">
+        {/* The link's ::after covers the whole card, so the photo and price are clickable too.
+            The wishlist button sits above it with z-10. */}
         <h4>
           <Link
             href={`/product/${id}`}
-            className="text-ink mb-1 block font-serif text-xl leading-[1.2] font-medium"
+            className="text-ink mb-1 block font-serif text-xl leading-[1.2] font-medium after:absolute after:inset-0"
           >
             {name}
           </Link>
