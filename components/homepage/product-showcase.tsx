@@ -1,4 +1,8 @@
+import MaskReveal from "@/components/shared/mask-reveal";
+import Reveal from "@/components/shared/reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
 import ShowMoreLink from "@/components/shared/show-more-link";
+import { AFTER_HEADING } from "@/constants/shared/motion.constants";
 import productsList from "@/data/productData";
 
 import ProductGrid from "../shared/product-grid";
@@ -9,11 +13,19 @@ export default function ProductShowCase() {
   return (
     <section className="mt-14">
       <div className="content-container">
-        <h2 className="text-heading text-ink text-center font-bold">Our Products</h2>
-        <p className="text-ink-muted mx-auto mt-2 max-w-xl text-center text-lg">
-          A few favourites from the workshop, each one cut, joined and finished by hand in solid
-          wood.
-        </p>
+        <RevealTrigger>
+          <MaskReveal className="text-heading text-ink text-center font-bold">
+            Our Products
+          </MaskReveal>
+          <Reveal
+            as="p"
+            delay={AFTER_HEADING}
+            className="text-ink-muted mx-auto mt-2 max-w-xl text-center text-lg"
+          >
+            A few favourites from the workshop, each one cut, joined and finished by hand in solid
+            wood.
+          </Reveal>
+        </RevealTrigger>
 
         <ProductGrid products={featuredProducts} />
 

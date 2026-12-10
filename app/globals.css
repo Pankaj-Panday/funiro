@@ -35,6 +35,9 @@
 
   --spacing-header: var(--header-height);
 
+  /* reveal easing, mirrored by EASE_EXPO_OUT in constants/shared/motion.constants.ts */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* type scale */
   --text-display: 3.25rem;
   --text-display--line-height: 1.2;
