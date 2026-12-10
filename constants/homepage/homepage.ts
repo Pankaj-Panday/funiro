@@ -1,4 +1,4 @@
-import { Category, ExploreSlide, GalleryImage } from "@/types/homepage/homepage.types";
+import { Category, GalleryImage, RoomIdea } from "@/types/homepage/homepage.types";
 
 export const categories: Category[] = [
   { img: "/assets/homepage/category1.jpg", name: "Dining" },
@@ -63,21 +63,29 @@ export const galleryImages: GalleryImage[] = [
   },
 ];
 
-export const exploreSlides: ExploreSlide[] = [
+export const roomIdeas: RoomIdea[] = [
   {
-    id: 1,
+    image: "/assets/homepage/exploreBedRoom.jpg",
+    room: "Bedroom",
+    name: "Inner Peace",
+    story: "A low sheesham bed, linen in soft neutrals and nothing you don't need.",
+  },
+  {
     image: "/assets/homepage/sliderImg1.jpg",
+    room: "Dining",
+    name: "Morning Light",
+    story: "Mango wood chairs around a table made for long breakfasts.",
   },
   {
-    id: 2,
     image: "/assets/homepage/sliderImg2.jpg",
+    room: "Workspace",
+    name: "Quiet Corner",
+    story: "A small chest and a lamp: a desk corner that stays tidy.",
   },
   {
-    id: 3,
     image: "/assets/homepage/sliderImg3.jpg",
-  },
-  {
-    id: 4,
-    image: "/assets/homepage/sliderImg4.jpg",
+    room: "Living",
+    name: "Soft Linen",
+    story: "Woven textures and a round tray table for slow evenings.",
   },
 ];
