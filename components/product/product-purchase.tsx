@@ -1,10 +1,11 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useCartSheet } from "@/lib/cart/cart-sheet-store";
 import { useCart } from "@/lib/cart/cart-store";
 import { cn } from "@/lib/utils";
 import { useWishlist } from "@/lib/wishlist/wishlist-store";
@@ -20,7 +21,7 @@ const stepperClass = "h-full w-6 rounded-none px-0 sm:w-8";
 
 export default function ProductPurchase({ product }: Props) {
   const { sizes, colors, stock } = product;
-  const router = useRouter();
+  const pathname = usePathname();
 
   const [selectedSize, setSelectedSize] = useState(sizes[0]);
   const [selectedColor, setSelectedColor] = useState(colors[0]);
@@ -28,12 +29,13 @@ export default function ProductPurchase({ product }: Props) {
 
   const outOfStock = stock < 1;
   const addItem = useCart((state) => state.addItem);
+  const openCart = useCartSheet((state) => state.open);
   const wishlisted = useWishlist((state) => state.ids.includes(product.id));
   const toggleWishlist = useWishlist((state) => state.toggle);
 
   function handleAddToCart() {
     addItem(product, { color: selectedColor, size: selectedSize, quantity });
-    router.push("/cart");
+    openCart(pathname);
   }
 
   return (

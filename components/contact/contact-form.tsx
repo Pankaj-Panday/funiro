@@ -4,10 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import Reveal from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { STAGGER } from "@/constants/shared/motion.constants";
 import { contactSchema, type ContactValues } from "@/lib/contact/contact-schema";
 import { sendMessage } from "@/lib/contact/send-message";
 
@@ -58,43 +60,44 @@ export default function ContactForm() {
       onSubmit={form.handleSubmit(onSubmit)}
       className="w-full space-y-9 md:max-w-lg"
     >
-      {fields.map(({ name, label, placeholder, type, multiline }) => (
-        <Controller
-          key={name}
-          name={name}
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid} className="gap-0">
-              <FieldLabel htmlFor={name} className={labelClass}>
-                {label}
-              </FieldLabel>
-              {multiline ? (
-                <Textarea
-                  {...field}
-                  id={name}
-                  rows={5}
-                  placeholder={placeholder}
-                  aria-invalid={fieldState.invalid}
-                  className={`${fieldClass} field-sizing-fixed`}
-                />
-              ) : (
-                <Input
-                  {...field}
-                  id={name}
-                  type={type}
-                  autoComplete="off"
-                  placeholder={placeholder}
-                  aria-invalid={fieldState.invalid}
-                  className={fieldClass}
-                />
-              )}
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} className="mt-2" />}
-            </Field>
-          )}
-        />
+      {fields.map(({ name, label, placeholder, type, multiline }, index) => (
+        <Reveal key={name} delay={index * STAGGER}>
+          <Controller
+            name={name}
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid} className="gap-0">
+                <FieldLabel htmlFor={name} className={labelClass}>
+                  {label}
+                </FieldLabel>
+                {multiline ? (
+                  <Textarea
+                    {...field}
+                    id={name}
+                    rows={5}
+                    placeholder={placeholder}
+                    aria-invalid={fieldState.invalid}
+                    className={`${fieldClass} field-sizing-fixed`}
+                  />
+                ) : (
+                  <Input
+                    {...field}
+                    id={name}
+                    type={type}
+                    autoComplete="off"
+                    placeholder={placeholder}
+                    aria-invalid={fieldState.invalid}
+                    className={fieldClass}
+                  />
+                )}
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} className="mt-2" />}
+              </Field>
+            )}
+          />
+        </Reveal>
       ))}
 
-      <div className="space-y-4">
+      <Reveal delay={fields.length * STAGGER} className="space-y-4">
         <Button
           type="submit"
           size="none"
@@ -111,7 +114,7 @@ export default function ContactForm() {
             {status.text}
           </p>
         )}
-      </div>
+      </Reveal>
     </form>
   );
 }

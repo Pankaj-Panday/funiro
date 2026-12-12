@@ -1,11 +1,13 @@
-import { DURATION, EASE_EXPO_OUT, STAGGER } from "@/constants/shared/motion.constants";
-
-// The sheet slides in first; the content starts once that is mostly done.
-const START = 0.25;
+import {
+  DURATION,
+  EASE_EXPO_OUT,
+  SHEET_CONTENT_DELAY,
+  STAGGER,
+} from "@/constants/shared/motion.constants";
 
 // Position in the cascade: search, links, room eyebrow and cards, then the bottom bar.
 export function menuDelay(index: number) {
-  return START + index * STAGGER;
+  return SHEET_CONTENT_DELAY + index * STAGGER;
 }
 
 // Elements take their place in the cascade through `custom`.

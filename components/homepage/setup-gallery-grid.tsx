@@ -71,15 +71,14 @@ export default function SetupGalleryGrid() {
           imageFit: "cover",
           vignette: false,
         }}
+        // The backdrop is darker than behind sheets, so the photo and white controls stand out.
         // Dim the image inside non-active thumbnails, not the thumbnail itself: the plugin fades
         // thumbnails in with an opacity animation that would override (and undim) them.
-        className="[&_.yarl\_\_thumbnails\_thumbnail_img]:transition-opacity [&_.yarl\_\_thumbnails\_thumbnail:not(.yarl\_\_thumbnails\_thumbnail\_active)_img]:opacity-50"
+        className="overlay-backdrop [--backdrop-tint:80%] [&_.yarl\_\_thumbnails\_thumbnail_img]:transition-opacity [&_.yarl\_\_thumbnails\_thumbnail:not(.yarl\_\_thumbnails\_thumbnail\_active)_img]:opacity-50"
         styles={{
-          // The dark tint and blur sit on the root, so the photo area and the thumbnail strip
+          // The shared backdrop class sits on the root, so the photo area and the thumbnail strip
           // share one backdrop and the strip can be narrower than the screen.
           root: {
-            backgroundColor: "color-mix(in oklab, black 85%, transparent)",
-            backdropFilter: "blur(10px)",
             "--yarl__color_backdrop": "transparent",
             "--yarl__thumbnails_thumbnail_border_color": "transparent",
             "--yarl__thumbnails_thumbnail_active_border_color": "var(--primary)",

@@ -1,7 +1,9 @@
+// Whole rupees show no decimals; paise appear only when there are any.
 const priceFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
   maximumFractionDigits: 2,
+  trailingZeroDisplay: "stripIfInteger",
 });
 
 export const formatPrice = (price: number) => priceFormatter.format(price);

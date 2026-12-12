@@ -32,6 +32,7 @@ export const useCart = create<CartState>()(
                 item.id === id
                   ? {
                       ...item,
+                      category: product.category,
                       price,
                       stock: product.stock,
                       quantity: clampQuantity(item.quantity + quantity, product.stock),
@@ -45,6 +46,7 @@ export const useCart = create<CartState>()(
             id,
             productId: product.id,
             name: product.name,
+            category: product.category,
             image: product.thumbnail,
             price,
             color,
