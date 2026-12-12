@@ -101,6 +101,10 @@
   --body: #3a342e;
 
   --header-height: 100px;
+
+  /* what sits behind every sheet, dialog and lightbox */
+  --backdrop-tint: 40%;
+  --backdrop-blur: 6px;
 }
 
 @media (max-width: 1023.98px) {
@@ -161,6 +165,12 @@
 
 @utility content-container {
   @apply mx-auto w-[92%] max-w-310 lg:w-[82%];
+}
+
+/* The one backdrop for anything that opens over the page. Photo viewers raise --backdrop-tint. */
+@utility overlay-backdrop {
+  background-color: color-mix(in oklab, black var(--backdrop-tint), transparent);
+  backdrop-filter: blur(var(--backdrop-blur));
 }
 
 /* The lightbox locks scrolling by giving <body> height:100%, which shrinks the sticky header's
