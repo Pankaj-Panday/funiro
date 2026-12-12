@@ -1,49 +1,41 @@
-import FormatPrice from "@/components/shared/format-price";
+import Reveal from "@/components/shared/reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
 import { ButtonLink } from "@/components/ui/button";
-import type { getCartTotals } from "@/lib/cart/cart-totals";
+import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
+import type { CartTotals as Totals } from "@/lib/cart/cart-totals";
+
+import CartTotals from "./cart-totals";
+import DeliveryProgress from "./delivery-progress";
 
 type Props = {
-  totals: ReturnType<typeof getCartTotals>;
+  totals: Totals;
 };
 
 export default function CartSummary({ totals }: Props) {
-  const { totalItems, subtotal, shipping, total } = totals;
-
   return (
-    <aside className="bg-cream w-full self-start pb-12 sm:w-1/2 xl:w-full">
-      <h2 className="text-heading mt-4 mb-11 text-center font-semibold">Cart Total</h2>
-
-      <dl className="mx-auto w-[85%] space-y-4 font-medium">
-        <div className="flex justify-between">
-          <dt>Subtotal:</dt>
-          <dd className="font-normal">
-            <FormatPrice price={subtotal} />
-          </dd>
-        </div>
-        <div className="flex justify-between">
-          <dt>Shipping:</dt>
-          <dd className="font-normal">
-            {shipping === 0 ? "Free" : <FormatPrice price={shipping} />}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between">
-          <dt>Total:</dt>
-          <dd className="text-primary text-xl">
-            <FormatPrice price={total} />
-          </dd>
-        </div>
-      </dl>
-
-      {totalItems > 0 && (
-        <ButtonLink
-          href="/checkout"
-          variant="outline"
-          size="none"
-          className="mx-auto mt-12 flex w-4/5 py-3.5 text-sm"
-        >
-          Check out
-        </ButtonLink>
-      )}
+    <aside className="bg-surface p-8 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)] xl:p-10">
+      <RevealTrigger>
+        <Reveal delay={AFTER_HEADING}>
+          <DeliveryProgress toFreeShipping={totals.toFreeShipping} />
+        </Reveal>
+        <Reveal delay={AFTER_HEADING + STAGGER} className="border-ink/10 mt-8 border-t pt-8">
+          <CartTotals totals={totals} />
+        </Reveal>
+        <Reveal delay={AFTER_HEADING + STAGGER * 2} className="mt-8 text-center">
+          {/* Below lg the bar at the bottom of the screen has this button. */}
+          <ButtonLink href="/checkout" className="mb-6 hidden h-13 w-full lg:flex">
+            Check out
+          </ButtonLink>
+          <ButtonLink
+            href="/shop"
+            variant="text"
+            size="none"
+            className="text-ink-muted decoration-ring font-normal underline underline-offset-4"
+          >
+            Continue shopping
+          </ButtonLink>
+        </Reveal>
+      </RevealTrigger>
     </aside>
   );
 }

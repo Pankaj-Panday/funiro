@@ -1,101 +1,129 @@
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 
-import FormatPrice from "@/components/shared/format-price";
+import { formatPrice } from "@/components/shared/format-price";
+import ImageReveal from "@/components/shared/image-reveal";
+import Reveal from "@/components/shared/reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
+import SlidingValue from "@/components/shared/sliding-value";
 import { Button } from "@/components/ui/button";
+import { colorNames } from "@/constants/shared/colors.constants";
+import { AFTER_HEADING, EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
 import { useCart } from "@/lib/cart/cart-store";
+import { cn } from "@/lib/utils";
 import type { CartItem } from "@/types/cart/cart.types";
 
-export const cartRowColumns = "sm:grid-cols-[repeat(4,1fr)_0.5fr]";
+import QuantityStepper from "./quantity-stepper";
 
 type Props = {
   item: CartItem;
+  delay?: number;
+  // The cart sheet's tighter row: smaller photo and name, no category.
+  compact?: boolean;
+  onNavigate?: () => void;
 };
 
-export default function CartRow({ item }: Props) {
-  const { id, productId, name, image, price, color, size, stock, quantity } = item;
-  const updateQuantity = useCart((state) => state.updateQuantity);
+export default function CartRow({ item, delay = 0, compact = false, onNavigate }: Props) {
+  const { id, productId, name, category, image, price, color, size, quantity } = item;
   const removeItem = useCart((state) => state.removeItem);
   const productHref = `/product/${productId}`;
+  const finish = colorNames[color.toLowerCase()];
 
   return (
-    <li
-      className={`my-6 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 sm:place-items-center sm:gap-0 ${cartRowColumns}`}
+    // Rendered inside an AnimatePresence: a removed row closes up, so the ones below glide into place.
+    <motion.li
+      initial={false}
+      animate={{ height: "auto", opacity: 1, overflow: "visible" }}
+      exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+      transition={{ duration: 0.9, ease: EASE_EXPO_OUT, opacity: { duration: 0.3 } }}
     >
-      <div className="flex w-full items-start gap-3 sm:gap-[5%]">
+      <RevealTrigger
+        delay={delay}
+        className={cn(
+          "border-border flex border-b",
+          compact ? "gap-4 py-5" : "gap-4 py-8 sm:gap-8",
+        )}
+      >
         <Link
           href={productHref}
-          className="bg-cream relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg sm:w-[40%]"
+          onClick={onNavigate}
+          tabIndex={-1}
+          aria-hidden
+          className={cn("group shrink-0 self-start", compact ? "w-24" : "w-28 sm:w-35")}
         >
-          <Image
-            src={image}
-            alt={name}
-            fill
-            className="object-cover"
-            sizes="(min-width: 640px) 8vw, 80px"
+          <ImageReveal
+            className="bg-surface relative aspect-4/5 overflow-hidden"
+            image={
+              <Image
+                src={image}
+                alt=""
+                fill
+                sizes={compact ? "96px" : "140px"}
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+            }
           />
         </Link>
 
-        <div className="min-w-0">
-          <Link href={productHref} className="text-light hover:text-primary transition-colors">
-            {name}
-          </Link>
+        <Reveal delay={AFTER_HEADING} className="flex min-w-0 flex-1 flex-col">
+          <div className="flex justify-between gap-4">
+            <div className="min-w-0">
+              {!compact && category && (
+                <p className="text-muted-foreground mb-1.5 text-xs tracking-widest uppercase">
+                  {category}
+                </p>
+              )}
+              <Link
+                href={productHref}
+                onClick={onNavigate}
+                className={cn(
+                  "hover:text-primary block font-serif transition-colors",
+                  compact ? "text-lead/snug" : "text-subheading/tight",
+                )}
+              >
+                {name}
+              </Link>
+              <p className="text-ink-muted mt-2 flex items-center gap-2 text-sm">
+                <span
+                  style={{ backgroundColor: color }}
+                  className="border-ink/15 size-3 shrink-0 rounded-full border"
+                />
+                {finish ? `${finish}, size ${size}` : `Size ${size}`}
+              </p>
+            </div>
 
-          <div className="mt-1 flex items-center gap-2">
-            <span style={{ backgroundColor: color }} className="size-4 rounded-full" />
-            <span className="bg-cream grid size-4 place-items-center rounded-[3px] text-xs">
-              {size}
-            </span>
+            <div className="shrink-0 text-right">
+              <SlidingValue
+                value={price * quantity}
+                format={formatPrice}
+                className="text-base font-medium"
+              />
+              <p
+                className={cn(
+                  "text-muted-foreground text-xs transition-opacity duration-300",
+                  quantity === 1 && "invisible opacity-0",
+                )}
+              >
+                {formatPrice(price)} each
+              </p>
+            </div>
           </div>
 
-          <FormatPrice price={price} className="text-light mt-1 block sm:hidden" />
-        </div>
-      </div>
-
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Remove ${name} from cart`}
-        onClick={() => removeItem(id)}
-        className="text-primary col-start-2 row-start-1 self-start justify-self-end sm:col-start-5 sm:self-center sm:justify-self-center"
-      >
-        <Trash2 className="size-5" />
-      </Button>
-
-      <FormatPrice
-        price={price}
-        className="text-light hidden sm:col-start-2 sm:row-start-1 sm:block"
-      />
-
-      <div className="flex items-center gap-1 sm:col-start-3 sm:row-start-1">
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={`Decrease quantity of ${name}`}
-          disabled={quantity <= 1}
-          onClick={() => updateQuantity(id, quantity - 1)}
-        >
-          <Minus className="size-4" />
-        </Button>
-        <span className="border-light min-w-8 rounded-[5px] border px-2 py-1 text-center">
-          {quantity}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={`Increase quantity of ${name}`}
-          disabled={quantity >= stock}
-          onClick={() => updateQuantity(id, quantity + 1)}
-        >
-          <Plus className="size-4" />
-        </Button>
-      </div>
-
-      <FormatPrice
-        price={price * quantity}
-        className="justify-self-end sm:col-start-4 sm:row-start-1 sm:justify-self-center"
-      />
-    </li>
+          <div className="mt-auto flex items-center gap-6 pt-4">
+            <QuantityStepper item={item} />
+            <Button
+              variant="text"
+              size="none"
+              aria-label={`Remove ${name} from cart`}
+              onClick={() => removeItem(id)}
+              className="text-muted-foreground decoration-ring font-normal underline underline-offset-4"
+            >
+              Remove
+            </Button>
+          </div>
+        </Reveal>
+      </RevealTrigger>
+    </motion.li>
   );
 }

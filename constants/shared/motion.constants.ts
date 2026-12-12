@@ -13,6 +13,9 @@ export const STAGGER = 0.12;
 // How long paragraphs and eyebrows wait after their heading starts.
 export const AFTER_HEADING = 0.2;
 
+// A sheet slides in first; its content starts once that is mostly done.
+export const SHEET_CONTENT_DELAY = 0.25;
+
 export const REVEAL_VIEWPORT = { once: true, amount: 0.2, margin: "0px 0px -10% 0px" } as const;
 
 // A line mask that leaves room for ascenders and descenders without changing layout.

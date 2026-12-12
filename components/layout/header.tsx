@@ -11,6 +11,8 @@ import { navItems } from "@/constants/header/header.constants";
 import { categories } from "@/constants/homepage/homepage";
 import { EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
 
+import CartButton from "../cart/cart-button";
+import CartSheet from "../cart/cart-sheet";
 import Logo from "../shared/logo";
 import CartIcon from "./cart-icon";
 import { HamburgerIcon } from "./hamburger-icon";
@@ -130,15 +132,23 @@ export default function Header() {
                 </li>
 
                 <li>
-                  <Link href="/cart">
-                    <CartIcon />
-                  </Link>
+                  <CartButton />
                 </li>
               </ul>
             </nav>
           </div>
+
+          {/* The margin leaves room for the hamburger, which sits in its own layer above the menu sheet.
+              Hidden while the menu is open, because the menu has its own cart link. */}
+          <div
+            className={`mr-14 transition-[opacity,visibility] duration-300 lg:hidden ${open ? "invisible opacity-0" : ""}`}
+          >
+            <CartButton />
+          </div>
         </div>
       </header>
+
+      <CartSheet />
 
       {/* Mobile Menu */}
       <Sheet open={open} onOpenChange={setOpen}>

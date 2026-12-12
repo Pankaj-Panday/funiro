@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { formatPrice } from "@/components/shared/format-price";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { PRICE_STEP, type ShopFilterOptions } from "@/lib/shop/shop-filters";
@@ -12,12 +13,6 @@ import { useShopFilters } from "./shop-filters-provider";
 type Props = {
   options: ShopFilterOptions;
 };
-
-const wholeRupees = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
 
 type PriceFieldProps = {
   label: string;
@@ -47,7 +42,7 @@ function PriceField({ label, value, onCommit }: PriceFieldProps) {
       <Input
         aria-label={`${label === "Min" ? "Minimum" : "Maximum"} price`}
         inputMode="numeric"
-        value={text ?? wholeRupees.format(value)}
+        value={text ?? formatPrice(value)}
         onFocus={() => setText(String(value))}
         onChange={(event) => setText(event.target.value)}
         onBlur={finish}

@@ -118,3 +118,22 @@ Each entry records what was decided, what else was considered, and why. Newest l
 - Cursor pagination or "Load more". Cursors suit endless feeds; a catalogue needs page numbers, a total count and links that can be shared, and the catalogue is small enough that offsets cost nothing.
 
 **Why:** this is how established furniture stores lay out a catalogue, and every part of the state stays in the URL, so links can be shared and the back button works.
+
+## 10. Cart: a quick sheet plus a full page
+
+**Context:** the cart was a table on its own page. Checking it meant leaving the shop, phones could only reach it through the menu, and nothing explained the free delivery rule.
+
+**Decision:**
+
+- The cart icon opens a sheet for quick edits from any page, and phones get that icon in the header. "View cart" leads to the full page, which is for a proper review before checkout.
+- Both use the same row, totals and delivery note, so they can't drift apart.
+- Adding a product opens the sheet instead of leaving the product page.
+- Free delivery is shown as a sentence ("Add ₹941 more to get free delivery") over a bar that runs to a check mark, which ticks once the order qualifies.
+
+**Alternatives:**
+
+- A page only. Every quick check costs the shopper their place in the catalogue.
+- A sheet only. It gets cramped with more than a few items, and the cart has no link of its own.
+- A thin progress bar on its own. It read as decoration until you worked out what it measured.
+
+**Why:** the two views answer different needs, and sharing the parts keeps the cost of having both low.

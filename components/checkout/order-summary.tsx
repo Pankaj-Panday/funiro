@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { paymentMethods } from "@/constants/checkout/checkout.constants";
-import type { getCartTotals } from "@/lib/cart/cart-totals";
+import type { CartTotals } from "@/lib/cart/cart-totals";
 import type { CheckoutValues } from "@/lib/checkout/checkout-schema";
 import type { CartItem } from "@/types/cart/cart.types";
 
 type Props = {
   control: Control<CheckoutValues>;
   items: CartItem[];
-  totals: ReturnType<typeof getCartTotals>;
+  totals: CartTotals;
   submitting: boolean;
 };
 
@@ -42,7 +42,7 @@ export default function OrderSummary({ control, items, totals, submitting }: Pro
           </dd>
         </div>
         <div className="flex items-center justify-between">
-          <dt>Shipping</dt>
+          <dt>Delivery</dt>
           <dd className="font-light">
             {totals.shipping === 0 ? "Free" : <FormatPrice price={totals.shipping} />}
           </dd>

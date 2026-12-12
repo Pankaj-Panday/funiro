@@ -63,6 +63,7 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-star: var(--star);
+  --color-success: var(--success);
   --color-body: var(--body);
 }
 
@@ -98,6 +99,7 @@
   --ink: #231f1a;
   --ink-muted: #6b635a;
   --star: #f8c90f;
+  --success: #55794f;
   --body: #3a342e;
 
   --header-height: 100px;
