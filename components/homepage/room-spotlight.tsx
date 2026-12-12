@@ -41,7 +41,8 @@ export default function RoomSpotlight({ rooms, children }: RoomSpotlightProps) {
   };
 
   // Re-armed on every change, so a manual pick restarts the countdown. Pauses while the user is
-  // hovering or focused inside, while the section is off-screen, and for reduced motion.
+  // hovering or focused on the details (not the photo), while the section is off-screen, and for
+  // reduced motion.
   useEffect(() => {
     if (!inView || paused || reduceMotion) return;
     const id = setTimeout(() => {
@@ -52,16 +53,15 @@ export default function RoomSpotlight({ rooms, children }: RoomSpotlightProps) {
   }, [active, inView, paused, reduceMotion, rooms.length]);
 
   return (
-    <div
-      ref={rootRef}
-      // Mouse and keyboard only: a tap would otherwise leave it paused (sticky hover, focus).
-      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
-      onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
-      onBlur={() => setPaused(false)}
-      className="flex flex-col gap-10 lg:grid lg:grid-cols-[30%_1fr] lg:gap-14"
-    >
-      <div className="flex flex-col justify-between gap-10">
+    <div ref={rootRef} className="flex flex-col gap-10 lg:grid lg:grid-cols-[30%_1fr] lg:gap-14">
+      <div
+        // Mouse and keyboard only: a tap would otherwise leave it paused (sticky hover, focus).
+        onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
+        onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
+        onBlur={() => setPaused(false)}
+        className="flex flex-col justify-between gap-10"
+      >
         {children}
 
         <div>
