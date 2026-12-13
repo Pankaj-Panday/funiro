@@ -1,9 +1,8 @@
 import type { Control } from "react-hook-form";
 
+import FormField from "@/components/shared/form-field";
 import { STAGGER } from "@/constants/shared/motion.constants";
 import type { CheckoutValues } from "@/lib/checkout/checkout-schema";
-
-import CheckoutField from "./checkout-field";
 
 type Props = {
   control: Control<CheckoutValues>;
@@ -12,14 +11,14 @@ type Props = {
 export default function ContactFields({ control }: Props) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <CheckoutField
+      <FormField
         control={control}
         name="fullName"
         label="Full name"
         autoComplete="name"
         className="sm:col-span-2"
       />
-      <CheckoutField
+      <FormField
         control={control}
         name="mobile"
         label="Mobile number"
@@ -30,7 +29,7 @@ export default function ContactFields({ control }: Props) {
         maxLength={10}
         delay={STAGGER}
       />
-      <CheckoutField
+      <FormField
         control={control}
         name="email"
         label="Email address"

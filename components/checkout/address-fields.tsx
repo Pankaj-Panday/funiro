@@ -1,5 +1,6 @@
 import { type Control, Controller } from "react-hook-form";
 
+import FormField from "@/components/shared/form-field";
 import Reveal from "@/components/shared/reveal";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
@@ -14,8 +15,6 @@ import { fieldLabelClass, fieldSelectClass } from "@/constants/shared/form.const
 import { STAGGER } from "@/constants/shared/motion.constants";
 import type { CheckoutValues } from "@/lib/checkout/checkout-schema";
 
-import CheckoutField from "./checkout-field";
-
 const stateItems = indianStates.map((state) => ({ label: state, value: state }));
 
 type Props = {
@@ -25,14 +24,14 @@ type Props = {
 export default function AddressFields({ control }: Props) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <CheckoutField
+      <FormField
         control={control}
         name="building"
         label="Flat, house no., apartment"
         autoComplete="address-line1"
         className="sm:col-span-2"
       />
-      <CheckoutField
+      <FormField
         control={control}
         name="area"
         label="Area, street, sector, village"
@@ -40,7 +39,7 @@ export default function AddressFields({ control }: Props) {
         className="sm:col-span-2"
         delay={STAGGER}
       />
-      <CheckoutField
+      <FormField
         control={control}
         name="landmark"
         label="Landmark (optional)"
@@ -48,7 +47,7 @@ export default function AddressFields({ control }: Props) {
         placeholder="E.g. near Apollo Hospital"
         delay={STAGGER * 2}
       />
-      <CheckoutField
+      <FormField
         control={control}
         name="pincode"
         label="Pincode"
@@ -57,7 +56,7 @@ export default function AddressFields({ control }: Props) {
         maxLength={6}
         delay={STAGGER * 3}
       />
-      <CheckoutField
+      <FormField
         control={control}
         name="city"
         label="Town / city"
