@@ -1,16 +1,10 @@
 "use client";
 
-import "yet-another-react-lightbox/styles.css";
-import "yet-another-react-lightbox/plugins/counter.css";
-import "yet-another-react-lightbox/plugins/thumbnails.css";
-
 import Image from "next/image";
 import { useState } from "react";
-import Lightbox from "yet-another-react-lightbox";
-import Counter from "yet-another-react-lightbox/plugins/counter";
-import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
 
 import ImageReveal from "@/components/shared/image-reveal";
+import PhotoLightbox from "@/components/shared/photo-lightbox";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import { galleryImages } from "@/constants/homepage/homepage";
 import { cascadeDelay } from "@/constants/shared/motion.constants";
@@ -53,45 +47,7 @@ export default function SetupGalleryGrid() {
         ))}
       </div>
 
-      <Lightbox
-        open={openAt !== null}
-        index={openAt ?? 0}
-        close={() => setOpenAt(null)}
-        slides={slides}
-        plugins={[Counter, Thumbnails]}
-        // Keep every photo rendered so thumbnails don't pop in at the strip's faded edges.
-        carousel={{ preload: slides.length }}
-        thumbnails={{
-          width: 64,
-          height: 80,
-          border: 2,
-          borderRadius: 2,
-          padding: 0,
-          gap: 12,
-          imageFit: "cover",
-          vignette: false,
-        }}
-        // The backdrop is darker than behind sheets, so the photo and white controls stand out.
-        // Dim the image inside non-active thumbnails, not the thumbnail itself: the plugin fades
-        // thumbnails in with an opacity animation that would override (and undim) them.
-        className="overlay-backdrop [--backdrop-tint:80%] [&_.yarl\_\_thumbnails\_thumbnail_img]:transition-opacity [&_.yarl\_\_thumbnails\_thumbnail:not(.yarl\_\_thumbnails\_thumbnail\_active)_img]:opacity-50"
-        styles={{
-          // The shared backdrop class sits on the root, so the photo area and the thumbnail strip
-          // share one backdrop and the strip can be narrower than the screen.
-          root: {
-            "--yarl__color_backdrop": "transparent",
-            "--yarl__thumbnails_thumbnail_border_color": "transparent",
-            "--yarl__thumbnails_thumbnail_active_border_color": "var(--primary)",
-            "--yarl__thumbnails_thumbnail_background": "transparent",
-          },
-          // About four thumbnails wide, centred, with the edges fading out; the rest scroll in.
-          thumbnailsContainer: {
-            width: "min(100%, 380px)",
-            alignSelf: "center",
-            maskImage: "linear-gradient(to right, transparent, black 18%, black 82%, transparent)",
-          },
-        }}
-      />
+      <PhotoLightbox slides={slides} openAt={openAt} onClose={() => setOpenAt(null)} />
     </>
   );
 }

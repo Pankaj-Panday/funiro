@@ -1,8 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import ImageReveal from "@/components/shared/image-reveal";
+import PhotoLightbox from "@/components/shared/photo-lightbox";
+import RevealTrigger from "@/components/shared/reveal-trigger";
+import { cascadeDelay } from "@/constants/shared/motion.constants";
 import { cn } from "@/lib/utils";
 import type { ProductImage } from "@/types/product/product.types";
 
@@ -11,44 +15,129 @@ type Props = {
   name: string;
 };
 
+// The same value for both layouts, so the hidden one reuses the visible one's download.
+const SIZES = "(min-width: 1024px) 55vw, (min-width: 640px) 50vw, 100vw";
+
 export default function ProductGallery({ images, name }: Props) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  // null means closed; otherwise the photo the lightbox opens on.
+  const [openAt, setOpenAt] = useState<number | null>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const slides = useMemo(
+    () => images.map((image, index) => ({ src: image.url, alt: `${name}, photo ${index + 1}` })),
+    [images, name],
+  );
+  const count = images.length;
+
+  // Sizes and moves the dark segment of the position line: it covers the share of photos in
+  // view (one on phones, two on tablets) and follows the scroll, without re-rendering.
+  // The line sits after the track, so it can only be sized once both are mounted.
+  useEffect(() => {
+    if (trackRef.current) updateLine(trackRef.current);
+  }, []);
+
+  function updateLine(track: HTMLDivElement) {
+    const line = lineRef.current;
+    if (!line) return;
+    const visible = track.clientWidth / track.scrollWidth;
+    const progress = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth);
+    line.style.width = `${visible * 100}%`;
+    line.style.transform = `translateX(${progress * (1 / visible - 1) * 100}%)`;
+  }
 
   return (
-    <div className="flex flex-col-reverse gap-4 self-start md:flex-row md:justify-between">
-      <div className="grid grid-cols-4 content-start gap-4 md:w-[17%] md:grid-cols-1">
-        {images.map((image, index) => (
-          <button
-            key={index}
-            type="button"
-            aria-label={`Show image ${index + 1} of ${name}`}
-            onClick={() => setActiveIndex(index)}
-            className={cn(
-              "relative aspect-square cursor-pointer overflow-hidden rounded-md",
-              index === activeIndex && "outline-primary outline-2 outline-offset-2",
-            )}
-          >
-            <Image
-              src={image.url}
-              alt=""
-              fill
-              className="object-cover"
-              sizes="(min-width: 768px) 8vw, 22vw"
-            />
-          </button>
-        ))}
+    <>
+      {/* Desktop: the first photo, and the last when it would sit alone, span both columns. */}
+      <div className="hidden grid-cols-2 gap-2 lg:grid">
+        {images.map((image, index) => {
+          const wide = index === 0 || (count % 2 === 0 && index === count - 1);
+
+          return (
+            <RevealTrigger
+              as="button"
+              key={image.url}
+              type="button"
+              delay={cascadeDelay(index, 0.08, 2)}
+              onClick={() => setOpenAt(index)}
+              aria-label={`Open photo ${index + 1} of ${name}`}
+              className={cn(
+                "group bg-surface relative cursor-zoom-in overflow-hidden",
+                wide ? "col-span-2" : "",
+                wide && index > 0 ? "aspect-3/2" : "aspect-4/5",
+              )}
+            >
+              <ImageReveal
+                className="absolute inset-0"
+                image={
+                  <Image
+                    src={image.url}
+                    alt=""
+                    fill
+                    loading={index === 0 ? "eager" : undefined}
+                    fetchPriority={index === 0 ? "high" : undefined}
+                    sizes={SIZES}
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                }
+              />
+            </RevealTrigger>
+          );
+        })}
       </div>
 
-      <div className="bg-cream relative aspect-square w-full overflow-hidden rounded-xl md:w-[80%]">
-        <Image
-          src={images[activeIndex].url}
-          alt={name}
-          fill
-          preload
-          className="object-cover"
-          sizes="(min-width: 1024px) 32vw, (min-width: 768px) 36vw, (min-width: 640px) 44vw, 92vw"
-        />
+      {/* Phones and tablets: a full-bleed swipe carousel. Below lg content-container is 92% of the
+          screen, so 4vw on each side reaches the edges. */}
+      <div className="mx-[-4vw] lg:hidden">
+        <div
+          ref={trackRef}
+          onScroll={(event) => updateLine(event.currentTarget)}
+          className="flex snap-x snap-mandatory scrollbar-none overflow-x-auto sm:gap-2 [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((image, index) => {
+            const photo = (
+              <ImageReveal
+                className="absolute inset-0"
+                image={
+                  <Image
+                    src={image.url}
+                    alt=""
+                    fill
+                    loading={index === 0 ? "eager" : undefined}
+                    fetchPriority={index === 0 ? "high" : undefined}
+                    sizes={SIZES}
+                    className="object-cover"
+                  />
+                }
+              />
+            );
+            const className =
+              "bg-surface relative aspect-4/5 w-full shrink-0 snap-start sm:w-[calc(50%-0.25rem)] overflow-hidden";
+
+            // Each photo watches itself, so the ones swiped into view open as they arrive.
+            return (
+              <RevealTrigger
+                as="button"
+                key={image.url}
+                type="button"
+                delay={cascadeDelay(index, 0.08, 2)}
+                onClick={() => setOpenAt(index)}
+                aria-label={`Open photo ${index + 1} of ${name}`}
+                className={cn(className, "cursor-zoom-in")}
+              >
+                {photo}
+              </RevealTrigger>
+            );
+          })}
+        </div>
+
+        {count > 1 && (
+          <div aria-hidden className="bg-border relative h-0.5">
+            <span ref={lineRef} className="bg-ink absolute inset-y-0 left-0" />
+          </div>
+        )}
       </div>
-    </div>
+
+      <PhotoLightbox slides={slides} openAt={openAt} onClose={() => setOpenAt(null)} />
+    </>
   );
 }

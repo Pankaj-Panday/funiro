@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Fragment } from "react";
 
+import Reveal from "@/components/shared/reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -11,26 +14,35 @@ import {
 
 type Props = {
   name: string;
+  category: string;
 };
 
-export default function ProductBreadcrumb({ name }: Props) {
+export default function ProductBreadcrumb({ name, category }: Props) {
+  const links = [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/shop" },
+    { label: category, href: `/shop?category=${encodeURIComponent(category)}` },
+  ];
+
   return (
-    <Breadcrumb className="bg-cream py-8">
-      <BreadcrumbList className="content-container text-light gap-0 text-base">
-        <BreadcrumbItem>
-          <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator className="text-dark mx-4 [&>svg]:size-5" />
-        <BreadcrumbItem>
-          <BreadcrumbLink render={<Link href="/shop" />}>Shop</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator className="text-dark ml-4 [&>svg]:size-5" />
-        <BreadcrumbItem>
-          <BreadcrumbPage className="border-light text-dark ml-8 flex min-h-8 items-center border-l-2 pl-8">
-            {name}
-          </BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+    <RevealTrigger className="content-container my-6 lg:mt-8">
+      <Reveal>
+        <Breadcrumb>
+          <BreadcrumbList className="text-muted-foreground gap-2 text-xs sm:gap-2">
+            {links.map((link) => (
+              <Fragment key={link.href}>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<Link href={link.href} />}>{link.label}</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator>/</BreadcrumbSeparator>
+              </Fragment>
+            ))}
+            <BreadcrumbItem>
+              <BreadcrumbPage className="text-ink">{name}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </Reveal>
+    </RevealTrigger>
   );
 }

@@ -1,69 +1,76 @@
 import FormatPrice from "@/components/shared/format-price";
+import MaskReveal from "@/components/shared/mask-reveal";
 import Rating from "@/components/shared/rating";
+import Reveal from "@/components/shared/reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
+import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
 import { getEffectivePrice } from "@/lib/product-price";
 import type { Product } from "@/types/product/product.types";
 
-import CopyLinkButton from "./copy-link-button";
+import ProductDetails from "./product-details";
 import ProductPurchase from "./product-purchase";
 
 type Props = {
   product: Product;
 };
 
-export default function ProductInfo({ product }: Props) {
-  const { name, price, discountPercent, rating, reviewCount, shortDescription } = product;
-  const { category, tags, stock } = product;
+const step = (n: number) => AFTER_HEADING + STAGGER * n;
 
-  const details = [
-    {
-      label: "Stock",
-      value:
-        stock > 0 ? "In Stock" : <span className="text-destructive font-medium">Out of Stock</span>,
-    },
-    { label: "Category", value: category },
-    { label: "Tags", value: tags.join(", ") },
-    { label: "Share", value: <CopyLinkButton /> },
-  ];
+export default function ProductInfo({ product }: Props) {
+  const { name, category, price, discountPercent, rating, reviewCount, shortDescription } = product;
 
   return (
-    <div>
-      <h1 className="text-heading/normal text-dark">{name}</h1>
+    // Only the top block shares a trigger: on phones the whole column is too tall to be 20% in view.
+    <div className="flex flex-col gap-6">
+      <RevealTrigger className="flex flex-col gap-6">
+        <div>
+          <Reveal as="p" className="text-muted-foreground mb-2 text-xs tracking-widest uppercase">
+            {category}
+          </Reveal>
+          <MaskReveal as="h1" delay={AFTER_HEADING / 2} className="text-heading/tight font-serif">
+            {name}
+          </MaskReveal>
+        </div>
 
-      <p className="mb-2.5 flex items-baseline gap-2.5">
-        <FormatPrice price={getEffectivePrice(product)} className="text-subheading font-medium" />
-        {discountPercent > 0 && (
-          <s>
-            <FormatPrice price={price} className="text-light text-lead" />
-          </s>
-        )}
-      </p>
+        <Reveal delay={step(0)} className="flex items-baseline gap-2 tabular-nums">
+          <FormatPrice price={getEffectivePrice(product)} className="text-xl font-medium" />
+          {discountPercent > 0 && (
+            <>
+              <s>
+                <FormatPrice price={price} className="text-light text-sm" />
+              </s>
+              <span className="text-primary text-xs font-medium">−{discountPercent}%</span>
+            </>
+          )}
+        </Reveal>
 
-      <div className="flex items-center gap-8">
-        <Rating rating={rating} />
-        <span className="border-light text-light border-l-2 py-1 pl-8 text-sm">
-          {reviewCount > 0
-            ? `${reviewCount} customer ${reviewCount === 1 ? "review" : "reviews"}`
-            : "No reviews yet"}
-        </span>
-      </div>
+        <Reveal delay={step(1)} className="text-ink-muted flex items-center gap-2 text-sm">
+          {reviewCount > 0 ? (
+            <>
+              <Rating rating={rating} />
+              <span>{rating.toFixed(1)}</span>
+              <a
+                href="#reviews"
+                className="hover:text-primary decoration-ring underline underline-offset-4 transition-colors"
+              >
+                {reviewCount} customer {reviewCount === 1 ? "review" : "reviews"}
+              </a>
+            </>
+          ) : (
+            <span>No reviews yet</span>
+          )}
+        </Reveal>
 
-      <p className="mt-4.5 lg:w-[70%]">{shortDescription}</p>
+        <Reveal as="p" delay={step(2)} className="text-ink-muted">
+          {shortDescription}
+        </Reveal>
+      </RevealTrigger>
 
       <ProductPurchase product={product} />
 
-      <hr className="border-border my-8 sm:mt-15 sm:mb-10 lg:mt-20" />
-
-      <table className="text-light text-base capitalize">
-        <tbody>
-          {details.map(({ label, value }) => (
-            <tr key={label} className="h-8">
-              <td>{label}</td>
-              <td className="pr-2 pl-8">:</td>
-              <td>{value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Reveal delay={AFTER_HEADING}>
+        <ProductDetails product={product} />
+      </Reveal>
     </div>
   );
 }
