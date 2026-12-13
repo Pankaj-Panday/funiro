@@ -5,12 +5,13 @@ import { AnimatePresence, motion } from "motion/react";
 import MaskReveal from "@/components/shared/mask-reveal";
 import Reveal from "@/components/shared/reveal";
 import SlidingValue from "@/components/shared/sliding-value";
+import TotalBar from "@/components/shared/total-bar";
+import { ButtonLink } from "@/components/ui/button";
 import { AFTER_HEADING, cascadeDelay, STAGGER } from "@/constants/shared/motion.constants";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 
-import CartCheckoutBar from "./cart-checkout-bar";
 import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartSummary from "./cart-summary";
@@ -58,7 +59,11 @@ export default function CartContents() {
                 </div>
               </div>
 
-              <CartCheckoutBar total={totals.total} />
+              <TotalBar total={totals.total}>
+                <ButtonLink href="/checkout" className="h-13 flex-1">
+                  Check out
+                </ButtonLink>
+              </TotalBar>
             </motion.div>
           )}
         </AnimatePresence>

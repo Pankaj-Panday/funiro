@@ -137,3 +137,22 @@ Each entry records what was decided, what else was considered, and why. Newest l
 - A thin progress bar on its own. It read as decoration until you worked out what it measured.
 
 **Why:** the two views answer different needs, and sharing the parts keeps the cost of having both low.
+
+## 11. Checkout: one form, sections that fold away
+
+**Context:** checkout was a single tall column of billing fields with the order summary below it on phones. Every empty field turned red at once on submit, and the summary showed no photos.
+
+**Decision:**
+
+- One form with three numbered sections: Contact, Delivery address, Payment. All three start open, and the shopper can fold or reopen any of them from its heading, the same way the product page details work. A folded section shows a one-line recap of what was entered.
+- The order summary stays beside the form on desktop, with photos and the same totals and free delivery progress as the cart. On phones it folds into a bar at the top, and the total and "Place order" stay in a bar at the bottom.
+- "Place order" is never disabled. If something is missing, every section with an error opens and the page scrolls to the first one.
+- A field shows its error only after the shopper leaves it.
+
+**Alternatives:**
+
+- A "Continue" button per section that checks it and folds it away. Tidy, but it adds a click per section and locks the shopper into an order.
+- A step-by-step flow across separate screens. More clicks and more page changes for a three-part form.
+- A split screen with a full-height order panel. Striking, but it squeezes the form on laptop screens.
+
+**Why:** the whole form is visible and can be filled in any order with no extra clicks, while folding still lets the shopper shorten a long page on a phone.

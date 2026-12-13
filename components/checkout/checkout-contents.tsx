@@ -1,25 +1,32 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { type FieldErrors, useForm } from "react-hook-form";
 
-import FormatPrice from "@/components/shared/format-price";
-import { ButtonLink } from "@/components/ui/button";
+import CartEmpty from "@/components/cart/cart-empty";
+import MaskReveal from "@/components/shared/mask-reveal";
+import Reveal from "@/components/shared/reveal";
+import TotalBar from "@/components/shared/total-bar";
+import { Accordion } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { type CheckoutSectionId, checkoutSections } from "@/constants/checkout/checkout.constants";
+import { AFTER_HEADING } from "@/constants/shared/motion.constants";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 import { checkoutSchema, type CheckoutValues } from "@/lib/checkout/checkout-schema";
-import { cn } from "@/lib/utils";
+import { summarizeAddress, summarizeContact } from "@/lib/checkout/checkout-summary";
 
-import BillingFields from "./billing-fields";
+import AddressFields from "./address-fields";
+import CheckoutSection from "./checkout-section";
+import ContactFields from "./contact-fields";
+import OrderPlaced, { type PlacedOrder } from "./order-placed";
 import OrderSummary from "./order-summary";
-
-type PlacedOrder = {
-  name: string;
-  email: string;
-  total: number;
-};
+import OrderSummaryToggle from "./order-summary-toggle";
+import PaymentOptions from "./payment-options";
+import PrivacyNote from "./privacy-note";
 
 const defaultValues: CheckoutValues = {
   fullName: "",
@@ -34,11 +41,28 @@ const defaultValues: CheckoutValues = {
   paymentMethod: "card",
 };
 
+// Roughly how long a closed section takes to open.
+const OPEN_MS = 750;
+
+// Brings a section under the sticky header, unless it is already comfortably in view.
+function scrollToSection(id: CheckoutSectionId) {
+  const element = document.getElementById(`checkout-${id}`);
+  if (!element) return;
+
+  const { top } = element.getBoundingClientRect();
+  const margin = parseFloat(getComputedStyle(element).scrollMarginTop);
+  if (top >= margin && top <= window.innerHeight * 0.5) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+}
+
 export default function CheckoutContents() {
   const hydrated = useHydrated();
   const items = useCart((state) => state.items);
   const clearCart = useCart((state) => state.clear);
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+  const [open, setOpen] = useState<CheckoutSectionId[]>(checkoutSections.map(({ id }) => id));
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -47,57 +71,132 @@ export default function CheckoutContents() {
   });
 
   const totals = getCartTotals(items);
+  const values = form.getValues();
+  const summaries: Partial<Record<CheckoutSectionId, string>> = {
+    contact: summarizeContact(values),
+    delivery: summarizeAddress(values),
+  };
 
   // Phase 2 sends this to the server, which recalculates prices and takes payment.
-  function onSubmit(values: CheckoutValues) {
-    setPlacedOrder({ name: values.fullName, email: values.email, total: totals.total });
+  function onSubmit(submitted: CheckoutValues) {
+    setPlacedOrder({
+      firstName: submitted.fullName.trim().split(/\s+/)[0],
+      email: submitted.email.trim(),
+      items,
+      totals,
+    });
     clearCart();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  if (placedOrder) {
-    return (
-      <section className="content-container mt-16 text-center">
-        <h2 className="text-heading font-semibold">Thank you, {placedOrder.name}!</h2>
-        <p className="text-light mx-auto mt-4 max-w-xl">
-          Your order of <FormatPrice price={placedOrder.total} className="text-dark font-medium" />{" "}
-          has been placed. We&apos;ll send the details to{" "}
-          <span className="text-dark">{placedOrder.email}</span>.
-        </p>
-        <ButtonLink href="/shop" variant="outline-primary" className="mt-8 h-11 px-8 text-sm">
-          Continue Shopping
-        </ButtonLink>
-      </section>
+  function onInvalid(errors: FieldErrors<CheckoutValues>) {
+    const withErrors = checkoutSections.filter((section) =>
+      section.fields.some((name) => errors[name]),
     );
+    if (withErrors.length === 0) return;
+
+    const first = withErrors[0].id;
+    const wasClosed = !open.includes(first);
+    setOpen((current) => [
+      ...current,
+      ...withErrors.map(({ id }) => id).filter((id) => !current.includes(id)),
+    ]);
+    // A closed section needs its panel open before there is anything to scroll to.
+    if (wasClosed) setTimeout(() => scrollToSection(first), OPEN_MS);
+    else scrollToSection(first);
   }
 
-  return (
-    <section className={cn("content-container mt-16 min-h-90", !hydrated && "invisible")}>
-      {items.length === 0 ? (
-        <div className="pt-12 text-center">
-          <p>Your cart is empty, so there&apos;s nothing to check out yet.</p>
-          <ButtonLink href="/shop" variant="outline-primary" className="mt-6 h-11 px-8 text-sm">
-            Continue Shopping
-          </ButtonLink>
-        </div>
-      ) : (
-        <>
-          <h2 className="text-heading mb-9 font-semibold">Billing Details</h2>
+  const view = placedOrder ? "placed" : items.length === 0 ? "empty" : "filled";
 
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            noValidate
-            className="grid gap-12 sm:grid-cols-2 sm:gap-7"
-          >
-            <BillingFields control={form.control} />
-            <OrderSummary
-              control={form.control}
-              items={items}
-              totals={totals}
-              submitting={form.formState.isSubmitting}
-            />
-          </form>
-        </>
+  return (
+    <section className="min-h-130 pt-10">
+      {/* The saved cart only exists in the browser, so wait for it instead of flashing an empty one. */}
+      {hydrated && (
+        <AnimatePresence mode="wait">
+          <motion.div key={view} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            {view === "placed" && placedOrder && <OrderPlaced order={placedOrder} />}
+
+            {view === "empty" && (
+              <div className="content-container">
+                <CartEmpty className="bg-surface min-h-130" />
+              </div>
+            )}
+
+            {view === "filled" && (
+              <>
+                <div className="content-container lg:pb-20">
+                  <div className="pb-8 lg:pb-10">
+                    <MaskReveal as="h1" className="text-heading font-medium">
+                      Checkout
+                    </MaskReveal>
+                    <Reveal
+                      as="p"
+                      delay={AFTER_HEADING}
+                      className="text-muted-foreground mt-3 text-xs tracking-widest uppercase"
+                    >
+                      Contact · Delivery · Payment
+                    </Reveal>
+                  </div>
+
+                  <form
+                    id="checkout-form"
+                    onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+                    noValidate
+                    className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] xl:gap-16"
+                  >
+                    <div>
+                      <OrderSummaryToggle items={items} totals={totals} />
+
+                      <Accordion
+                        multiple
+                        value={open}
+                        onValueChange={(value) => setOpen(value as CheckoutSectionId[])}
+                        className="border-border border-b"
+                      >
+                        {checkoutSections.map((section, index) => (
+                          <CheckoutSection
+                            key={section.id}
+                            section={section}
+                            index={index}
+                            summary={open.includes(section.id) ? undefined : summaries[section.id]}
+                          >
+                            {section.id === "contact" && <ContactFields control={form.control} />}
+                            {section.id === "delivery" && <AddressFields control={form.control} />}
+                            {section.id === "payment" && (
+                              <>
+                                <PaymentOptions control={form.control} />
+                                {/* Below lg the summary card, which has this note, is hidden. */}
+                                <PrivacyNote className="mt-8 lg:hidden" />
+                              </>
+                            )}
+                          </CheckoutSection>
+                        ))}
+                      </Accordion>
+                    </div>
+
+                    <OrderSummary
+                      items={items}
+                      totals={totals}
+                      submitting={form.formState.isSubmitting}
+                    />
+                  </form>
+                </div>
+
+                <TotalBar total={totals.total}>
+                  {/* The bar sits outside the form, so the button names it. */}
+                  <Button
+                    type="submit"
+                    form="checkout-form"
+                    disabled={form.formState.isSubmitting}
+                    className="h-13 flex-1"
+                  >
+                    Place order
+                  </Button>
+                </TotalBar>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
       )}
     </section>
   );
