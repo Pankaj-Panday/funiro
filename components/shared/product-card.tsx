@@ -48,7 +48,7 @@ export default function ProductCard({ product }: Props) {
           <span className="tabular-nums">
             {rating > 0 ? (
               <>
-                <span className="text-primary">★</span> {rating.toFixed(1)}
+                <span className="text-star">★</span> {rating.toFixed(1)}
               </>
             ) : (
               "No rating"

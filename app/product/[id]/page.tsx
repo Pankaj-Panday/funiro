@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import ProductBreadcrumb from "@/components/product/product-breadcrumb";
 import ProductGallery from "@/components/product/product-gallery";
 import ProductInfo from "@/components/product/product-info";
-import ProductTabs from "@/components/product/product-tabs";
+import ProductReviews from "@/components/product/product-reviews";
+import ProductSectionHead from "@/components/product/product-section-head";
 import ProductGrid from "@/components/shared/product-grid";
 import ShowMoreLink from "@/components/shared/show-more-link";
 import { getProductById, getProductIds, getRelatedProducts } from "@/lib/product/get-product";
@@ -39,18 +40,22 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <ProductBreadcrumb name={product.name} />
+      <ProductBreadcrumb name={product.name} category={product.category} />
 
-      <section className="content-container mt-8 mb-16.5 grid gap-6 sm:grid-cols-2 sm:gap-x-[4%]">
+      <section className="content-container grid items-start gap-8 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-14">
         <ProductGallery key={`gallery-${product.id}`} images={product.images} name={product.name} />
-        <ProductInfo key={`info-${product.id}`} product={product} />
+        <div className="lg:sticky lg:top-[calc(var(--spacing-header)+2rem)]">
+          <ProductInfo key={`info-${product.id}`} product={product} />
+        </div>
       </section>
 
-      <ProductTabs product={product} />
+      <div className="mt-16 lg:mt-24">
+        <ProductReviews rating={product.rating} reviewCount={product.reviewCount} />
+      </div>
 
       {relatedProducts.length > 0 && (
-        <section className="content-container my-8 sm:mt-18.5 sm:mb-14.5">
-          <h2 className="text-heading text-dark mb-6 text-center font-medium">Related Products</h2>
+        <section className="content-container border-border my-16 border-t pt-16 lg:my-24 lg:pt-20">
+          <ProductSectionHead eyebrow="Related products" title="You may also like" />
 
           <ProductGrid products={relatedProducts} />
 
