@@ -37,6 +37,8 @@
 
   /* reveal easing, mirrored by EASE_EXPO_OUT in constants/shared/motion.constants.ts */
   --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* For opening and closing panels: starts and ends gently, so a tall one doesn't jump. */
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* type scale */
   --text-display: 3.25rem;
@@ -64,6 +66,7 @@
   --color-ink-muted: var(--ink-muted);
   --color-star: var(--star);
   --color-success: var(--success);
+  --color-success-bright: var(--success-bright);
   --color-body: var(--body);
 }
 
@@ -100,6 +103,7 @@
   --ink-muted: #6b635a;
   --star: #f8c90f;
   --success: #55794f;
+  --success-bright: #22d65e;
   --body: #3a342e;
 
   --header-height: 100px;

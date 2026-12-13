@@ -1,0 +1,41 @@
+import Image from "next/image";
+
+import FormatPrice, { formatPrice } from "@/components/shared/format-price";
+import type { CartItem } from "@/types/cart/cart.types";
+
+type Props = {
+  items: CartItem[];
+};
+
+// Shared by the desktop card, the phone dropdown and the order-placed panel.
+export default function OrderSummaryItems({ items }: Props) {
+  return (
+    <ul className="grid gap-5">
+      {items.map(({ id, name, category, image, price, quantity }) => {
+        const meta = [category, quantity > 1 && `${formatPrice(price)} each`].filter(Boolean);
+
+        return (
+          <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4">
+            <div className="relative">
+              <div className="bg-background relative aspect-4/5 w-16 overflow-hidden">
+                <Image src={image} alt="" fill sizes="64px" className="object-cover" />
+              </div>
+              <span className="bg-ink text-background absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-sm px-1 text-xs tabular-nums">
+                {quantity}
+              </span>
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-lead/snug font-serif">{name}</p>
+              {meta.length > 0 && (
+                <p className="text-muted-foreground mt-1 text-xs">{meta.join(" · ")}</p>
+              )}
+            </div>
+
+            <FormatPrice price={price * quantity} className="text-sm font-medium tabular-nums" />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
