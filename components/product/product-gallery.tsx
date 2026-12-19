@@ -17,6 +17,10 @@ type Props = {
 
 // The same value for both layouts, so the hidden one reuses the visible one's download.
 const SIZES = "(min-width: 1024px) 55vw, (min-width: 640px) 50vw, 100vw";
+// A tall photo never grows past the screen below the header, so the whole piece stays in view on
+// short screens; the photo crops its plain backdrop instead.
+// Callers set the width too: with only an aspect ratio, a capped tile would shrink narrower instead.
+const FIT_SCREEN = "max-h-[calc(100svh-var(--spacing-header)-6rem)]";
 
 export default function ProductGallery({ images, name }: Props) {
   // null means closed; otherwise the photo the lightbox opens on.
@@ -64,6 +68,7 @@ export default function ProductGallery({ images, name }: Props) {
                 "group bg-surface relative cursor-zoom-in overflow-hidden",
                 wide ? "col-span-2" : "",
                 wide && index > 0 ? "aspect-3/2" : "aspect-4/5",
+                index === 0 && ["w-full", FIT_SCREEN],
               )}
             >
               <ImageReveal
@@ -110,8 +115,10 @@ export default function ProductGallery({ images, name }: Props) {
                 }
               />
             );
-            const className =
-              "bg-surface relative aspect-4/5 w-full shrink-0 snap-start sm:w-[calc(50%-0.25rem)] overflow-hidden";
+            const className = cn(
+              "bg-surface relative aspect-4/5 w-full shrink-0 snap-start sm:w-[calc(50%-0.25rem)] overflow-hidden",
+              FIT_SCREEN,
+            );
 
             // Each photo watches itself, so the ones swiped into view open as they arrive.
             return (
