@@ -156,3 +156,52 @@ Each entry records what was decided, what else was considered, and why. Newest l
 - A split screen with a full-height order panel. Striking, but it squeezes the form on laptop screens.
 
 **Why:** the whole form is visible and can be filled in any order with no extra clicks, while folding still lets the shopper shorten a long page on a phone.
+
+## 12. Database access: Drizzle ORM on Postgres
+
+**Context:** the catalog moves from a TypeScript file to Postgres. Two later features lean on the database: filter counts in the shop, grouped over product attributes stored as JSON, and AI search, which stores embeddings with pgvector.
+
+**Decision:** Drizzle ORM (the stable 0.x line) with Drizzle Kit for migrations. The existing Prisma setup, which pointed at MongoDB and held a single placeholder model, is removed.
+
+**Alternatives:**
+
+- Prisma 7. Familiar and mature, but pgvector columns are `Unsupported`, so every embedding query would be raw SQL, and grouping counts over JSON fields also needs raw SQL.
+- Prisma 8. Has a pgvector extension, but it is still a release candidate that may change before 8.0.
+
+**Why:** Drizzle has a native `vector` column, similarity helpers and HNSW indexes, and its SQL-shaped queries handle the facet counts without raw SQL. Both of the project's headline features stay typed.
+
+## 13. Category details: a JSONB column checked against a definitions table
+
+**Context:** each category has its own details (seats and recliner for sofas, size and storage for beds, shape for dining tables). The shop filters by them and shows a count next to every option.
+
+**Decision:**
+
+- Each product keeps its category details in one `details` JSONB column.
+- A definitions table lists, per category, each detail's key, label, type (number, yes/no, list) and whether it appears as a filter. The filter sidebar is built from it.
+- A GIN index on `details` keeps filtering fast.
+- Zod checks each product's details against its category's definitions when seeding and when an admin saves a product, because Postgres does not check what is inside the JSON.
+
+**Alternatives:**
+
+- An attribute table with one row per product detail (EAV). The database can enforce the keys, but every value shares one column type, and each extra active filter needs one more match across rows for the same product.
+- A column per detail on the products table. Mostly empty columns, and a table change for every new category.
+
+**Why:** one row holds the whole product, several filters at once are conditions on that one row, and facet counts are a single grouped query. The checks the database gives up are done in code against the definitions.
+
+## 14. Catalog size and product photos
+
+**Context:** the seed catalog needs several photos per product, all of the same piece from different angles, in one consistent style. Free stock photo sites rarely have a matching series for each product, and the current photos are hotlinked from one.
+
+**Decision:**
+
+- 50 products across six categories (sofas, chairs, beds, dining, storage, tables), down from the 150 to 200 first planned. That is enough for filters, counts and pagination to show, and keeps the content manageable.
+- Each product gets four generated photos: three studio shots on one shared backdrop (three-quarter, front, detail) and one room scene. All come from one prompt template with only the product lines changed, so the style stays consistent.
+- The photos are converted to WebP and stored in Vercel Blob, not in the repository and not hotlinked.
+- Photos belong to a colour, not only to a product. The four photos show the first colour; each other colour gets its own main photo, generated later by editing the first one. A colour without its photo yet stays on sale and shows a placeholder, the same one used for products still waiting for photos, so the site never shows a photo in the wrong colour.
+
+**Alternatives:**
+
+- Free stock photos (Pexels). Real photos, but too few series show one product from several angles, and every photographer's style differs.
+- Mixing stock and generated photos. Two visible styles in one catalog.
+
+**Why:** a consistent catalog where every photo shows the product it belongs to matters more than photo realism. The README will say the photos are generated.

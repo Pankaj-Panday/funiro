@@ -1,0 +1,9 @@
+import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-http";
+
+import * as schema from "./schema";
+
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (see .env.example)");
+
+// Neon's HTTP driver: one request per query, no open connection to manage between serverless calls.
+export const db = drizzle({ client: neon(process.env.DATABASE_URL), schema, casing: "snake_case" });
