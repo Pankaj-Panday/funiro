@@ -9,6 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env db/seed/index.ts",
+    "db:photos": "tsx --env-file=.env db/scripts/upload-photos.ts",
     "db:studio": "drizzle-kit studio",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -20,6 +21,7 @@
     "@base-ui/react": "^1.6.0",
     "@hookform/resolvers": "^7.0.3",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^3.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
@@ -53,6 +55,7 @@
     "lint-staged": "^17.7.0",
     "prettier": "^3.9.5",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5"
