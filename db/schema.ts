@@ -1,6 +1,7 @@
 // The catalog tables. Column names are written in camelCase here and stored in snake_case
 // (see `casing` in db/index.ts and drizzle.config.ts).
 
+import { relations } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -159,3 +160,41 @@ export const reviews = pgTable(
   },
   (t) => [index().on(t.productId)],
 );
+
+// Relations for db.query (the relational API). TypeScript only: they add no columns or migrations.
+
+export const categoriesRelations = relations(categories, ({ many }) => ({
+  attributeDefinitions: many(attributeDefinitions),
+  products: many(products),
+}));
+
+export const roomsRelations = relations(rooms, ({ many }) => ({
+  productRooms: many(productRooms),
+}));
+
+export const attributeDefinitionsRelations = relations(attributeDefinitions, ({ one }) => ({
+  category: one(categories, {
+    fields: [attributeDefinitions.categoryId],
+    references: [categories.id],
+  }),
+}));
+
+export const productsRelations = relations(products, ({ one, many }) => ({
+  category: one(categories, { fields: [products.categoryId], references: [categories.id] }),
+  variants: many(productVariants),
+  images: many(productImages),
+  productRooms: many(productRooms),
+}));
+
+export const productRoomsRelations = relations(productRooms, ({ one }) => ({
+  product: one(products, { fields: [productRooms.productId], references: [products.id] }),
+  room: one(rooms, { fields: [productRooms.roomId], references: [rooms.id] }),
+}));
+
+export const productVariantsRelations = relations(productVariants, ({ one }) => ({
+  product: one(products, { fields: [productVariants.productId], references: [products.id] }),
+}));
+
+export const productImagesRelations = relations(productImages, ({ one }) => ({
+  product: one(products, { fields: [productImages.productId], references: [products.id] }),
+}));

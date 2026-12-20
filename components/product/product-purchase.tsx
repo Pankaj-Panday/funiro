@@ -8,19 +8,18 @@ import { formatPrice } from "@/components/shared/format-price";
 import QuantityStepper from "@/components/shared/quantity-stepper";
 import Reveal from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
-import { colorNames } from "@/constants/shared/colors.constants";
 import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
 import { useCartSheet } from "@/lib/cart/cart-sheet-store";
 import { useCart } from "@/lib/cart/cart-store";
-import { getEffectivePrice } from "@/lib/product-price";
 import { cn } from "@/lib/utils";
 import { useWishlist } from "@/lib/wishlist/wishlist-store";
-import type { Product } from "@/types/product/product.types";
+import type { ProductDetail } from "@/types/product/catalog.types";
 
+import { useProductSelection } from "./product-selection";
 import ProductStickyBar from "./product-sticky-bar";
 
 type Props = {
-  product: Product;
+  product: ProductDetail;
 };
 
 const LOW_STOCK = 5;
@@ -33,13 +32,16 @@ const chipSelected = "border-dark ring-dark ring-1 ring-inset";
 const optionLabel = "text-muted-foreground mb-2 flex gap-2 text-xs tracking-widest uppercase";
 
 export default function ProductPurchase({ product }: Props) {
-  const { id, name, sizes, colors, stock } = product;
+  const { id, name } = product;
   const pathname = usePathname();
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
-  const [selectedSize, setSelectedSize] = useState(sizes[0]);
-  const [selectedColor, setSelectedColor] = useState(colors[0]);
-  const [quantity, setQuantity] = useState(1);
+  const { variant, colors, sizes, selectColor, selectSize, colorInStock, sizeInStock } =
+    useProductSelection();
+  const { color: selectedColor, size: selectedSize, stock } = variant;
+  const [chosenQuantity, setQuantity] = useState(1);
+  // Derived, not stored: switching to a variant with less stock lowers it without an effect.
+  const quantity = Math.min(chosenQuantity, Math.max(stock, 1));
 
   const outOfStock = stock < 1;
   const addItem = useCart((state) => state.addItem);
@@ -47,10 +49,8 @@ export default function ProductPurchase({ product }: Props) {
   const wishlisted = useWishlist((state) => state.ids.includes(id));
   const toggleWishlist = useWishlist((state) => state.toggle);
 
-  const selectedColorName = colorNames[selectedColor?.toLowerCase()];
-
   function handleAddToCart() {
-    addItem(product, { color: selectedColor, size: selectedSize, quantity });
+    addItem(product, variant, quantity);
     openCart(pathname);
   }
 
@@ -61,8 +61,8 @@ export default function ProductPurchase({ product }: Props) {
       : "In stock";
 
   const summary = [
-    formatPrice(getEffectivePrice(product)),
-    [selectedColorName, selectedSize].filter(Boolean).join(", "),
+    formatPrice(variant.price),
+    [selectedColor, selectedSize].filter(Boolean).join(", "),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -87,37 +87,27 @@ export default function ProductPurchase({ product }: Props) {
       {colors.length > 0 && (
         <Reveal delay={stepDelay(1)}>
           <p className={optionLabel}>
-            Colour{" "}
-            {selectedColorName && <b className="text-ink font-medium">{selectedColorName}</b>}
+            Colour <b className="text-ink font-medium">{selectedColor}</b>
           </p>
           <div role="group" aria-label="Colour" className="flex flex-wrap gap-2">
-            {colors.map((color) => {
-              const colorLabel = colorNames[color.toLowerCase()];
-
-              return (
-                <Button
-                  key={color}
-                  variant="ghost"
-                  size="none"
-                  aria-pressed={color === selectedColor}
-                  aria-label={colorLabel ?? `Colour ${color}`}
-                  onClick={() => setSelectedColor(color)}
-                  className={cn(
-                    chipClass,
-                    "gap-2",
-                    !colorLabel && "px-3",
-                    color === selectedColor && chipSelected,
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    style={{ backgroundColor: color }}
-                    className="border-ink/15 size-4 rounded-full border"
-                  />
-                  {colorLabel}
-                </Button>
-              );
-            })}
+            {colors.map((color) => (
+              <Button
+                key={color.name}
+                variant="ghost"
+                size="none"
+                aria-pressed={color.name === selectedColor}
+                disabled={!colorInStock(color.name)}
+                onClick={() => selectColor(color.name)}
+                className={cn(chipClass, "gap-2", color.name === selectedColor && chipSelected)}
+              >
+                <span
+                  aria-hidden
+                  style={{ backgroundColor: color.hex }}
+                  className="border-ink/15 size-4 rounded-full border"
+                />
+                {color.name}
+              </Button>
+            ))}
           </div>
         </Reveal>
       )}
@@ -134,7 +124,8 @@ export default function ProductPurchase({ product }: Props) {
                 variant="ghost"
                 size="none"
                 aria-pressed={size === selectedSize}
-                onClick={() => setSelectedSize(size)}
+                disabled={!sizeInStock(size)}
+                onClick={() => selectSize(size)}
                 className={cn(chipClass, "min-w-12 px-3", size === selectedSize && chipSelected)}
               >
                 {size}

@@ -22,4 +22,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npx tsc --noEmit
+      # Product pages are prerendered from the database at build time.
       - run: npm run build
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

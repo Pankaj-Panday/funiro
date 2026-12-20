@@ -1,14 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { getEffectivePrice } from "@/lib/product-price";
 import { syncAcrossTabs } from "@/lib/sync-across-tabs";
 import type { CartItem } from "@/types/cart/cart.types";
-import type { Product } from "@/types/product/product.types";
+import type { ProductDetail, ProductVariant } from "@/types/product/catalog.types";
 
 type CartState = {
   items: CartItem[];
-  addItem: (product: Product, options: Pick<CartItem, "color" | "size" | "quantity">) => void;
+  addItem: (product: ProductDetail, variant: ProductVariant, quantity: number) => void;
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clear: () => void;
@@ -21,10 +20,10 @@ export const useCart = create<CartState>()(
     (set) => ({
       items: [],
 
-      addItem: (product, { color, size, quantity }) =>
+      addItem: (product, variant, quantity) =>
         set((state) => {
-          const id = `${product.id}-${color}-${size}`;
-          const price = getEffectivePrice(product);
+          const id = `${product.id}-${variant.id}`;
+          const { price, stock } = variant;
 
           if (state.items.some((item) => item.id === id)) {
             return {
@@ -32,27 +31,30 @@ export const useCart = create<CartState>()(
                 item.id === id
                   ? {
                       ...item,
-                      category: product.category,
+                      category: product.category.name,
                       price,
-                      stock: product.stock,
-                      quantity: clampQuantity(item.quantity + quantity, product.stock),
+                      stock,
+                      quantity: clampQuantity(item.quantity + quantity, stock),
                     }
                   : item,
               ),
             };
           }
 
-          const newItem = {
+          const newItem: CartItem = {
             id,
             productId: product.id,
+            variantId: variant.id,
+            slug: product.slug,
             name: product.name,
-            category: product.category,
-            image: product.thumbnail,
+            category: product.category.name,
+            image: product.images.find((image) => image.color === variant.color)?.url ?? null,
             price,
-            color,
-            size,
-            stock: product.stock,
-            quantity: clampQuantity(quantity, product.stock),
+            color: variant.color,
+            colorHex: variant.colorHex,
+            size: variant.size,
+            stock,
+            quantity: clampQuantity(quantity, stock),
           };
 
           return { items: [...state.items, newItem] };

@@ -1,6 +1,5 @@
-import Image from "next/image";
-
 import FormatPrice, { formatPrice } from "@/components/shared/format-price";
+import ProductPhoto from "@/components/shared/product-photo";
 import type { CartItem } from "@/types/cart/cart.types";
 
 type Props = {
@@ -18,7 +17,7 @@ export default function OrderSummaryItems({ items }: Props) {
           <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4">
             <div className="relative">
               <div className="bg-background relative aspect-4/5 w-16 overflow-hidden">
-                <Image src={image} alt="" fill sizes="64px" className="object-cover" />
+                <ProductPhoto src={image} alt="" sizes="64px" />
               </div>
               <span className="bg-ink text-background absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-sm px-1 text-xs tabular-nums">
                 {quantity}

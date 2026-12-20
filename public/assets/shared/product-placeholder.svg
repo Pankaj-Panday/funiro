@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
+  <rect width="400" height="400" fill="#f4efe8"/>
+  <!-- Floor line -->
+  <line x1="120" y1="262" x2="280" y2="262" stroke="#e8e1d8" stroke-width="3" stroke-linecap="round"/>
+  <g fill="none" stroke="#8a8178" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Armchair: back, arms, seat cushion, legs -->
+    <path d="M158 206 V160 a14 14 0 0 1 14 -14 h56 a14 14 0 0 1 14 14 V206"/>
+    <path d="M140 246 V208 a12 12 0 0 1 24 0 V226"/>
+    <path d="M260 246 V208 a12 12 0 0 0 -24 0 V226"/>
+    <rect x="164" y="214" width="72" height="18" rx="7"/>
+    <path d="M140 246 H260"/>
+    <path d="M150 246 V258 M250 246 V258"/>
+  </g>
+  <!-- Small photo hint -->
+  <g fill="none" stroke="#a8802b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7">
+    <rect x="236" y="124" width="36" height="28" rx="4" fill="#f4efe8"/>
+    <path d="M240 148 l9 -9 6 6 5 -5 8 8"/>
+    <circle cx="262" cy="132" r="2.5"/>
+  </g>
+</svg>
