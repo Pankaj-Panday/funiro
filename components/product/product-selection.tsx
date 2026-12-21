@@ -14,6 +14,8 @@ type ProductSelection = {
   selectSize: (size: string) => void;
   colorInStock: (color: string) => boolean;
   sizeInStock: (size: string) => boolean;
+  // False when the picked colour isn't made in that size, which is different from sold out.
+  sizeExists: (size: string) => boolean;
 };
 
 const ProductSelectionContext = createContext<ProductSelection | null>(null);
@@ -47,11 +49,12 @@ export default function ProductSelectionProvider({ variants, children }: Props) 
       variant,
       colors,
       sizes,
-      // Keeps the size when that colour comes in it, otherwise falls back to the colour's first one.
+      // Sold-out options can be picked too, so their photos and price stay viewable. Keeps the size
+      // when that colour comes in it, otherwise takes the colour's first one, in stock if possible.
       selectColor: (color) => {
         const sameSize = find(color, variant.size);
         const ofColor = variants.filter((v) => v.color === color);
-        const next = inStock(sameSize) ? sameSize : (ofColor.find(inStock) ?? ofColor[0]);
+        const next = sameSize ?? ofColor.find(inStock) ?? ofColor[0];
         if (next) setVariantId(next.id);
       },
       selectSize: (size) => {
@@ -60,6 +63,7 @@ export default function ProductSelectionProvider({ variants, children }: Props) 
       },
       colorInStock: (color) => variants.some((v) => v.color === color && v.stock > 0),
       sizeInStock: (size) => inStock(find(variant.color, size)),
+      sizeExists: (size) => find(variant.color, size) !== undefined,
     };
   }, [variants, variant]);
 

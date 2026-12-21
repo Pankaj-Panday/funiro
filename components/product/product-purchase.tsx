@@ -29,6 +29,8 @@ const stepDelay = (step: number) => AFTER_HEADING + STAGGER * (firstStep + step)
 
 const chipClass = "border-border h-10 rounded-sm border px-4 text-xs";
 const chipSelected = "border-dark ring-dark ring-1 ring-inset";
+// Sold out but still pickable: muted and struck through.
+const chipSoldOut = "text-ink-muted line-through";
 const optionLabel = "text-muted-foreground mb-2 flex gap-2 text-xs tracking-widest uppercase";
 
 export default function ProductPurchase({ product }: Props) {
@@ -36,7 +38,7 @@ export default function ProductPurchase({ product }: Props) {
   const pathname = usePathname();
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
-  const { variant, colors, sizes, selectColor, selectSize, colorInStock, sizeInStock } =
+  const { variant, colors, sizes, selectColor, selectSize, colorInStock, sizeInStock, sizeExists } =
     useProductSelection();
   const { color: selectedColor, size: selectedSize, stock } = variant;
   const [chosenQuantity, setQuantity] = useState(1);
@@ -96,16 +98,24 @@ export default function ProductPurchase({ product }: Props) {
                 variant="ghost"
                 size="none"
                 aria-pressed={color.name === selectedColor}
-                disabled={!colorInStock(color.name)}
                 onClick={() => selectColor(color.name)}
-                className={cn(chipClass, "gap-2", color.name === selectedColor && chipSelected)}
+                className={cn(
+                  chipClass,
+                  "gap-2",
+                  color.name === selectedColor && chipSelected,
+                  !colorInStock(color.name) && chipSoldOut,
+                )}
               >
                 <span
                   aria-hidden
                   style={{ backgroundColor: color.hex }}
-                  className="border-ink/15 size-4 rounded-full border"
+                  className={cn(
+                    "border-ink/15 size-4 rounded-full border",
+                    !colorInStock(color.name) && "opacity-50",
+                  )}
                 />
                 {color.name}
+                {!colorInStock(color.name) && <span className="sr-only">, out of stock</span>}
               </Button>
             ))}
           </div>
@@ -124,11 +134,19 @@ export default function ProductPurchase({ product }: Props) {
                 variant="ghost"
                 size="none"
                 aria-pressed={size === selectedSize}
-                disabled={!sizeInStock(size)}
+                disabled={!sizeExists(size)}
                 onClick={() => selectSize(size)}
-                className={cn(chipClass, "min-w-12 px-3", size === selectedSize && chipSelected)}
+                className={cn(
+                  chipClass,
+                  "min-w-12 px-3",
+                  size === selectedSize && chipSelected,
+                  sizeExists(size) && !sizeInStock(size) && chipSoldOut,
+                )}
               >
                 {size}
+                {sizeExists(size) && !sizeInStock(size) && (
+                  <span className="sr-only">, out of stock</span>
+                )}
               </Button>
             ))}
           </div>
@@ -149,7 +167,7 @@ export default function ProductPurchase({ product }: Props) {
           onClick={handleAddToCart}
           className="h-12 min-w-0 flex-1 px-4"
         >
-          Add to cart
+          {outOfStock ? "Out of stock" : "Add to cart"}
         </Button>
         <Button
           variant="outline"
@@ -167,7 +185,7 @@ export default function ProductPurchase({ product }: Props) {
         name={name}
         summary={summary}
         targetRef={addButtonRef}
-        disabled={outOfStock}
+        outOfStock={outOfStock}
         onAdd={handleAddToCart}
       />
     </>
