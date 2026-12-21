@@ -1,0 +1,57 @@
+import { asc, eq } from "drizzle-orm";
+
+import { db } from "@/db";
+import { products } from "@/db/schema";
+import type { ProductCardData } from "@/types/product/catalog.types";
+
+// One product as the card query returns it: the first variant and each colour's first photo.
+type ProductFromDb = {
+  id: number;
+  slug: string;
+  name: string;
+  ratingAverage: number;
+  category: { name: string };
+  variants: { color: string; price: number; compareAtPrice: number | null }[];
+  images: { color: string; url: string; alt: string }[];
+};
+
+export async function getFeaturedProducts(): Promise<ProductCardData[]> {
+  const featuredProducts: ProductFromDb[] = await db.query.products.findMany({
+    where: eq(products.featured, true),
+    orderBy: asc(products.id),
+    columns: { id: true, slug: true, name: true, ratingAverage: true },
+    with: {
+      category: { columns: { name: true } },
+      variants: {
+        columns: { color: true, price: true, compareAtPrice: true },
+        orderBy: (t) => [asc(t.position)],
+        limit: 1,
+      },
+      images: {
+        columns: { color: true, url: true, alt: true },
+        where: (t) => eq(t.position, 0),
+      },
+    },
+  });
+
+  // A card needs a price, so a product without variants is left out.
+  const productsWithVariant = featuredProducts.filter((product) => product.variants.length > 0);
+
+  return productsWithVariant.map(toProductCard);
+}
+
+function toProductCard(product: ProductFromDb): ProductCardData {
+  const firstVariant = product.variants[0];
+  const firstPhoto = product.images.find((image) => image.color === firstVariant.color);
+
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    category: product.category.name,
+    price: firstVariant.price,
+    compareAtPrice: firstVariant.compareAtPrice,
+    rating: product.ratingAverage,
+    image: firstPhoto ? { url: firstPhoto.url, alt: firstPhoto.alt } : null,
+  };
+}

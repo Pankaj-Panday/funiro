@@ -61,6 +61,7 @@ export const bedProducts: SeedProduct[] = [
       },
     ],
     createdDaysAgo: 210,
+    featured: true,
   },
   {
     slug: "kesar-upholstered-bed",

@@ -19,3 +19,15 @@ export type ProductDetail = typeof products.$inferSelect & {
   images: ProductImage[];
   productRooms: (typeof productRooms.$inferSelect & { room: typeof rooms.$inferSelect })[];
 };
+
+// Only what a product card shows, not the whole product.
+export type ProductCardData = {
+  id: number;
+  slug: string;
+  name: string;
+  category: string;
+  price: number;
+  compareAtPrice: number | null;
+  rating: number;
+  image: { url: string; alt: string } | null;
+};

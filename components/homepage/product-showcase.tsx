@@ -3,12 +3,12 @@ import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import ShowMoreLink from "@/components/shared/show-more-link";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
-import productsList from "@/data/productData";
+import { getFeaturedProducts } from "@/lib/product/get-product-cards";
 
 import ProductGrid from "../shared/product-grid";
 
-export default function ProductShowCase() {
-  const featuredProducts = productsList.filter((product) => product.featured);
+export default async function ProductShowCase() {
+  const featuredProducts = await getFeaturedProducts();
 
   return (
     <section className="mt-14">

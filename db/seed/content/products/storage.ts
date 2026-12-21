@@ -182,6 +182,7 @@ export const storageProducts: SeedProduct[] = [
       },
     ],
     createdDaysAgo: 320,
+    featured: true,
   },
   {
     slug: "almari-sliding-wardrobe",

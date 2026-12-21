@@ -1,34 +1,33 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import FormatPrice from "@/components/shared/format-price";
 import ImageReveal from "@/components/shared/image-reveal";
+import ProductPhoto from "@/components/shared/product-photo";
 import Reveal from "@/components/shared/reveal";
 import WishlistButton from "@/components/wishlist/wishlist-button";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
-import { getEffectivePrice } from "@/lib/product-price";
-import type { Product } from "@/types/product/product.types";
+import { getDiscountPercent } from "@/lib/product/discount";
+import type { ProductCardData } from "@/types/product/catalog.types";
 
 type Props = {
-  product: Product;
+  product: ProductCardData;
 };
 
 export default function ProductCard({ product }: Props) {
-  const { id, name, category, price, rating, discountPercent, thumbnail } = product;
+  const { id, slug, name, category, price, compareAtPrice, rating, image } = product;
 
-  const effectivePrice = getEffectivePrice(product);
+  const discountPercent = getDiscountPercent(price, compareAtPrice);
 
   return (
     <div className="group relative size-full">
       <ImageReveal
         className="relative aspect-4/5 w-full overflow-hidden"
         image={
-          <Image
-            src={thumbnail}
-            alt={name}
-            fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          <ProductPhoto
+            src={image?.url}
+            alt={image?.alt ?? name}
             sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
+            imageClassName="transition-transform duration-700 ease-out group-hover:scale-105"
           />
         }
       >
@@ -58,7 +57,7 @@ export default function ProductCard({ product }: Props) {
 
         <h4>
           <Link
-            href={`/product/${id}`}
+            href={`/product/${slug}`}
             className="text-ink mb-2 block font-serif text-xl/tight font-normal after:absolute after:inset-0"
           >
             {name}
@@ -66,12 +65,12 @@ export default function ProductCard({ product }: Props) {
         </h4>
 
         <div className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
-          <FormatPrice price={effectivePrice} className="text-ink font-medium" />
+          <FormatPrice price={price} className="text-ink font-medium" />
 
-          {discountPercent > 0 && (
+          {compareAtPrice && discountPercent > 0 && (
             <>
               <s>
-                <FormatPrice price={price} className="text-light text-xs font-normal" />
+                <FormatPrice price={compareAtPrice} className="text-light text-xs font-normal" />
               </s>
               <span className="text-primary text-xs font-medium">−{discountPercent}%</span>
             </>
