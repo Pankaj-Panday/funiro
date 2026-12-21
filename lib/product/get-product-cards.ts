@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray, type SQL } from "drizzle-orm";
 
 import { db } from "@/db";
 import { products } from "@/db/schema";
@@ -16,8 +16,20 @@ type ProductFromDb = {
 };
 
 export async function getFeaturedProducts(): Promise<ProductCardData[]> {
-  const featuredProducts: ProductFromDb[] = await db.query.products.findMany({
-    where: eq(products.featured, true),
+  return getProductCards(eq(products.featured, true));
+}
+
+// The cards for these slugs, in no particular order. A slug with no product is simply missing.
+export async function getProductCardsBySlugs(slugs: string[]): Promise<ProductCardData[]> {
+  // inArray with an empty list is invalid SQL, so there is nothing to look up.
+  if (slugs.length === 0) return [];
+
+  return getProductCards(inArray(products.slug, slugs));
+}
+
+async function getProductCards(where: SQL | undefined): Promise<ProductCardData[]> {
+  const matchingProducts: ProductFromDb[] = await db.query.products.findMany({
+    where,
     orderBy: asc(products.id),
     columns: { id: true, slug: true, name: true, ratingAverage: true },
     with: {
@@ -35,7 +47,7 @@ export async function getFeaturedProducts(): Promise<ProductCardData[]> {
   });
 
   // A card needs a price, so a product without variants is left out.
-  const productsWithVariant = featuredProducts.filter((product) => product.variants.length > 0);
+  const productsWithVariant = matchingProducts.filter((product) => product.variants.length > 0);
 
   return productsWithVariant.map(toProductCard);
 }
