@@ -173,6 +173,11 @@
   @apply mx-auto w-[92%] max-w-310 lg:w-[82%];
 }
 
+/* A step wider than content-container: the header, the hero and Room Ideas. */
+@utility wide-container {
+  @apply mx-auto w-[92%] max-w-360 lg:w-[90%];
+}
+
 /* The one backdrop for anything that opens over the page. Photo viewers raise --backdrop-tint. */
 @utility overlay-backdrop {
   background-color: color-mix(in oklab, black var(--backdrop-tint), transparent);

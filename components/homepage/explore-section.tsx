@@ -10,7 +10,7 @@ import RoomSpotlight from "./room-spotlight";
 export default function ExploreSection() {
   return (
     <section className="bg-surface mt-20 py-16 lg:py-22">
-      <div className="mx-auto w-[92%] max-w-360 lg:w-[90%]">
+      <div className="wide-container">
         <RoomSpotlight rooms={roomIdeas}>
           <RevealTrigger>
             <Reveal

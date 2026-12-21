@@ -19,7 +19,7 @@ export default async function HeroSection() {
   for (const heroPiece of HERO_PIECES) {
     const product = productCards.find((card) => card.slug === heroPiece.slug);
     if (product) {
-      pieces.push({ product, image: heroPiece.image });
+      pieces.push({ product, image: heroPiece.image, detailImage: heroPiece.detailImage });
     }
   }
 

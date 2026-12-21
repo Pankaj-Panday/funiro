@@ -6,20 +6,25 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import FormatPrice from "@/components/shared/format-price";
+import ImageReveal from "@/components/shared/image-reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
 import { EASE_EXPO_OUT, MASK_CLASS } from "@/constants/shared/motion.constants";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/types/product/catalog.types";
 
 export type HeroPiece = {
   product: ProductCardData;
+  // The cut-out on the stage.
   image: string;
+  // A close-up of its fabric or finish.
+  detailImage: string;
 };
 
 // How long each piece stays, and how long the active tab's line takes to fill.
 const AUTOPLAY_MS = 7000;
 
-// The stage is half the content width on desktop (82vw wide, so about 41vw) and the full width below.
-const PIECE_SIZES = "(min-width: 1024px) 41vw, 100vw";
+// The stage is under half the screen on desktop and the full width below.
+const PIECE_SIZES = "(min-width: 1024px) 42vw, 100vw";
 
 // The old piece leaves to the left, quickly; the new one then glides in from the right.
 const PIECE_EXIT_SECONDS = 0.45;
@@ -37,7 +42,9 @@ type HeroStageProps = {
 
 export default function HeroStage({ pieces, children }: HeroStageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [hasSwitched, setHasSwitched] = useState(false);
+  // The piece shown before this one; null until the first switch.
+  const [previousIndex, setPreviousIndex] = useState<number | null>(null);
+  const hasSwitched = previousIndex !== null;
 
   // Each of these alone pauses the autoplay (and the tab line with it).
   const [isHovered, setIsHovered] = useState(false);
@@ -60,7 +67,7 @@ export default function HeroStage({ pieces, children }: HeroStageProps) {
 
   const select = (index: number) => {
     if (index === activeIndex) return;
-    setHasSwitched(true);
+    setPreviousIndex(activeIndex);
     setActiveIndex(index);
   };
 
@@ -83,12 +90,13 @@ export default function HeroStage({ pieces, children }: HeroStageProps) {
   };
 
   const activePiece = pieces[activeIndex];
+  const previousPiece = previousIndex === null ? null : pieces[previousIndex];
 
   // Without pieces (their products are missing) the hero is just the text.
   if (!activePiece) {
     return (
       <section className="bg-surface py-16">
-        <div className="content-container lg:max-w-135">{children}</div>
+        <div className="wide-container lg:max-w-135">{children}</div>
       </section>
     );
   }
@@ -103,8 +111,8 @@ export default function HeroStage({ pieces, children }: HeroStageProps) {
       ref={sectionRef}
       className="bg-surface relative overflow-hidden lg:h-[calc(100vh-var(--header-height))] lg:max-h-180 lg:min-h-150"
     >
-      <div className="content-container relative flex flex-col py-9 lg:h-full lg:justify-center lg:py-0">
-        <div className="relative z-10 lg:max-w-135">
+      <div className="wide-container flex flex-col py-9 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center lg:gap-8 lg:py-0 xl:gap-10">
+        <div className="lg:max-w-135">
           {children}
 
           <div
@@ -156,95 +164,158 @@ export default function HeroStage({ pieces, children }: HeroStageProps) {
           </div>
         </div>
 
-        {/* The stage: under lg it sits below the tabs; on desktop it fills the right half. */}
-        <div className="relative mx-auto mt-2 h-[clamp(18.75rem,82vw,27.5rem)] w-full max-w-140 lg:absolute lg:inset-y-0 lg:-right-16 lg:mx-0 lg:mt-0 lg:h-auto lg:w-1/2 lg:max-w-175">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeIndex}
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 130, scale: 1.07 }}
-              animate={{
-                opacity: 1,
-                x: 0,
-                scale: 1,
-                transition: {
-                  duration: PIECE_ENTER_SECONDS,
-                  ease: EASE_EXPO_OUT,
-                  // The piece is fully visible after about a fifth of its glide.
-                  opacity: { duration: 0.3 },
-                },
-              }}
-              exit={
-                reduceMotion
-                  ? { opacity: 0, transition: { duration: PIECE_EXIT_SECONDS } }
-                  : {
-                      opacity: 0,
-                      x: -90,
-                      scale: 0.97,
-                      transition: { duration: PIECE_EXIT_SECONDS, ease: PIECE_EXIT_EASE },
-                    }
-              }
-              className="absolute inset-0 will-change-transform"
-            >
-              <PieceImage
-                piece={activePiece}
-                isFirst={activeIndex === 0}
-                playCssEntrance={!hasSwitched && activeIndex === 0}
-              />
-            </motion.div>
-          </AnimatePresence>
+        {/* The arch with the piece, then a narrow column with the close-up and the caption. */}
+        <div className="mt-6 lg:mt-0 xl:flex xl:items-end xl:gap-8">
+          <div className="relative mx-auto aspect-895/760 w-full max-w-140 xl:mx-0 xl:max-w-none xl:flex-1">
+            {/* Gives the piece a place to stand. Wide pieces reach a little past its sides. */}
+            <div
+              aria-hidden
+              className={`${enterClass} fade-in slide-in-from-bottom-16 bg-primary/15 absolute -top-6 bottom-0 left-1/2 w-[72%] -translate-x-1/2 rounded-t-full delay-100 duration-1400 lg:top-[-14%]`}
+            />
 
-          {/* Loads every other piece up front, so a switch never waits on the network. */}
-          <div aria-hidden className="invisible absolute inset-0">
-            {pieces.map((piece) => (
-              <Image
-                key={piece.product.slug}
-                src={piece.image}
-                alt=""
-                fill
-                sizes={PIECE_SIZES}
-                loading="eager"
-              />
-            ))}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeIndex}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 130, scale: 1.07 }}
+                animate={{
+                  opacity: 1,
+                  x: 0,
+                  scale: 1,
+                  transition: {
+                    duration: PIECE_ENTER_SECONDS,
+                    ease: EASE_EXPO_OUT,
+                    // The piece is fully visible after about a fifth of its glide.
+                    opacity: { duration: 0.3 },
+                  },
+                }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0, transition: { duration: PIECE_EXIT_SECONDS } }
+                    : {
+                        opacity: 0,
+                        x: -90,
+                        scale: 0.97,
+                        transition: { duration: PIECE_EXIT_SECONDS, ease: PIECE_EXIT_EASE },
+                      }
+                }
+                className="absolute inset-0 will-change-transform"
+              >
+                <PieceImage
+                  piece={activePiece}
+                  isFirst={activeIndex === 0}
+                  playCssEntrance={!hasSwitched && activeIndex === 0}
+                />
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Loads every other piece up front, so a switch never waits on the network. */}
+            <div aria-hidden className="invisible absolute inset-0">
+              {pieces.map((piece) => (
+                <Image
+                  key={piece.product.slug}
+                  src={piece.image}
+                  alt=""
+                  fill
+                  sizes={PIECE_SIZES}
+                  loading="eager"
+                />
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div
-          {...pauseHandlers}
-          className="relative z-10 mt-4 lg:absolute lg:right-0 lg:bottom-6 lg:mt-0 lg:text-right"
-        >
-          {/* Keyed by piece: each change remounts the lines, which rise through their masks. */}
-          <div key={activeIndex}>
-            <span className={MASK_CLASS}>
-              <span
-                className={`${enterClass} slide-in-from-bottom-[110%] text-subheading text-ink block font-serif font-medium duration-1100 ${captionDelayClasses.name}`}
-              >
-                {activePiece.product.name}
-              </span>
-            </span>
-            <span className={MASK_CLASS}>
-              <span
-                className={`${enterClass} slide-in-from-bottom-[110%] flex items-baseline gap-3 duration-1100 lg:justify-end ${captionDelayClasses.price}`}
-              >
-                <FormatPrice price={activePiece.product.price} className="text-ink font-medium" />
-                {activePiece.product.compareAtPrice !== null && (
-                  <FormatPrice
-                    price={activePiece.product.compareAtPrice}
-                    className="text-ink-muted text-sm line-through"
-                  />
-                )}
-                <Link
-                  href={`/product/${activePiece.product.slug}`}
-                  aria-label={`View ${activePiece.product.name}`}
-                  className="text-primary text-sm underline underline-offset-4"
-                >
-                  View
-                </Link>
-              </span>
-            </span>
+          <div {...pauseHandlers} className="mt-4 xl:mt-0 xl:w-48 xl:shrink-0">
+            {/* The new close-up opens from the bottom, like the product cards, over the old one. */}
+            <div className="relative mb-5 hidden aspect-4/5 overflow-hidden rounded-sm xl:block">
+              {previousPiece && <DetailImage piece={previousPiece} />}
+
+              <RevealTrigger key={activeIndex} className="absolute inset-0">
+                <ImageReveal
+                  className="absolute inset-0 overflow-hidden"
+                  delay={hasSwitched ? 0.3 : 0.5}
+                  image={<DetailImage piece={activePiece} />}
+                />
+              </RevealTrigger>
+
+              <div aria-hidden className="invisible absolute inset-0">
+                {pieces.map((piece) => (
+                  <DetailImage key={piece.product.slug} piece={piece} />
+                ))}
+              </div>
+            </div>
+
+            {/* All captions share one grid cell, so it is always as tall as the longest name and
+                nothing moves on a switch. The key remounts the active one, which replays its rise. */}
+            <div className="grid">
+              {pieces.map((piece, index) => {
+                const isActive = index === activeIndex;
+
+                return (
+                  <div
+                    key={`${piece.product.slug}-${isActive}`}
+                    className={cn("col-start-1 row-start-1", !isActive && "invisible")}
+                  >
+                    <PieceCaption product={piece.product} delayClasses={captionDelayClasses} />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function DetailImage({ piece }: { piece: HeroPiece }) {
+  return (
+    <Image
+      src={piece.detailImage}
+      alt=""
+      fill
+      sizes="192px"
+      loading="eager"
+      className="object-cover"
+    />
+  );
+}
+
+type PieceCaptionProps = {
+  product: ProductCardData;
+  delayClasses: { name: string; price: string };
+};
+
+// The name and the price line, each rising through its mask.
+function PieceCaption({ product, delayClasses }: PieceCaptionProps) {
+  const riseClass = `${enterClass} slide-in-from-bottom-[110%] duration-1100`;
+
+  return (
+    <>
+      <span className={MASK_CLASS}>
+        <span
+          className={`${riseClass} text-subheading text-ink block font-serif font-medium ${delayClasses.name}`}
+        >
+          {product.name}
+        </span>
+      </span>
+      <span className={MASK_CLASS}>
+        <span className={`${riseClass} flex items-baseline gap-3 ${delayClasses.price}`}>
+          <FormatPrice price={product.price} className="text-ink font-medium" />
+          {product.compareAtPrice !== null && (
+            <FormatPrice
+              price={product.compareAtPrice}
+              className="text-ink-muted text-sm line-through"
+            />
+          )}
+          <Link
+            href={`/product/${product.slug}`}
+            aria-label={`View ${product.name}`}
+            className="text-primary text-sm underline underline-offset-4"
+          >
+            View
+          </Link>
+        </span>
+      </span>
+    </>
   );
 }
 
