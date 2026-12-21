@@ -9,7 +9,7 @@ export default function HeroSection() {
     <section className="relative h-[calc(100vh-var(--header-height))] max-h-180 min-h-100 overflow-hidden">
       <div
         aria-hidden
-        className={`${enter} zoom-in-[1.12] absolute inset-0 -z-10 bg-[url('/assets/homepage/heroSectionbg.jpg')] bg-cover bg-bottom bg-no-repeat duration-2400`}
+        className={`${enter} zoom-in-[1.12] absolute inset-0 -z-10 bg-[url('/assets/homepage/hero.webp')] bg-cover bg-bottom bg-no-repeat duration-2400`}
       />
       <div className="content-container flex h-full items-center justify-end">
         <div
