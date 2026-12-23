@@ -1,119 +1,283 @@
-import productsList from "@/data/productData";
-import { getEffectivePrice } from "@/lib/product-price";
-import type { Product } from "@/types/product/product.types";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  isNotNull,
+  lte,
+  max,
+  min,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+
+import { db } from "@/db";
+import { categories, products, productVariants } from "@/db/schema";
+import { getProductCardsByIds } from "@/lib/product/get-product-cards";
 
 import {
   type FacetCounts,
+  NEW_PRODUCT_DAYS,
   PAGE_SIZE,
   PRICE_STEP,
-  ratingOptions,
   type ShopFilterOptions,
   type ShopFilters,
   type ShopSort,
 } from "./shop-filters";
 
-// Filtering happens here, on the server, against the static catalogue. When products move to the
-// database this file is the only one that has to change.
+// Filtering, counting, sorting and paging all happen in Postgres. Only the 12 products of the
+// current page are loaded as cards.
 
 const roundDownToStep = (price: number) => Math.floor(price / PRICE_STEP) * PRICE_STEP;
 const roundUpToStep = (price: number) => Math.ceil(price / PRICE_STEP) * PRICE_STEP;
 
-export function getShopFilterOptions(): ShopFilterOptions {
-  const prices = productsList.map(getEffectivePrice);
+// The variant in the main photos (position 0) sets the price on the card, so the shop filters and
+// sorts by it too. The second name lets the query join it next to "all variants" below.
+const mainVariant = alias(productVariants, "main_variant");
 
-  return {
-    categories: [...new Set(productsList.map((product) => product.category))].sort(),
-    colors: [...new Set(productsList.flatMap((product) => product.colors))],
-    minPrice: roundDownToStep(Math.min(...prices)),
-    maxPrice: roundUpToStep(Math.max(...prices)),
-  };
+// One row per product with everything the shop filters, counts or sorts on. Every query below
+// reads from this CTE, so the rules (price, sale, stock, colours) live in one place.
+const shopRows = db.$with("shop_rows").as(
+  db
+    .select({
+      id: products.id,
+      name: products.name,
+      categoryName: sql<string>`${categories.name}`.as("category_name"),
+      rating: products.ratingAverage,
+      reviewCount: products.reviewCount,
+      createdAt: products.createdAt,
+      price: mainVariant.price,
+      compareAtPrice: mainVariant.compareAtPrice,
+      // The share taken off, or null when the product is not on sale. "On sale" and the discount
+      // sort both read this, so they can never disagree.
+      discount: sql<number | null>`
+        case when ${mainVariant.compareAtPrice} > ${mainVariant.price}
+          then (${mainVariant.compareAtPrice} - ${mainVariant.price})::real / ${mainVariant.compareAtPrice}
+        end`.as("discount"),
+      totalStock: sql<number>`sum(${productVariants.stock})`.as("total_stock"),
+      // Cast to text[] so it compares with the plain strings that come from the URL.
+      colorFamilies: sql<string[]>`array_agg(distinct ${productVariants.colorFamily}::text)`.as(
+        "color_families",
+      ),
+    })
+    .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
+    .innerJoin(
+      mainVariant,
+      and(eq(mainVariant.productId, products.id), eq(mainVariant.position, 0)),
+    )
+    // Every variant again (one row each), summed and collected by the GROUP BY.
+    .innerJoin(productVariants, eq(productVariants.productId, products.id))
+    // Grouping by the primary keys lets Postgres accept the other columns of those tables as is.
+    .groupBy(products.id, categories.id, mainVariant.id),
+);
+
+// The plain tests, shared by the filters and by the facet counts.
+const isOnSale = () => isNotNull(shopRows.discount);
+const isInStock = () => gt(shopRows.totalStock, 0);
+const ratedAtLeast = (rating: number) => gte(shopRows.rating, rating);
+
+function isNew() {
+  const newSince = new Date(Date.now() - NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000);
+  return gte(shopRows.createdAt, newSince);
 }
 
 type FilterGroup =
   "q" | "categories" | "colors" | "rating" | "price" | "onSale" | "isNew" | "inStock";
 
-// Each group's test. Facet counts skip their own group, so they are kept separate.
-const tests: Record<FilterGroup, (product: Product, filters: ShopFilters) => boolean> = {
-  // Tags are left out: every product has the same placeholder tags, so they match everything.
-  q: (product, { q }) => {
-    const search = q.toLowerCase();
-    return (
-      !search ||
-      product.name.toLowerCase().includes(search) ||
-      product.category.toLowerCase().includes(search)
-    );
+// Each group's WHERE condition, or undefined when the group is not in use. Facet counts skip their
+// own group, so they are kept separate.
+const conditionFor: Record<FilterGroup, (filters: ShopFilters) => SQL | undefined> = {
+  q: ({ q }) => {
+    if (!q) return undefined;
+    // Drizzle sends the pattern as a bound parameter, never pasted into the SQL text.
+    // % and _ are wildcards in ILIKE, so a typed "%" would match everything. Escape them first.
+    const escaped = q.replace(/[\\%_]/g, (char) => `\\${char}`);
+    const pattern = `%${escaped}%`;
+    return or(ilike(shopRows.name, pattern), ilike(shopRows.categoryName, pattern));
   },
-  categories: (product, { categories }) =>
-    !categories.length || categories.includes(product.category),
-  colors: (product, { colors }) =>
-    !colors.length || product.colors.some((color) => colors.includes(color)),
-  rating: (product, { rating }) => !rating || product.rating >= rating,
-  price: (product, { minPrice, maxPrice }) => {
-    const price = getEffectivePrice(product);
-    return (minPrice === null || price >= minPrice) && (maxPrice === null || price <= maxPrice);
-  },
-  onSale: (product, { onSale }) => !onSale || product.discountPercent > 0,
-  isNew: (product, { isNew }) => !isNew || product.isNew,
-  inStock: (product, { inStock }) => !inStock || product.stock > 0,
+  categories: ({ categories }) =>
+    categories.length ? inArray(shopRows.categoryName, categories) : undefined,
+  // "&&" is Postgres's "the two arrays share at least one value".
+  colors: ({ colors }) =>
+    colors.length ? sql`${shopRows.colorFamilies} && ${sql.param(colors)}::text[]` : undefined,
+  rating: ({ rating }) => (rating ? ratedAtLeast(rating) : undefined),
+  price: ({ minPrice, maxPrice }) =>
+    and(
+      minPrice === null ? undefined : gte(shopRows.price, minPrice),
+      maxPrice === null ? undefined : lte(shopRows.price, maxPrice),
+    ),
+  onSale: ({ onSale }) => (onSale ? isOnSale() : undefined),
+  isNew: ({ isNew: newOnly }) => (newOnly ? isNew() : undefined),
+  inStock: ({ inStock }) => (inStock ? isInStock() : undefined),
 };
 
-const groups = Object.keys(tests) as FilterGroup[];
+const groups = Object.keys(conditionFor) as FilterGroup[];
 
-const matches = (product: Product, filters: ShopFilters, skip?: FilterGroup) =>
-  groups.every((group) => group === skip || tests[group](product, filters));
+// Every group's condition joined with AND, leaving out `skippedGroup` (for its facet counts).
+// and() drops the undefined ones and returns undefined when none are left, meaning "no WHERE".
+function conditionsExcept(filters: ShopFilters, skippedGroup?: FilterGroup) {
+  const conditions = groups
+    .filter((group) => group !== skippedGroup)
+    .map((group) => conditionFor[group](filters));
 
-const comparators: Record<ShopSort, (a: Product, b: Product) => number> = {
-  "price-asc": (a, b) => getEffectivePrice(a) - getEffectivePrice(b),
-  "price-desc": (a, b) => getEffectivePrice(b) - getEffectivePrice(a),
-  rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
-  discount: (a, b) => b.discountPercent - a.discountPercent,
-};
-
-function countBy(products: Product[], keys: (product: Product) => string[]) {
-  const counts: Record<string, number> = {};
-  for (const product of products) {
-    for (const key of new Set(keys(product))) counts[key] = (counts[key] ?? 0) + 1;
-  }
-  return counts;
+  return and(...conditions);
 }
 
-function getFacetCounts(filters: ShopFilters): FacetCounts {
-  const without = (group: FilterGroup) =>
-    productsList.filter((product) => matches(product, filters, group));
+const sortOrder: Record<ShopSort, SQL[]> = {
+  "price-asc": [asc(shopRows.price)],
+  "price-desc": [desc(shopRows.price)],
+  rating: [desc(shopRows.rating), desc(shopRows.reviewCount)],
+  // Products not on sale have no discount (null), so they go last.
+  discount: [sql`${shopRows.discount} desc nulls last`],
+};
 
-  const forRating = without("rating");
+// count(*) of only the rows matching `condition`, so one query can return several counts.
+function countWhere(condition: SQL | undefined) {
+  return sql<number>`count(*) filter (where ${condition ?? sql`true`})`.mapWith(Number);
+}
+
+export async function getShopFilterOptions(): Promise<ShopFilterOptions> {
+  const [categoryRows, colorRows, priceRows] = await Promise.all([
+    db.select({ name: categories.name }).from(categories).orderBy(asc(categories.position)),
+
+    // DISTINCT ON keeps the first row of each family: the swatch is the colour of the family's
+    // oldest variant. Families come out in the enum's own order.
+    db
+      .selectDistinctOn([productVariants.colorFamily], {
+        family: productVariants.colorFamily,
+        hex: productVariants.colorHex,
+      })
+      .from(productVariants)
+      .orderBy(productVariants.colorFamily, productVariants.id),
+
+    db
+      .with(shopRows)
+      .select({ lowest: min(shopRows.price), highest: max(shopRows.price) })
+      .from(shopRows),
+  ]);
+
+  const { lowest, highest } = priceRows[0];
 
   return {
-    categories: countBy(without("categories"), (product) => [product.category]),
-    colors: countBy(without("colors"), (product) => product.colors),
-    rating: Object.fromEntries(
-      ratingOptions.map((r) => [r, forRating.filter((p) => p.rating >= r).length]),
-    ) as FacetCounts["rating"],
-    onSale: without("onSale").filter((p) => p.discountPercent > 0).length,
-    isNew: without("isNew").filter((p) => p.isNew).length,
-    inStock: without("inStock").filter((p) => p.stock > 0).length,
+    categories: categoryRows.map((row) => row.name),
+    colors: colorRows,
+    minPrice: roundDownToStep(lowest ?? 0),
+    maxPrice: roundUpToStep(highest ?? 0),
   };
 }
 
-export function getShopProducts(filters: ShopFilters) {
-  const results = productsList.filter((product) => matches(product, filters));
-  if (filters.sort) results.sort(comparators[filters.sort]);
+async function countMatches(where: SQL | undefined) {
+  const [row] = await db.with(shopRows).select({ total: count() }).from(shopRows).where(where);
+  return row.total;
+}
 
-  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  // A page past the end (say, after filters shrank the results) shows the last page instead.
+async function getCategoryCounts(filters: ShopFilters) {
+  const rows = await db
+    .with(shopRows)
+    .select({ category: shopRows.categoryName, total: count() })
+    .from(shopRows)
+    .where(conditionsExcept(filters, "categories"))
+    .groupBy(shopRows.categoryName);
+
+  return Object.fromEntries(rows.map((row) => [row.category, row.total]));
+}
+
+async function getColorCounts(filters: ShopFilters) {
+  // unnest turns each product's family list into one row per family, so GROUP BY can count them.
+  // The families are distinct per product, so a product counts once per family.
+  const familyRows = db.$with("family_rows").as(
+    db
+      .select({ family: sql<string>`unnest(${shopRows.colorFamilies})`.as("family") })
+      .from(shopRows)
+      .where(conditionsExcept(filters, "colors")),
+  );
+
+  const rows = await db
+    .with(shopRows, familyRows)
+    .select({ family: familyRows.family, total: count() })
+    .from(familyRows)
+    .groupBy(familyRows.family);
+
+  return Object.fromEntries(rows.map((row) => [row.family, row.total]));
+}
+
+// The rating options and the three offer flags, in one row. Each count skips its own group.
+async function getRatingAndFlagCounts(filters: ShopFilters) {
+  const forRating = conditionsExcept(filters, "rating");
+
+  const [row] = await db
+    .with(shopRows)
+    .select({
+      ratedFour: countWhere(and(forRating, ratedAtLeast(4))),
+      ratedThree: countWhere(and(forRating, ratedAtLeast(3))),
+      onSale: countWhere(and(conditionsExcept(filters, "onSale"), isOnSale())),
+      isNew: countWhere(and(conditionsExcept(filters, "isNew"), isNew())),
+      inStock: countWhere(and(conditionsExcept(filters, "inStock"), isInStock())),
+    })
+    .from(shopRows);
+
+  return row;
+}
+
+export async function getShopProducts(filters: ShopFilters) {
+  const where = conditionsExcept(filters);
+
+  // The total is needed before the page query: a page past the end (say, after filters shrank the
+  // results) shows the last page, and that offset depends on the total. The facets go along.
+  const [total, categoryCounts, colorCounts, otherCounts] = await Promise.all([
+    countMatches(where),
+    getCategoryCounts(filters),
+    getColorCounts(filters),
+    getRatingAndFlagCounts(filters),
+  ]);
+
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
   const start = (page - 1) * PAGE_SIZE;
 
+  // No sort ("Recommended") keeps the catalogue order. The id always comes last, so products with
+  // the same price or rating keep one order and never move between pages.
+  const order = filters.sort ? sortOrder[filters.sort] : [];
+
+  const pageRows = await db
+    .with(shopRows)
+    .select({ id: shopRows.id })
+    .from(shopRows)
+    .where(where)
+    .orderBy(...order, asc(shopRows.id))
+    .limit(PAGE_SIZE)
+    .offset(start);
+
+  const pageIds = pageRows.map((row) => row.id);
+  const productCards = await getProductCardsByIds(pageIds);
+
+  const facets: FacetCounts = {
+    categories: categoryCounts,
+    colors: colorCounts,
+    rating: { 4: otherCounts.ratedFour, 3: otherCounts.ratedThree },
+    onSale: otherCounts.onSale,
+    isNew: otherCounts.isNew,
+    inStock: otherCounts.inStock,
+  };
+
   return {
-    products: results.slice(start, start + PAGE_SIZE),
-    total: results.length,
+    products: productCards,
+    total,
     page,
     pageCount,
     // 1-based positions of the first and last product shown, for "Showing 13–24 of 30".
-    from: results.length ? start + 1 : 0,
-    to: Math.min(start + PAGE_SIZE, results.length),
-    facets: getFacetCounts(filters),
+    from: total ? start + 1 : 0,
+    to: Math.min(start + PAGE_SIZE, total),
+    facets,
   };
 }
 
-export type ShopResult = ReturnType<typeof getShopProducts>;
+export type ShopResult = Awaited<ReturnType<typeof getShopProducts>>;

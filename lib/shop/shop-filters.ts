@@ -1,7 +1,5 @@
 // The shop's filter state. It lives in the URL, so links can be shared and the back button works.
 
-import { colorName } from "@/constants/shared/colors.constants";
-
 export const sortOptions = [
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
@@ -13,6 +11,8 @@ export const ratingOptions = [4, 3] as const;
 
 export const PRICE_STEP = 500;
 export const PAGE_SIZE = 12;
+// A product counts as a new arrival for this many days after it was added.
+export const NEW_PRODUCT_DAYS = 30;
 
 export type ShopSort = (typeof sortOptions)[number]["value"];
 export type ShopRating = (typeof ratingOptions)[number];
@@ -49,7 +49,8 @@ export const emptyFilters: ShopFilters = {
 // What the data offers, used to build the filter UI and to validate the URL.
 export type ShopFilterOptions = {
   categories: string[];
-  colors: string[];
+  // Colour families (Beige, Green, ...) with a swatch taken from one of their variants.
+  colors: { family: string; hex: string }[];
   minPrice: number;
   maxPrice: number;
 };
@@ -90,7 +91,7 @@ export function parseShopFilters(raw: RawSearchParams, options: ShopFilterOption
   return {
     q: first(raw.q).trim(),
     categories: list(raw.category).filter((c) => options.categories.includes(c)),
-    colors: list(raw.color).filter((c) => options.colors.includes(c)),
+    colors: list(raw.color).filter((c) => options.colors.some((color) => color.family === c)),
     rating: ratingOptions.find((r) => r === rating) ?? null,
     minPrice: minPrice > options.minPrice && minPrice <= options.maxPrice ? minPrice : null,
     maxPrice: maxPrice >= options.minPrice && maxPrice < options.maxPrice ? maxPrice : null,
@@ -203,11 +204,10 @@ export function getActiveFilterChips(
   }
 
   if (filters.colors.length) {
-    const names = filters.colors.map(colorName);
     chips.push({
       key: "color",
-      label: summarize(names),
-      ariaLabel: `Remove Colour filters: ${names.join(", ")}`,
+      label: summarize(filters.colors),
+      ariaLabel: `Remove Colour filters: ${filters.colors.join(", ")}`,
       remove: { colors: [] },
     });
   }

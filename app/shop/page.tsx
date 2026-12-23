@@ -22,9 +22,9 @@ type Props = {
 };
 
 export default async function ShopPage({ searchParams }: Props) {
-  const options = getShopFilterOptions();
-  const filters = parseShopFilters(await searchParams, options);
-  const { products, total, page, pageCount, from, to, facets } = getShopProducts(filters);
+  const [options, rawParams] = await Promise.all([getShopFilterOptions(), searchParams]);
+  const filters = parseShopFilters(rawParams, options);
+  const { products, total, page, pageCount, from, to, facets } = await getShopProducts(filters);
 
   return (
     <>
