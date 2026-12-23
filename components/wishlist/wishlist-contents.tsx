@@ -5,10 +5,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 import { useWishlist } from "@/lib/wishlist/wishlist-store";
-import type { Product } from "@/types/product/product.types";
+import type { ProductCardData } from "@/types/product/catalog.types";
 
 type Props = {
-  products: Product[];
+  // Every product's card; the saved ids pick from them.
+  products: ProductCardData[];
 };
 
 export default function WishlistContents({ products }: Props) {
