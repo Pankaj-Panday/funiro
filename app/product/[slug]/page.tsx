@@ -6,6 +6,8 @@ import ProductGallery from "@/components/product/product-gallery";
 import ProductInfo from "@/components/product/product-info";
 import ProductReviews from "@/components/product/product-reviews";
 import ProductSelectionProvider from "@/components/product/product-selection";
+import ShopTheRoom from "@/components/product/shop-the-room";
+import { getRoomProducts } from "@/lib/product/get-product-cards";
 import { getProductBySlug, getProductSlugs } from "@/lib/product/get-product-detail";
 
 type Props = {
@@ -39,6 +41,10 @@ export default async function ProductPage({ params }: Props) {
   // A product with no variants has nothing to sell.
   if (!product || product.variants.length === 0) notFound();
 
+  const roomProducts = await getRoomProducts(product);
+  const primaryRoom =
+    product.productRooms.find((productRoom) => productRoom.isPrimary) ?? product.productRooms[0];
+
   return (
     <>
       <ProductBreadcrumb name={product.name} category={product.category.name} />
@@ -54,6 +60,10 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="my-16 lg:my-24">
         <ProductReviews rating={product.ratingAverage} reviewCount={product.reviewCount} />
+      </div>
+
+      <div className="mb-16 lg:mb-24">
+        <ShopTheRoom products={roomProducts} roomName={primaryRoom?.room.name} />
       </div>
     </>
   );

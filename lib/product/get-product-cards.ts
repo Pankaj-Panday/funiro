@@ -1,8 +1,8 @@
-import { asc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, ne, or, type SQL, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { products } from "@/db/schema";
-import type { ProductCardData } from "@/types/product/catalog.types";
+import { productRooms, products, productVariants } from "@/db/schema";
+import type { ProductCardData, ProductDetail } from "@/types/product/catalog.types";
 
 // One product as the card query returns it: the first variant and each colour's first photo.
 type ProductFromDb = {
@@ -48,6 +48,52 @@ export async function getProductCardsByIds(ids: number[]): Promise<ProductCardDa
   }
 
   return orderedCards;
+}
+
+const ROOM_PRODUCT_COUNT = 4;
+
+// "Shop the room": other products from this product's room, other categories first (a sofa
+// suggests a coffee table before another sofa). Rooms with few products are topped up from the
+// same category.
+export async function getRoomProducts(product: ProductDetail): Promise<ProductCardData[]> {
+  const roomIds = product.productRooms.map((productRoom) => productRoom.roomId);
+
+  const sharesRoom = inArray(
+    products.id,
+    db
+      .select({ id: productRooms.productId })
+      .from(productRooms)
+      .where(inArray(productRooms.roomId, roomIds)),
+  );
+  const sameCategory = eq(products.categoryId, product.categoryId);
+  // A suggestion nobody can buy is a dead end, so a product needs a variant in stock.
+  const inStock = inArray(
+    products.id,
+    db
+      .select({ id: productVariants.productId })
+      .from(productVariants)
+      .where(gt(productVariants.stock, 0)),
+  );
+
+  // 0: same room, other category. 1: same room, same category. 2: same category only.
+  const rank = sql`case
+    when ${sharesRoom} and not ${sameCategory} then 0
+    when ${sharesRoom} then 1
+    else 2
+  end`;
+
+  // Within a rank, take one product from each category before a second from any, so the four
+  // cards aren't all chairs.
+  const turnInCategory = sql`row_number() over (partition by ${products.categoryId} order by ${products.id})`;
+
+  const rows = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(and(ne(products.id, product.id), inStock, or(sharesRoom, sameCategory)))
+    .orderBy(rank, turnInCategory, asc(products.id))
+    .limit(ROOM_PRODUCT_COUNT);
+
+  return getProductCardsByIds(rows.map((row) => row.id));
 }
 
 async function getProductCards(where: SQL | undefined): Promise<ProductCardData[]> {
