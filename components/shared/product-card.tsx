@@ -4,17 +4,25 @@ import FormatPrice from "@/components/shared/format-price";
 import ImageReveal from "@/components/shared/image-reveal";
 import ProductPhoto from "@/components/shared/product-photo";
 import Reveal from "@/components/shared/reveal";
+import { Badge } from "@/components/ui/badge";
 import WishlistButton from "@/components/wishlist/wishlist-button";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
+import type { ProductBadge } from "@/lib/product/badges";
 import { getDiscountPercent } from "@/lib/product/discount";
 import type { ProductCardData } from "@/types/product/catalog.types";
+
+// Gold, like the primary buttons, for running out; the sage green for new arrivals.
+const BADGE_COLORS: Record<ProductBadge["kind"], string> = {
+  "low-stock": "bg-primary text-primary-foreground",
+  new: "bg-success text-primary-foreground",
+};
 
 type Props = {
   product: ProductCardData;
 };
 
 export default function ProductCard({ product }: Props) {
-  const { id, slug, name, category, price, compareAtPrice, rating, image } = product;
+  const { id, slug, name, category, price, compareAtPrice, rating, image, badges } = product;
 
   const discountPercent = getDiscountPercent(price, compareAtPrice);
 
@@ -31,6 +39,16 @@ export default function ProductCard({ product }: Props) {
           />
         }
       >
+        {badges.length > 0 && (
+          <div className="absolute top-2 left-2 z-10 flex gap-1">
+            {badges.map((badge) => (
+              <Badge key={badge.kind} variant="overlay" className={BADGE_COLORS[badge.kind]}>
+                {badge.label}
+              </Badge>
+            ))}
+          </div>
+        )}
+
         {/* Fades in on hover or focus where there is a pointer; always shown on touch or once wishlisted. */}
         <WishlistButton
           productId={id}

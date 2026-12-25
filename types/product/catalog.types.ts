@@ -7,6 +7,7 @@ import type {
   productVariants,
   rooms,
 } from "@/db/schema";
+import type { ProductBadge } from "@/lib/product/badges";
 
 export type ProductVariant = typeof productVariants.$inferSelect;
 export type ProductImage = typeof productImages.$inferSelect;
@@ -30,4 +31,5 @@ export type ProductCardData = {
   compareAtPrice: number | null;
   rating: number;
   image: { url: string; alt: string } | null;
+  badges: ProductBadge[];
 };

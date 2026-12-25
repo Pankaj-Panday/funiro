@@ -2,6 +2,7 @@ import { and, asc, eq, gt, inArray, ne, or, type SQL, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { productRooms, products, productVariants } from "@/db/schema";
+import { getProductBadges } from "@/lib/product/badges";
 import type { ProductCardData, ProductDetail } from "@/types/product/catalog.types";
 
 // One product as the card query returns it: the first variant and each colour's first photo.
@@ -10,8 +11,9 @@ type ProductFromDb = {
   slug: string;
   name: string;
   ratingAverage: number;
+  createdAt: Date;
   category: { name: string };
-  variants: { color: string; price: number; compareAtPrice: number | null }[];
+  variants: { color: string; price: number; compareAtPrice: number | null; stock: number }[];
   images: { color: string; url: string; alt: string }[];
 };
 
@@ -100,11 +102,11 @@ async function getProductCards(where: SQL | undefined): Promise<ProductCardData[
   const matchingProducts: ProductFromDb[] = await db.query.products.findMany({
     where,
     orderBy: asc(products.id),
-    columns: { id: true, slug: true, name: true, ratingAverage: true },
+    columns: { id: true, slug: true, name: true, ratingAverage: true, createdAt: true },
     with: {
       category: { columns: { name: true } },
       variants: {
-        columns: { color: true, price: true, compareAtPrice: true },
+        columns: { color: true, price: true, compareAtPrice: true, stock: true },
         orderBy: (t) => [asc(t.position)],
         limit: 1,
       },
@@ -134,5 +136,10 @@ function toProductCard(product: ProductFromDb): ProductCardData {
     compareAtPrice: firstVariant.compareAtPrice,
     rating: product.ratingAverage,
     image: firstPhoto ? { url: firstPhoto.url, alt: firstPhoto.alt } : null,
+    // Worked out here on the server, so the date is the same wherever the card is rendered.
+    badges: getProductBadges(
+      { stock: firstVariant.stock, createdAt: product.createdAt },
+      new Date(),
+    ),
   };
 }
