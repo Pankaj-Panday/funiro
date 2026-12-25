@@ -11,6 +11,7 @@ import {
   productRooms,
   products,
   productVariants,
+  reviews as reviewsTable,
   rooms,
 } from "../schema";
 import { attributeDefinitions } from "./content/attributes";
@@ -20,6 +21,12 @@ import { diningProducts } from "./content/products/dining";
 import { sofaProducts } from "./content/products/sofa";
 import { storageProducts } from "./content/products/storage";
 import { tableProducts } from "./content/products/table";
+import { bedReviews } from "./content/reviews/bed";
+import { chairReviews } from "./content/reviews/chair";
+import { diningReviews } from "./content/reviews/dining";
+import { sofaReviews } from "./content/reviews/sofa";
+import { storageReviews } from "./content/reviews/storage";
+import { tableReviews } from "./content/reviews/table";
 import {
   type AttributeDefinition,
   type CategorySlug,
@@ -27,6 +34,7 @@ import {
   type RoomSlug,
   roomSlugs,
   type SeedProduct,
+  type SeedReview,
 } from "./content/types";
 
 const categoryNames: Record<CategorySlug, string> = {
@@ -57,6 +65,18 @@ const catalog: SeedProduct[] = [
   ...storageProducts,
   ...tableProducts,
 ];
+
+const allReviews: SeedReview[] = [
+  ...sofaReviews,
+  ...bedReviews,
+  ...diningReviews,
+  ...chairReviews,
+  ...storageReviews,
+  ...tableReviews,
+];
+
+// A review can only be written after the product was added, delivered and used for a few days.
+const DAYS_OF_USE_BEFORE_REVIEW = 4;
 
 // The database can't check keys inside the details JSON, so each product is checked against its
 // category's definitions here. Keys are optional: a dining chair has no table shape.
@@ -93,6 +113,20 @@ function check() {
         errors.push(`${v.sku}: compareAtPrice must be above price`);
     }
   }
+
+  const productsBySlug = new Map(catalog.map((p) => [p.slug, p]));
+  for (const r of allReviews) {
+    const product = productsBySlug.get(r.productSlug);
+    if (!product) {
+      errors.push(`review "${r.title}": no product ${r.productSlug}`);
+      continue;
+    }
+    const earliest = product.deliveryDays + DAYS_OF_USE_BEFORE_REVIEW;
+    if (r.daysAgo < earliest || r.daysAgo > product.createdDaysAgo)
+      errors.push(
+        `review "${r.title}" (${r.productSlug}): daysAgo ${r.daysAgo} must be ${earliest}–${product.createdDaysAgo}`,
+      );
+  }
   if (errors.length) throw new Error(`Catalog has errors:\n${errors.join("\n")}`);
 }
 
@@ -101,7 +135,7 @@ async function seed() {
 
   // product_images is left alone: the photo script fills it, and its rows are matched back by slug.
   await db.execute(
-    sql`truncate ${productRooms}, ${productVariants}, ${attributeDefinitionsTable}, ${rooms} restart identity cascade`,
+    sql`truncate ${reviewsTable}, ${productRooms}, ${productVariants}, ${attributeDefinitionsTable}, ${rooms} restart identity cascade`,
   );
 
   const categoryRows = await db
@@ -217,9 +251,30 @@ async function seed() {
     ),
   );
 
+  await db.insert(reviewsTable).values(
+    allReviews.map((r) => ({
+      productId: productId[r.productSlug],
+      rating: r.rating,
+      title: r.title,
+      body: r.body,
+      author: r.author,
+      city: r.city,
+      createdAt: new Date(now - r.daysAgo * 86_400_000),
+    })),
+  );
+
+  // Every product's average and count from its reviews; a product with none gets 0 and 0.
+  await db.execute(sql`
+    update ${products} set
+      rating_average = coalesce(
+        (select avg(rating) from ${reviewsTable} where product_id = ${products.id}), 0),
+      review_count =
+        (select count(*) from ${reviewsTable} where product_id = ${products.id})
+  `);
+
   const variantCount = catalog.reduce((n, p) => n + p.variants.length, 0);
   console.log(
-    `Seeded ${categoryRows.length} categories, ${roomRows.length} rooms, ${catalog.length} products, ${variantCount} variants.`,
+    `Seeded ${categoryRows.length} categories, ${roomRows.length} rooms, ${catalog.length} products, ${variantCount} variants, ${allReviews.length} reviews.`,
   );
 }
 
