@@ -1,9 +1,9 @@
 import { Category, GalleryImage, RoomIdea } from "@/types/homepage/homepage.types";
 
 export const categories: Category[] = [
-  { img: "/assets/homepage/room-dining.webp", name: "Dining" },
-  { img: "/assets/homepage/room-living.webp", name: "Living" },
-  { img: "/assets/homepage/room-bedroom.webp", name: "Bedroom" },
+  { img: "/assets/homepage/room-dining.webp", name: "Dining", room: "dining-room" },
+  { img: "/assets/homepage/room-living.webp", name: "Living", room: "living-room" },
+  { img: "/assets/homepage/room-bedroom.webp", name: "Bedroom", room: "bedroom" },
 ];
 
 export const galleryImages: GalleryImage[] = [

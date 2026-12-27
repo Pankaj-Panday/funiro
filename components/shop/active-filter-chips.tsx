@@ -5,15 +5,20 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { formatPrice } from "@/components/shared/format-price";
 import { EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
-import { getActiveFilterChips } from "@/lib/shop/shop-filters";
+import { getActiveFilterChips, type ShopFilterOptions } from "@/lib/shop/shop-filters";
 
 import { useShopFilters } from "./shop-filters-provider";
 
 const transition = { duration: 0.3, ease: EASE_EXPO_OUT };
 
-export default function ActiveFilterChips() {
+type Props = {
+  // For the room names: the URL holds room slugs.
+  options: ShopFilterOptions;
+};
+
+export default function ActiveFilterChips({ options }: Props) {
   const { filters, update } = useShopFilters();
-  const chips = getActiveFilterChips(filters, formatPrice);
+  const chips = getActiveFilterChips(filters, options, formatPrice);
 
   return (
     <ul className="flex flex-wrap items-center gap-2" aria-label="Active filters">

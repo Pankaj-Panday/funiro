@@ -61,7 +61,7 @@ export default function ShopToolbar({ options, facets, total, from, to }: Props)
 
       {countActiveFilters(filters) > 0 && (
         <div className="mt-6 hidden lg:block">
-          <ActiveFilterChips />
+          <ActiveFilterChips options={options} />
         </div>
       )}
     </div>

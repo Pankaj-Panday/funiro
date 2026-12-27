@@ -35,7 +35,7 @@ export default function MobileMenuRooms({ firstIndex, className }: MobileMenuRoo
               nativeButton={false}
               render={
                 <Link
-                  href="/shop"
+                  href={`/shop?room=${category.room}`}
                   className="group bg-surface relative isolate block aspect-4/5 overflow-hidden rounded-xs"
                 />
               }

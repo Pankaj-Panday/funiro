@@ -13,7 +13,7 @@ type CategoryCardProps = {
 export default function CategoryCard({ category, number }: CategoryCardProps) {
   return (
     <Link
-      href="/shop"
+      href={`/shop?room=${category.room}`}
       className="group relative isolate block aspect-4/5 overflow-hidden rounded-sm"
     >
       <ImageReveal

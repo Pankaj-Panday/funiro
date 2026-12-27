@@ -1,6 +1,7 @@
 // The shop's filter state. It lives in the URL, so links can be shared and the back button works.
 
 export const sortOptions = [
+  { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
   { value: "rating", label: "Top Rated" },
@@ -20,6 +21,8 @@ export type ShopRating = (typeof ratingOptions)[number];
 export type ShopFilters = {
   q: string;
   categories: string[];
+  // Room slugs (living-room, bedroom, ...): rooms have spaces and apostrophes in their names.
+  rooms: string[];
   colors: string[];
   rating: ShopRating | null;
   minPrice: number | null;
@@ -35,6 +38,7 @@ export type ShopFilters = {
 export const emptyFilters: ShopFilters = {
   q: "",
   categories: [],
+  rooms: [],
   colors: [],
   rating: null,
   minPrice: null,
@@ -49,6 +53,7 @@ export const emptyFilters: ShopFilters = {
 // What the data offers, used to build the filter UI and to validate the URL.
 export type ShopFilterOptions = {
   categories: string[];
+  rooms: { slug: string; name: string }[];
   // Colour families (Beige, Green, ...) with a swatch taken from one of their variants.
   colors: { family: string; hex: string }[];
   minPrice: number;
@@ -59,6 +64,8 @@ export type ShopFilterOptions = {
 // applied but not its own group (so picking one category still shows the counts of the others).
 export type FacetCounts = {
   categories: Record<string, number>;
+  // Keyed by room slug.
+  rooms: Record<string, number>;
   colors: Record<string, number>;
   rating: Record<ShopRating, number>;
   onSale: number;
@@ -91,6 +98,7 @@ export function parseShopFilters(raw: RawSearchParams, options: ShopFilterOption
   return {
     q: first(raw.q).trim(),
     categories: list(raw.category).filter((c) => options.categories.includes(c)),
+    rooms: list(raw.room).filter((r) => options.rooms.some((room) => room.slug === r)),
     colors: list(raw.color).filter((c) => options.colors.some((color) => color.family === c)),
     rating: ratingOptions.find((r) => r === rating) ?? null,
     minPrice: minPrice > options.minPrice && minPrice <= options.maxPrice ? minPrice : null,
@@ -108,6 +116,7 @@ export function toShopQuery(filters: ShopFilters) {
 
   if (filters.q) params.set("q", filters.q);
   if (filters.categories.length) params.set("category", filters.categories.join(","));
+  if (filters.rooms.length) params.set("room", filters.rooms.join(","));
   if (filters.colors.length) params.set("color", filters.colors.join(","));
   if (filters.rating) params.set("rating", String(filters.rating));
   if (filters.minPrice !== null) params.set("min", String(filters.minPrice));
@@ -156,6 +165,7 @@ function summarize(values: string[]) {
 // since formatting lives in a component.
 export function getActiveFilterChips(
   filters: ShopFilters,
+  options: ShopFilterOptions,
   formatPrice: (price: number) => string,
 ): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
@@ -175,6 +185,18 @@ export function getActiveFilterChips(
       label: summarize(filters.categories),
       ariaLabel: `Remove Category filters: ${filters.categories.join(", ")}`,
       remove: { categories: [] },
+    });
+  }
+
+  if (filters.rooms.length) {
+    const names = filters.rooms.map(
+      (slug) => options.rooms.find((room) => room.slug === slug)?.name ?? slug,
+    );
+    chips.push({
+      key: "room",
+      label: summarize(names),
+      ariaLabel: `Remove Room filters: ${names.join(", ")}`,
+      remove: { rooms: [] },
     });
   }
 
@@ -225,12 +247,13 @@ export function getActiveFilterChips(
   return chips;
 }
 
-// The number of selected values: each category, each colour, each offer, plus price, rating and
+// The number of selected values: each category, each room, each colour, each offer, plus price, rating and
 // search when set.
 export function countActiveFilters(filters: ShopFilters) {
   return (
     (filters.q ? 1 : 0) +
     filters.categories.length +
+    filters.rooms.length +
     filters.colors.length +
     (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0) +
     (filters.rating ? 1 : 0) +
