@@ -15,4 +15,6 @@ export interface RoomIdea {
 export interface Category {
   name: string;
   img: string;
+  // The room's slug, for the shop's room filter (/shop?room=...).
+  room: string;
 }
