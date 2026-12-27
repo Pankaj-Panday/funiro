@@ -19,7 +19,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
-import { categories, products, productVariants } from "@/db/schema";
+import { categories, productRooms, products, productVariants, rooms } from "@/db/schema";
 import { getProductCardsByIds } from "@/lib/product/get-product-cards";
 
 import {
@@ -66,6 +66,13 @@ const shopRows = db.$with("shop_rows").as(
       colorFamilies: sql<string[]>`array_agg(distinct ${productVariants.colorFamily}::text)`.as(
         "color_families",
       ),
+      // A subquery, not a join: joining rooms too would repeat each variant row once per room and
+      // inflate the stock sum above.
+      roomSlugs: sql<string[]>`array(
+        select ${rooms.slug} from ${productRooms}
+        inner join ${rooms} on ${rooms.id} = ${productRooms.roomId}
+        where ${productRooms.productId} = ${products.id}
+      )`.as("room_slugs"),
     })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
@@ -90,7 +97,7 @@ function isNew() {
 }
 
 type FilterGroup =
-  "q" | "categories" | "colors" | "rating" | "price" | "onSale" | "isNew" | "inStock";
+  "q" | "categories" | "rooms" | "colors" | "rating" | "price" | "onSale" | "isNew" | "inStock";
 
 // Each group's WHERE condition, or undefined when the group is not in use. Facet counts skip their
 // own group, so they are kept separate.
@@ -106,6 +113,8 @@ const conditionFor: Record<FilterGroup, (filters: ShopFilters) => SQL | undefine
   categories: ({ categories }) =>
     categories.length ? inArray(shopRows.categoryName, categories) : undefined,
   // "&&" is Postgres's "the two arrays share at least one value".
+  rooms: ({ rooms }) =>
+    rooms.length ? sql`${shopRows.roomSlugs} && ${sql.param(rooms)}::text[]` : undefined,
   colors: ({ colors }) =>
     colors.length ? sql`${shopRows.colorFamilies} && ${sql.param(colors)}::text[]` : undefined,
   rating: ({ rating }) => (rating ? ratedAtLeast(rating) : undefined),
@@ -132,6 +141,7 @@ function conditionsExcept(filters: ShopFilters, skippedGroup?: FilterGroup) {
 }
 
 const sortOrder: Record<ShopSort, SQL[]> = {
+  newest: [desc(shopRows.createdAt)],
   "price-asc": [asc(shopRows.price)],
   "price-desc": [desc(shopRows.price)],
   rating: [desc(shopRows.rating), desc(shopRows.reviewCount)],
@@ -145,8 +155,10 @@ function countWhere(condition: SQL | undefined) {
 }
 
 export async function getShopFilterOptions(): Promise<ShopFilterOptions> {
-  const [categoryRows, colorRows, priceRows] = await Promise.all([
+  const [categoryRows, roomRows, colorRows, priceRows] = await Promise.all([
     db.select({ name: categories.name }).from(categories).orderBy(asc(categories.position)),
+
+    db.select({ slug: rooms.slug, name: rooms.name }).from(rooms).orderBy(asc(rooms.position)),
 
     // DISTINCT ON keeps the first row of each family: the swatch is the colour of the family's
     // oldest variant. Families come out in the enum's own order.
@@ -168,6 +180,7 @@ export async function getShopFilterOptions(): Promise<ShopFilterOptions> {
 
   return {
     categories: categoryRows.map((row) => row.name),
+    rooms: roomRows,
     colors: colorRows,
     minPrice: roundDownToStep(lowest ?? 0),
     maxPrice: roundUpToStep(highest ?? 0),
@@ -188,6 +201,24 @@ async function getCategoryCounts(filters: ShopFilters) {
     .groupBy(shopRows.categoryName);
 
   return Object.fromEntries(rows.map((row) => [row.category, row.total]));
+}
+
+async function getRoomCounts(filters: ShopFilters) {
+  // Like the colours: one row per room a product is in, then counted per room.
+  const roomRows = db.$with("room_rows").as(
+    db
+      .select({ room: sql<string>`unnest(${shopRows.roomSlugs})`.as("room") })
+      .from(shopRows)
+      .where(conditionsExcept(filters, "rooms")),
+  );
+
+  const rows = await db
+    .with(shopRows, roomRows)
+    .select({ room: roomRows.room, total: count() })
+    .from(roomRows)
+    .groupBy(roomRows.room);
+
+  return Object.fromEntries(rows.map((row) => [row.room, row.total]));
 }
 
 async function getColorCounts(filters: ShopFilters) {
@@ -232,9 +263,10 @@ export async function getShopProducts(filters: ShopFilters) {
 
   // The total is needed before the page query: a page past the end (say, after filters shrank the
   // results) shows the last page, and that offset depends on the total. The facets go along.
-  const [total, categoryCounts, colorCounts, otherCounts] = await Promise.all([
+  const [total, categoryCounts, roomCounts, colorCounts, otherCounts] = await Promise.all([
     countMatches(where),
     getCategoryCounts(filters),
+    getRoomCounts(filters),
     getColorCounts(filters),
     getRatingAndFlagCounts(filters),
   ]);
@@ -261,6 +293,7 @@ export async function getShopProducts(filters: ShopFilters) {
 
   const facets: FacetCounts = {
     categories: categoryCounts,
+    rooms: roomCounts,
     colors: colorCounts,
     rating: { 4: otherCounts.ratedFour, 3: otherCounts.ratedThree },
     onSale: otherCounts.onSale,

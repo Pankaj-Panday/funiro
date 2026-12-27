@@ -34,7 +34,7 @@ const flags: { key: FlagKey; label: string }[] = [
   { key: "inStock", label: "In stock" },
 ];
 
-const sections = ["category", "price", "rating", "colour", "offers"];
+const sections = ["category", "room", "price", "rating", "colour", "offers"];
 
 const optionClass = "flex h-10 cursor-pointer items-center gap-4 text-sm font-normal";
 
@@ -91,6 +91,21 @@ export default function FilterGroups({ options, facets }: Props) {
               count={facets.categories[category] ?? 0}
               checked={filters.categories.includes(category)}
               onChange={() => update({ categories: toggleValue(filters.categories, category) })}
+            />
+          ))}
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="room" className={itemClass}>
+        <AccordionTrigger className={triggerClass}>Room</AccordionTrigger>
+        <AccordionContent className={contentClass}>
+          {options.rooms.map((room) => (
+            <CheckOption
+              key={room.slug}
+              label={room.name}
+              count={facets.rooms[room.slug] ?? 0}
+              checked={filters.rooms.includes(room.slug)}
+              onChange={() => update({ rooms: toggleValue(filters.rooms, room.slug) })}
             />
           ))}
         </AccordionContent>
