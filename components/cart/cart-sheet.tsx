@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Reveal from "@/components/shared/reveal";
 import SlidingValue from "@/components/shared/sliding-value";
 import { ButtonLink } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cascadeDelay, SHEET_CONTENT_DELAY, STAGGER } from "@/constants/shared/motion.constants";
 import { useCartSheet } from "@/lib/cart/cart-sheet-store";
@@ -60,19 +61,21 @@ export default function CartSheet() {
                 <DeliveryProgress toFreeShipping={totals.toFreeShipping} />
               </Reveal>
 
-              <ul className="min-h-0 flex-1 overflow-y-auto px-6">
-                <AnimatePresence>
-                  {items.map((item, index) => (
-                    <CartRow
-                      key={item.id}
-                      item={item}
-                      compact
-                      delay={SHEET_CONTENT_DELAY + cascadeDelay(index, STAGGER)}
-                      onNavigate={close}
-                    />
-                  ))}
-                </AnimatePresence>
-              </ul>
+              <ScrollArea className="min-h-0 flex-1">
+                <ul className="px-6">
+                  <AnimatePresence>
+                    {items.map((item, index) => (
+                      <CartRow
+                        key={item.id}
+                        item={item}
+                        compact
+                        delay={SHEET_CONTENT_DELAY + cascadeDelay(index, STAGGER)}
+                        onNavigate={close}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              </ScrollArea>
 
               <div className="bg-surface p-6">
                 <Reveal delay={SHEET_CONTENT_DELAY + STAGGER * 3} className="text-center">

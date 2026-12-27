@@ -9,7 +9,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { colorName } from "@/constants/shared/colors.constants";
 import {
   type FacetCounts,
   ratingOptions,
@@ -119,33 +118,32 @@ export default function FilterGroups({ options, facets }: Props) {
         <AccordionTrigger className={triggerClass}>Colour</AccordionTrigger>
         <AccordionContent className={contentClass}>
           <div className="grid grid-cols-3 gap-x-2 gap-y-4 pb-1">
-            {options.colors.map((color) => {
-              const name = colorName(color);
-              const count = facets.colors[color] ?? 0;
-              const selected = filters.colors.includes(color);
+            {options.colors.map(({ family, hex }) => {
+              const count = facets.colors[family] ?? 0;
+              const selected = filters.colors.includes(family);
 
               return (
                 <button
-                  key={color}
+                  key={family}
                   type="button"
-                  title={`${name} (${count})`}
-                  aria-label={`Colour ${name}, ${count} ${count === 1 ? "product" : "products"}`}
+                  title={`${family} (${count})`}
+                  aria-label={`Colour ${family}, ${count} ${count === 1 ? "product" : "products"}`}
                   aria-pressed={selected}
                   disabled={count === 0 && !selected}
-                  onClick={() => update({ colors: toggleValue(filters.colors, color) })}
+                  onClick={() => update({ colors: toggleValue(filters.colors, family) })}
                   className={cn(
                     "text-muted-foreground flex cursor-pointer flex-col items-center gap-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-30",
                     selected && "text-ink",
                   )}
                 >
                   <span
-                    style={{ backgroundColor: color }}
+                    style={{ backgroundColor: hex }}
                     className={cn(
                       "border-border size-8 rounded-full border transition-shadow",
                       selected && "ring-ink ring-offset-background ring-1 ring-offset-2",
                     )}
                   />
-                  {name}
+                  {family}
                 </button>
               );
             })}

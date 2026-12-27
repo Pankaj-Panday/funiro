@@ -1,9 +1,9 @@
 import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 
 import { formatPrice } from "@/components/shared/format-price";
 import ImageReveal from "@/components/shared/image-reveal";
+import ProductPhoto from "@/components/shared/product-photo";
 import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import SlidingValue from "@/components/shared/sliding-value";
@@ -25,10 +25,15 @@ type Props = {
 };
 
 export default function CartRow({ item, delay = 0, compact = false, onNavigate }: Props) {
-  const { id, productId, name, category, image, price, color, size, quantity } = item;
+  const { id, productId, slug, name, category, image, price, color, colorHex, size, quantity } =
+    item;
   const removeItem = useCart((state) => state.removeItem);
-  const productHref = `/product/${productId}`;
-  const finish = colorNames[color.toLowerCase()];
+  const productHref = `/product/${slug ?? productId}`;
+  // Older carts stored the colour as a hex, named through the old colour list.
+  const finish = colorHex ? color : colorNames[color.toLowerCase()];
+  const variantLabel = [finish, size && (finish ? `size ${size}` : `Size ${size}`)]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     // Rendered inside an AnimatePresence: a removed row closes up, so the ones below glide into place.
@@ -55,12 +60,11 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
           <ImageReveal
             className="bg-surface relative aspect-4/5 overflow-hidden"
             image={
-              <Image
+              <ProductPhoto
                 src={image}
                 alt=""
-                fill
                 sizes={compact ? "96px" : "140px"}
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                imageClassName="transition-transform duration-700 ease-out group-hover:scale-105"
               />
             }
           />
@@ -86,10 +90,10 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
               </Link>
               <p className="text-ink-muted mt-2 flex items-center gap-2 text-sm">
                 <span
-                  style={{ backgroundColor: color }}
+                  style={{ backgroundColor: colorHex ?? color }}
                   className="border-ink/15 size-3 shrink-0 rounded-full border"
                 />
-                {finish ? `${finish}, size ${size}` : `Size ${size}`}
+                {variantLabel}
               </p>
             </div>
 

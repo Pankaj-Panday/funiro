@@ -11,11 +11,11 @@ type Props = {
   summary: string;
   // The main Add to cart button: the bar appears once it has scrolled up past the header.
   targetRef: RefObject<HTMLElement | null>;
-  disabled: boolean;
+  outOfStock: boolean;
   onAdd: () => void;
 };
 
-export default function ProductStickyBar({ name, summary, targetRef, disabled, onAdd }: Props) {
+export default function ProductStickyBar({ name, summary, targetRef, outOfStock, onAdd }: Props) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -48,8 +48,8 @@ export default function ProductStickyBar({ name, summary, targetRef, disabled, o
           <p className="truncate font-serif text-base">{name}</p>
           <p className="text-muted-foreground truncate text-xs tabular-nums">{summary}</p>
         </div>
-        <Button disabled={disabled} onClick={onAdd} className="h-11 px-6">
-          Add to cart
+        <Button disabled={outOfStock} onClick={onAdd} className="h-11 px-6">
+          {outOfStock ? "Out of stock" : "Add to cart"}
         </Button>
       </div>
     </motion.div>

@@ -5,7 +5,7 @@ export const aboutSections = [
     width: 640,
     height: 440,
     alt: "Two grey armchairs against a yellow and white wall",
-    body: "Funiro started in a small workshop in Ramnagar, at the foothills of the Kumaon hills, with a simple frustration: good furniture was either too expensive or built to last a single move. We make every piece from solid wood, mostly sheesham, teak and mango, and we sell it directly, so there are no showroom markups in the price. We would rather make fewer things and get them right, so most of our range stays in the catalogue for years and only changes when we find a better way to build it.",
+    body: "Funiro started in a small workshop in Ramnagar, at the foothills of the Kumaon hills, with a simple frustration: good furniture was either too expensive or built to last a single move. We build with solid wood wherever it matters, mostly sheesham, teak and mango, and use cane, marble, glass or metal where a piece is better for it. We sell everything directly, so there are no showroom markups in the price. We would rather make fewer things and get them right, so most of our range stays in the catalogue for years and only changes when we find a better way to build it.",
   },
   {
     title: "Who We Are",

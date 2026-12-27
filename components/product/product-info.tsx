@@ -1,23 +1,22 @@
-import FormatPrice from "@/components/shared/format-price";
 import MaskReveal from "@/components/shared/mask-reveal";
 import Rating from "@/components/shared/rating";
 import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
-import { getEffectivePrice } from "@/lib/product-price";
-import type { Product } from "@/types/product/product.types";
+import type { ProductDetail } from "@/types/product/catalog.types";
 
 import ProductDetails from "./product-details";
+import ProductPrice from "./product-price";
 import ProductPurchase from "./product-purchase";
 
 type Props = {
-  product: Product;
+  product: ProductDetail;
 };
 
 const step = (n: number) => AFTER_HEADING + STAGGER * n;
 
 export default function ProductInfo({ product }: Props) {
-  const { name, category, price, discountPercent, rating, reviewCount, shortDescription } = product;
+  const { name, category, ratingAverage: rating, reviewCount, shortDescription } = product;
 
   return (
     // Only the top block shares a trigger: on phones the whole column is too tall to be 20% in view.
@@ -25,7 +24,7 @@ export default function ProductInfo({ product }: Props) {
       <RevealTrigger className="flex flex-col gap-6">
         <div>
           <Reveal as="p" className="text-muted-foreground mb-2 text-xs tracking-widest uppercase">
-            {category}
+            {category.name}
           </Reveal>
           <MaskReveal as="h1" delay={AFTER_HEADING / 2} className="text-heading/tight font-serif">
             {name}
@@ -33,15 +32,7 @@ export default function ProductInfo({ product }: Props) {
         </div>
 
         <Reveal delay={step(0)} className="flex items-baseline gap-2 tabular-nums">
-          <FormatPrice price={getEffectivePrice(product)} className="text-xl font-medium" />
-          {discountPercent > 0 && (
-            <>
-              <s>
-                <FormatPrice price={price} className="text-light text-sm" />
-              </s>
-              <span className="text-primary text-xs font-medium">−{discountPercent}%</span>
-            </>
-          )}
+          <ProductPrice />
         </Reveal>
 
         <Reveal delay={step(1)} className="text-ink-muted flex items-center gap-2 text-sm">

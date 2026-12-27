@@ -1,94 +1,94 @@
 import { Category, GalleryImage, RoomIdea } from "@/types/homepage/homepage.types";
 
 export const categories: Category[] = [
-  { img: "/assets/homepage/category1.jpg", name: "Dining" },
-  { img: "/assets/homepage/category2.jpg", name: "Living" },
-  { img: "/assets/homepage/category3.jpg", name: "Bedroom" },
+  { img: "/assets/homepage/room-dining.webp", name: "Dining" },
+  { img: "/assets/homepage/room-living.webp", name: "Living" },
+  { img: "/assets/homepage/room-bedroom.webp", name: "Bedroom" },
 ];
 
 export const galleryImages: GalleryImage[] = [
   {
     id: 1,
-    src: "/assets/homepage/galleryImg1.jpg",
-    alt: "Modern shelving unit with indoor plants and home decor",
+    src: "/assets/homepage/gallery-1.webp",
+    alt: "Turned wooden post of a four-poster bed",
     className:
       "row-span-2 md:col-span-2 md:row-span-2 lg:col-start-1 lg:col-span-1 lg:row-start-1 lg:row-span-3",
   },
   {
     id: 2,
-    src: "/assets/homepage/galleryImg2.jpg",
-    alt: "Minimal home office desk with a laptop and vintage radio",
+    src: "/assets/homepage/gallery-2.webp",
+    alt: "Cane sofa with rust cushions on a veranda beside a garden",
     className: "lg:col-start-2 lg:col-span-2 lg:row-start-2 lg:row-span-2",
   },
   {
     id: 3,
-    src: "/assets/homepage/galleryImg3.jpg",
-    alt: "Wooden armchair in a cozy living room corner",
+    src: "/assets/homepage/gallery-3.webp",
+    alt: "Carved arch on a dark wood display cabinet",
     className: "lg:col-start-4 lg:row-start-3 lg:row-span-3",
   },
   {
     id: 4,
-    src: "/assets/homepage/galleryImg4.jpg",
-    alt: "Wooden side tables with a vase of flowers and a camera",
+    src: "/assets/homepage/gallery-4.webp",
+    alt: "Tan leather lounge chair and footstool in a sunlit room",
     className:
       "col-span-2 row-span-2 md:row-span-1 lg:col-start-5 lg:col-span-2 lg:row-start-2 lg:row-span-3",
   },
   {
     id: 5,
-    src: "/assets/homepage/galleryImg5.jpg",
-    alt: "Bright dining room with a modern pendant light",
+    src: "/assets/homepage/gallery-5.webp",
+    alt: "Tall wooden bookshelf with books and plants",
     className: "md:row-span-2 lg:col-start-7 lg:col-span-2 lg:row-start-1 lg:row-span-4",
   },
   {
     id: 6,
-    src: "/assets/homepage/galleryImg6.jpg",
-    alt: "Contemporary bedroom with a padded headboard",
+    src: "/assets/homepage/gallery-6.webp",
+    alt: "Green velvet sofa arm with a brass-capped leg",
     className:
       "row-span-2 md:col-span-2 md:row-span-1 lg:col-start-1 lg:col-span-2 lg:row-start-4 lg:row-span-4",
   },
   {
     id: 7,
-    src: "/assets/homepage/galleryImg7.jpg",
-    alt: "Sunlit dining area with a wooden table and indoor plants",
+    src: "/assets/homepage/gallery-7.webp",
+    alt: "Two wooden dining chairs with green seats by a window",
     className: "md:row-span-2 lg:col-start-3 lg:row-start-4 lg:row-span-3",
   },
   {
     id: 8,
-    src: "/assets/homepage/galleryImg8.jpg",
-    alt: "Framed wall art with decorative vase on a marble surface",
+    src: "/assets/homepage/gallery-8.webp",
+    alt: "Floral carving on a wooden headboard",
     className: "row-span-2 md:row-span-1 lg:col-start-5 lg:row-start-5 lg:row-span-3",
   },
   {
     id: 9,
-    src: "/assets/homepage/galleryImg9.jpg",
-    alt: "Modern kitchen with open shelves and patterned backsplash",
+    src: "/assets/homepage/gallery-9.webp",
+    alt: "Teal velvet ottoman with button tufting",
     className: "row-span-2 md:row-span-1 lg:col-start-6 lg:col-span-2 lg:row-start-5 lg:row-span-2",
   },
 ];
 
 export const roomIdeas: RoomIdea[] = [
   {
-    image: "/assets/homepage/exploreBedRoom.jpg",
+    image: "/assets/homepage/idea-bedroom.webp",
     room: "Bedroom",
     name: "Inner Peace",
     story: "A low sheesham bed, linen in soft neutrals and nothing you don't need.",
   },
   {
-    image: "/assets/homepage/sliderImg1.jpg",
+    image: "/assets/homepage/idea-dining.webp",
     room: "Dining",
     name: "Morning Light",
-    story: "Mango wood chairs around a table made for long breakfasts.",
+    story: "Mango wood chairs and a bench around a table made for long breakfasts.",
   },
   {
-    image: "/assets/homepage/sliderImg2.jpg",
+    image: "/assets/homepage/idea-workspace.webp",
     room: "Workspace",
     name: "Quiet Corner",
-    story: "A small chest and a lamp: a desk corner that stays tidy.",
+    story: "A light oak desk and a brass lamp: a work corner that stays tidy.",
   },
   {
-    image: "/assets/homepage/sliderImg3.jpg",
+    image: "/assets/homepage/idea-living.webp",
     room: "Living",
     name: "Soft Linen",
-    story: "Woven textures and a round tray table for slow evenings.",
+    story: "An oatmeal linen sofa and a low wooden table for slow evenings.",
   },
 ];

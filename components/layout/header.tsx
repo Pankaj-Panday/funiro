@@ -53,7 +53,7 @@ export default function Header() {
   return (
     <>
       <header className="bg-background sticky top-0 z-50">
-        <div className="content-container h-header flex items-center justify-between gap-12.5">
+        <div className="wide-container h-header flex items-center justify-between gap-12.5">
           <Logo />
 
           <div className="relative hidden w-[62%] justify-between gap-12.5 lg:flex">
@@ -153,7 +153,7 @@ export default function Header() {
       {/* Mobile Menu */}
       <Sheet open={open} onOpenChange={setOpen}>
         <div className="pointer-events-none fixed inset-x-0 top-0 z-50 lg:hidden">
-          <div className="content-container h-header flex items-center justify-end">
+          <div className="wide-container h-header flex items-center justify-end">
             <SheetTrigger
               render={
                 <HamburgerIcon

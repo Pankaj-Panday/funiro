@@ -1,12 +1,12 @@
 import { cascadeDelay } from "@/constants/shared/motion.constants";
 import { cn } from "@/lib/utils";
-import type { Product } from "@/types/product/product.types";
+import type { ProductCardData } from "@/types/product/catalog.types";
 
 import ProductCard from "./product-card";
 import RevealTrigger from "./reveal-trigger";
 
 type Props = {
-  products: Product[];
+  products: ProductCardData[];
   // The shop sits beside a sidebar, so it keeps three columns on wide screens.
   columns?: 3 | 4;
 };
