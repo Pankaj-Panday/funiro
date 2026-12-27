@@ -48,7 +48,7 @@ export const contentPages = {
         heading: "10-day returns",
         paragraphs: [
           "If a piece isn't right for your home, you can return it within 10 days of delivery. It needs to be unused, in its original condition, and with all its parts.",
-          "Made-to-order pieces and items in a custom finish can't be returned unless they arrive damaged.",
+          "Items in a custom finish can't be returned unless they arrive damaged.",
         ],
       },
       {

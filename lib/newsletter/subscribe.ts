@@ -1,5 +1,8 @@
 "use server";
 
+import { db } from "@/db";
+import { newsletterSubscribers } from "@/db/schema";
+
 import { newsletterSchema } from "./newsletter-schema";
 
 export type NewsletterState =
@@ -18,8 +21,16 @@ export async function subscribe(
     };
   }
 
-  // Placeholder until the database exists: replace this log with the insert.
-  console.info("newsletter signup", parsed.data.email);
+  try {
+    // Signing up twice is not an error: the address is already on the list.
+    await db
+      .insert(newsletterSubscribers)
+      .values({ email: parsed.data.email })
+      .onConflictDoNothing();
+  } catch (error) {
+    console.error("newsletter signup failed", error);
+    return { status: "error", message: "We couldn't sign you up right now. Please try again." };
+  }
 
   return { status: "success" };
 }

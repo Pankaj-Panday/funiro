@@ -29,7 +29,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Legs and chairs ship flat; assembly by our team is included at delivery.",
     warrantyMonths: 36,
-    deliveryDays: 14,
+    dispatchDays: 3,
     attributes: {
       type: "Dining set",
       seats: 6,
@@ -97,7 +97,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Marble top and base are fitted by our team at delivery.",
     warrantyMonths: 36,
-    deliveryDays: 18,
+    dispatchDays: 3,
     attributes: {
       type: "Dining set",
       seats: 4,
@@ -162,7 +162,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw on in about 15 minutes; tools are included.",
     warrantyMonths: 24,
-    deliveryDays: 10,
+    dispatchDays: 2,
     attributes: {
       type: "Table only",
       seats: 6,
@@ -226,7 +226,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Delivered with legs fitted; chairs need a few screws, our team does it.",
     warrantyMonths: 36,
-    deliveryDays: 16,
+    dispatchDays: 3,
     attributes: {
       type: "Dining set",
       seats: 6,
@@ -289,7 +289,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "The base is pre-welded; our team places the glass at delivery.",
     warrantyMonths: 24,
-    deliveryDays: 9,
+    dispatchDays: 2,
     attributes: {
       type: "Table only",
       seats: 6,
@@ -356,7 +356,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Arrives fully assembled; just remove the packaging.",
     warrantyMonths: 24,
-    deliveryDays: 7,
+    dispatchDays: 1,
     attributes: {
       type: "Chairs",
       seats: 2,
@@ -411,7 +411,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw into the seat; tools included, about 10 minutes each.",
     warrantyMonths: 12,
-    deliveryDays: 6,
+    dispatchDays: 1,
     attributes: {
       type: "Bar stools",
       seats: 2,
@@ -467,7 +467,7 @@ export const diningProducts: SeedProduct[] = [
     ],
     assembly: "Legs attach with four bolts; assembly takes about 20 minutes.",
     warrantyMonths: 18,
-    deliveryDays: 7,
+    dispatchDays: 2,
     attributes: {
       type: "Table only",
       seats: 4,

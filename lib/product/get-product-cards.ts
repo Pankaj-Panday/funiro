@@ -1,12 +1,17 @@
-import { and, asc, eq, gt, inArray, ne, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lte, ne, or, type SQL, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { productRooms, products, productVariants } from "@/db/schema";
 import { getProductBadges } from "@/lib/product/badges";
-import type { ProductCardData, ProductDetail } from "@/types/product/catalog.types";
+import type {
+  ProductCardColor,
+  ProductCardData,
+  ProductDetail,
+  ProductVariant,
+} from "@/types/product/catalog.types";
 
 // One product as the card query returns it: its variants in order (the first sets the price) and
-// each colour's first photo.
+// each colour's first two photos.
 type ProductFromDb = {
   id: number;
   slug: string;
@@ -14,8 +19,11 @@ type ProductFromDb = {
   ratingAverage: number;
   createdAt: Date;
   category: { name: string };
-  variants: { color: string; price: number; compareAtPrice: number | null; stock: number }[];
-  images: { color: string; url: string; alt: string }[];
+  variants: Pick<
+    ProductVariant,
+    "id" | "color" | "colorHex" | "colorFamily" | "size" | "price" | "compareAtPrice" | "stock"
+  >[];
+  images: { color: string; position: number; url: string; alt: string }[];
 };
 
 export async function getFeaturedProducts(): Promise<ProductCardData[]> {
@@ -107,12 +115,22 @@ async function getProductCards(where: SQL | undefined): Promise<ProductCardData[
     with: {
       category: { columns: { name: true } },
       variants: {
-        columns: { color: true, price: true, compareAtPrice: true, stock: true },
+        columns: {
+          id: true,
+          color: true,
+          colorHex: true,
+          colorFamily: true,
+          size: true,
+          price: true,
+          compareAtPrice: true,
+          stock: true,
+        },
         orderBy: (t) => [asc(t.position)],
       },
+      // The first photo of each colour, and the second for the hover crossfade.
       images: {
-        columns: { color: true, url: true, alt: true },
-        where: (t) => eq(t.position, 0),
+        columns: { color: true, position: true, url: true, alt: true },
+        where: (t) => lte(t.position, 1),
       },
     },
   });
@@ -125,7 +143,7 @@ async function getProductCards(where: SQL | undefined): Promise<ProductCardData[
 
 function toProductCard(product: ProductFromDb): ProductCardData {
   const firstVariant = product.variants[0];
-  const firstPhoto = product.images.find((image) => image.color === firstVariant.color);
+  const colors = toCardColors(product);
   // "N left" counts every colour and size: one low variant doesn't mean the product is running out.
   let totalStock = 0;
   for (const variant of product.variants) totalStock += variant.stock;
@@ -138,8 +156,37 @@ function toProductCard(product: ProductFromDb): ProductCardData {
     price: firstVariant.price,
     compareAtPrice: firstVariant.compareAtPrice,
     rating: product.ratingAverage,
-    image: firstPhoto ? { url: firstPhoto.url, alt: firstPhoto.alt } : null,
+    image: colors[0].image,
+    colors,
     // Worked out here on the server, so the date is the same wherever the card is rendered.
     badges: getProductBadges({ stock: totalStock, createdAt: product.createdAt }, new Date()),
   };
+}
+
+// Each colour once, in variant order, with its photos and the variant quick add would pick.
+function toCardColors(product: ProductFromDb): ProductCardColor[] {
+  const colorNames = [...new Set(product.variants.map((variant) => variant.color))];
+
+  return colorNames.map((name) => {
+    const ofColor = product.variants.filter((variant) => variant.color === name);
+    const photo = (position: number) => {
+      const image = product.images.find((i) => i.color === name && i.position === position);
+      return image ? { url: image.url, alt: image.alt } : null;
+    };
+    const inStock = ofColor.find((variant) => variant.stock > 0);
+    const pricedVariant = inStock ?? ofColor[0];
+
+    return {
+      name,
+      hex: ofColor[0].colorHex,
+      family: ofColor[0].colorFamily,
+      image: photo(0),
+      hoverImage: photo(1),
+      price: pricedVariant.price,
+      compareAtPrice: pricedVariant.compareAtPrice,
+      variantToAdd: inStock
+        ? { id: inStock.id, price: inStock.price, stock: inStock.stock, size: inStock.size }
+        : null,
+    };
+  });
 }

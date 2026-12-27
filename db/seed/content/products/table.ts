@@ -24,7 +24,7 @@ export const tableProducts: SeedProduct[] = [
     ],
     assembly: "Legs bolt on in about 10 minutes; tools included.",
     warrantyMonths: 24,
-    deliveryDays: 8,
+    dispatchDays: 2,
     attributes: {
       type: "Coffee table",
       shape: "Rectangular",
@@ -79,7 +79,7 @@ export const tableProducts: SeedProduct[] = [
     assembly:
       "The top rests on the base and is fixed with adhesive pads; setup takes five minutes.",
     warrantyMonths: 24,
-    deliveryDays: 10,
+    dispatchDays: 2,
     attributes: {
       type: "Coffee table",
       shape: "Round",
@@ -127,7 +127,7 @@ export const tableProducts: SeedProduct[] = [
     care: ["Dust with a soft dry cloth.", "Wipe spills quickly.", "Keep away from damp walls."],
     assembly: "Screw the three legs into the top; takes five minutes.",
     warrantyMonths: 12,
-    deliveryDays: 5,
+    dispatchDays: 1,
     attributes: {
       type: "Side table",
       shape: "Round",
@@ -184,7 +184,7 @@ export const tableProducts: SeedProduct[] = [
     ],
     assembly: "Flat-packed; assembly takes about 40 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 7,
+    dispatchDays: 2,
     attributes: {
       type: "Study desk",
       shape: "Rectangular",
@@ -233,7 +233,7 @@ export const tableProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw into the tops in about 15 minutes.",
     warrantyMonths: 18,
-    deliveryDays: 6,
+    dispatchDays: 1,
     attributes: {
       type: "Nesting tables",
       shape: "Rectangular",
@@ -298,7 +298,7 @@ export const tableProducts: SeedProduct[] = [
     ],
     assembly: "Flat-packed; assembly takes about 50 minutes with two people.",
     warrantyMonths: 24,
-    deliveryDays: 9,
+    dispatchDays: 2,
     attributes: {
       type: "Dressing table",
       shape: "Rectangular",
@@ -349,7 +349,7 @@ export const tableProducts: SeedProduct[] = [
     ],
     assembly: "Legs bolt on in about 10 minutes.",
     warrantyMonths: 36,
-    deliveryDays: 12,
+    dispatchDays: 2,
     attributes: {
       type: "Console",
       shape: "Rectangular",
@@ -398,7 +398,7 @@ export const tableProducts: SeedProduct[] = [
     ],
     assembly: "Ready to use; unfold the legs and set the top angle.",
     warrantyMonths: 12,
-    deliveryDays: 4,
+    dispatchDays: 1,
     attributes: {
       type: "Laptop table",
       shape: "Rectangular",

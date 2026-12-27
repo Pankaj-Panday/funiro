@@ -1,5 +1,7 @@
 // The shop's filter state. It lives in the URL, so links can be shared and the back button works.
 
+import { formatDays } from "@/lib/delivery/delivery-estimate";
+
 export const sortOptions = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
@@ -9,6 +11,8 @@ export const sortOptions = [
 ] as const;
 
 export const ratingOptions = [4, 3] as const;
+// Working days until a piece leaves the warehouse, read against each product's dispatch time.
+export const dispatchOptions = [1, 2] as const;
 
 export const PRICE_STEP = 500;
 export const PAGE_SIZE = 12;
@@ -17,6 +21,7 @@ export const NEW_PRODUCT_DAYS = 30;
 
 export type ShopSort = (typeof sortOptions)[number]["value"];
 export type ShopRating = (typeof ratingOptions)[number];
+export type ShopDispatch = (typeof dispatchOptions)[number];
 
 export type ShopFilters = {
   q: string;
@@ -25,6 +30,10 @@ export type ShopFilters = {
   rooms: string[];
   colors: string[];
   rating: ShopRating | null;
+  dispatch: ShopDispatch | null;
+  // Category details (shape, seats, recliner, ...), only while exactly one category is picked.
+  // Keyed by attribute key; a yes/no detail is stored as ["true"].
+  attributes: Record<string, string[]>;
   minPrice: number | null;
   maxPrice: number | null;
   onSale: boolean;
@@ -41,6 +50,8 @@ export const emptyFilters: ShopFilters = {
   rooms: [],
   colors: [],
   rating: null,
+  dispatch: null,
+  attributes: {},
   minPrice: null,
   maxPrice: null,
   onSale: false,
@@ -54,6 +65,8 @@ export const emptyFilters: ShopFilters = {
 export type ShopFilterOptions = {
   categories: string[];
   rooms: { slug: string; name: string }[];
+  // Each category's filterable details, in display order, with the values its products have.
+  attributes: Record<string, AttributeFilter[]>;
   // Colour families (Beige, Green, ...) with a swatch taken from one of their variants.
   colors: { family: string; hex: string }[];
   minPrice: number;
@@ -63,6 +76,9 @@ export type ShopFilterOptions = {
 // How many products in the current result set each option would match, with the other filters
 // applied but not its own group (so picking one category still shows the counts of the others).
 export type FacetCounts = {
+  dispatch: Record<ShopDispatch, number>;
+  // attribute key → value → count, for the picked category's details.
+  attributes: Record<string, Record<string, number>>;
   categories: Record<string, number>;
   // Keyed by room slug.
   rooms: Record<string, number>;
@@ -72,6 +88,28 @@ export type FacetCounts = {
   isNew: number;
   inStock: number;
 };
+
+export type AttributeFilter = {
+  key: string;
+  label: string;
+  type: "option" | "number" | "boolean";
+  // The values to offer, as text (numbers too). A yes/no detail offers just "true".
+  values: string[];
+};
+
+// The one category whose details can be filtered, or null when none or several are picked.
+export function getAttributeCategory(filters: Pick<ShopFilters, "categories">) {
+  return filters.categories.length === 1 ? filters.categories[0] : null;
+}
+
+// The filterable details of that category, or none.
+export function getCategoryAttributes(
+  filters: Pick<ShopFilters, "categories">,
+  options: ShopFilterOptions,
+) {
+  const category = getAttributeCategory(filters);
+  return category ? (options.attributes[category] ?? []) : [];
+}
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 
@@ -94,13 +132,17 @@ export function parseShopFilters(raw: RawSearchParams, options: ShopFilterOption
   const maxPrice = num(raw.max);
   const page = num(raw.page);
   const sort = sortOptions.find((option) => option.value === first(raw.sort));
+  const dispatch = num(raw.ships);
+  const categories = list(raw.category).filter((c) => options.categories.includes(c));
 
   return {
     q: first(raw.q).trim(),
-    categories: list(raw.category).filter((c) => options.categories.includes(c)),
+    categories,
     rooms: list(raw.room).filter((r) => options.rooms.some((room) => room.slug === r)),
     colors: list(raw.color).filter((c) => options.colors.some((color) => color.family === c)),
     rating: ratingOptions.find((r) => r === rating) ?? null,
+    dispatch: dispatchOptions.find((d) => d === dispatch) ?? null,
+    attributes: parseAttributes(raw, options, categories),
     minPrice: minPrice > options.minPrice && minPrice <= options.maxPrice ? minPrice : null,
     maxPrice: maxPrice >= options.minPrice && maxPrice < options.maxPrice ? maxPrice : null,
     onSale: flag(raw.sale),
@@ -111,6 +153,21 @@ export function parseShopFilters(raw: RawSearchParams, options: ShopFilterOption
   };
 }
 
+// Each detail of the one picked category reads its own param (?shape=L-shaped&seats=3,5), keeping
+// only values that category's products have.
+function parseAttributes(
+  raw: RawSearchParams,
+  options: ShopFilterOptions,
+  categories: string[],
+): Record<string, string[]> {
+  const attributes: Record<string, string[]> = {};
+  for (const attribute of getCategoryAttributes({ categories }, options)) {
+    const values = list(raw[attribute.key]).filter((value) => attribute.values.includes(value));
+    if (values.length) attributes[attribute.key] = values;
+  }
+  return attributes;
+}
+
 export function toShopQuery(filters: ShopFilters) {
   const params = new URLSearchParams();
 
@@ -119,6 +176,10 @@ export function toShopQuery(filters: ShopFilters) {
   if (filters.rooms.length) params.set("room", filters.rooms.join(","));
   if (filters.colors.length) params.set("color", filters.colors.join(","));
   if (filters.rating) params.set("rating", String(filters.rating));
+  if (filters.dispatch) params.set("ships", String(filters.dispatch));
+  for (const [key, values] of Object.entries(filters.attributes)) {
+    if (values.length) params.set(key, values.join(","));
+  }
   if (filters.minPrice !== null) params.set("min", String(filters.minPrice));
   if (filters.maxPrice !== null) params.set("max", String(filters.maxPrice));
   if (filters.onSale) params.set("sale", "1");
@@ -134,7 +195,12 @@ export function toShopQuery(filters: ShopFilters) {
 
 // Any change to what is shown sends the user back to the first page.
 export function withChanges(filters: ShopFilters, changes: Partial<ShopFilters>): ShopFilters {
-  return { ...filters, page: 1, ...changes };
+  const next = { ...filters, page: 1, ...changes };
+  // Details belong to one category, so a different category choice drops them.
+  if (changes.categories && getAttributeCategory(next) !== getAttributeCategory(filters)) {
+    next.attributes = {};
+  }
+  return next;
 }
 
 export function toggleValue(values: string[], value: string) {
@@ -150,7 +216,7 @@ export type ActiveFilterChip = {
   remove: Partial<ShopFilters>;
 };
 
-const offerFlags = [
+export const offerFlags = [
   { key: "onSale", label: "On sale" },
   { key: "isNew", label: "New arrivals" },
   { key: "inStock", label: "In stock" },
@@ -160,6 +226,9 @@ const offerFlags = [
 function summarize(values: string[]) {
   return values.length <= 2 ? values.join(", ") : `${values[0]} +${values.length - 1}`;
 }
+
+export const dispatchLabel = (days: number) =>
+  `Ships ${days === 1 ? "in" : "within"} ${formatDays(days, "working day")}`;
 
 // One chip per filter group, in the order the groups appear. Prices are formatted by the caller,
 // since formatting lives in a component.
@@ -225,6 +294,31 @@ export function getActiveFilterChips(
     });
   }
 
+  if (filters.dispatch) {
+    const label = dispatchLabel(filters.dispatch);
+    chips.push({
+      key: "dispatch",
+      label,
+      ariaLabel: `Remove Dispatch filter: ${label}`,
+      remove: { dispatch: null },
+    });
+  }
+
+  for (const attribute of getCategoryAttributes(filters, options)) {
+    const values = filters.attributes[attribute.key];
+    if (!values?.length) continue;
+
+    const label =
+      attribute.type === "boolean" ? attribute.label : `${attribute.label}: ${summarize(values)}`;
+    const { [attribute.key]: _removed, ...rest } = filters.attributes;
+    chips.push({
+      key: `attribute-${attribute.key}`,
+      label,
+      ariaLabel: `Remove ${attribute.label} filter${values.length > 1 ? "s" : ""}: ${values.join(", ")}`,
+      remove: { attributes: rest },
+    });
+  }
+
   if (filters.colors.length) {
     chips.push({
       key: "color",
@@ -257,6 +351,8 @@ export function countActiveFilters(filters: ShopFilters) {
     filters.colors.length +
     (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0) +
     (filters.rating ? 1 : 0) +
+    (filters.dispatch ? 1 : 0) +
+    Object.values(filters.attributes).reduce((total, values) => total + values.length, 0) +
     offerFlags.filter(({ key }) => filters[key]).length
   );
 }

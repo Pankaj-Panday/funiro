@@ -66,8 +66,8 @@ export type SeedProduct = {
   care: string[];
   assembly: string;
   warrantyMonths: number;
-  // Working days from order to delivery.
-  deliveryDays: number;
+  // Working days until the piece leaves the warehouse (ready stock); transit time is extra.
+  dispatchDays: number;
   // Keys and values follow the category's definitions in attributes.ts.
   attributes: Record<string, AttributeValue>;
   // The first variant is the one in the photos.

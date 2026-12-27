@@ -37,6 +37,9 @@ import {
   type SeedReview,
 } from "./content/types";
 
+const toSnakeCase = (field: string) =>
+  field.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+
 const categoryNames: Record<CategorySlug, string> = {
   sofa: "Sofas",
   bed: "Beds",
@@ -121,7 +124,7 @@ function check() {
       errors.push(`review "${r.title}": no product ${r.productSlug}`);
       continue;
     }
-    const earliest = product.deliveryDays + DAYS_OF_USE_BEFORE_REVIEW;
+    const earliest = product.dispatchDays + DAYS_OF_USE_BEFORE_REVIEW;
     if (r.daysAgo < earliest || r.daysAgo > product.createdDaysAgo)
       errors.push(
         `review "${r.title}" (${r.productSlug}): daysAgo ${r.daysAgo} must be ${earliest}–${product.createdDaysAgo}`,
@@ -186,7 +189,7 @@ async function seed() {
         care: p.care,
         assembly: p.assembly,
         warrantyMonths: p.warrantyMonths,
-        deliveryDays: p.deliveryDays,
+        dispatchDays: p.dispatchDays,
         details: p.attributes,
         featured: p.featured ?? false,
         createdAt: new Date(now - p.createdDaysAgo * 86_400_000),
@@ -194,23 +197,24 @@ async function seed() {
     )
     .onConflictDoUpdate({
       target: products.slug,
+      // Keys are the schema's field names; the values point at the snake_case column of the incoming row.
       set: Object.fromEntries(
         [
           "name",
-          "category_id",
-          "short_description",
+          "categoryId",
+          "shortDescription",
           "description",
           "dimensions",
-          "weight_kg",
+          "weightKg",
           "materials",
           "care",
           "assembly",
-          "warranty_months",
-          "delivery_days",
+          "warrantyMonths",
+          "dispatchDays",
           "details",
           "featured",
-          "created_at",
-        ].map((column) => [column, sql.raw(`excluded.${column}`)]),
+          "createdAt",
+        ].map((field) => [field, sql.raw(`excluded.${toSnakeCase(field)}`)]),
       ),
     })
     .returning({ id: products.id, slug: products.slug });

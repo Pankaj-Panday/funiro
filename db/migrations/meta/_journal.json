@@ -8,6 +8,20 @@
       "when": 1797257740112,
       "tag": "0000_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798382729443,
+      "tag": "0001_dispatch_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798382741591,
+      "tag": "0002_newsletter_and_contact",
+      "breakpoints": true
     }
   ]
 }

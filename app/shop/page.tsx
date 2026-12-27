@@ -24,7 +24,10 @@ type Props = {
 export default async function ShopPage({ searchParams }: Props) {
   const [options, rawParams] = await Promise.all([getShopFilterOptions(), searchParams]);
   const filters = parseShopFilters(rawParams, options);
-  const { products, total, page, pageCount, from, to, facets } = await getShopProducts(filters);
+  const { products, total, page, pageCount, from, to, facets } = await getShopProducts(
+    filters,
+    options,
+  );
 
   return (
     <>
@@ -49,7 +52,7 @@ export default async function ShopPage({ searchParams }: Props) {
                   <ClearFiltersButton />
                 </div>
               ) : (
-                <ProductGrid products={products} columns={3} />
+                <ProductGrid products={products} columns={3} colorFilter={filters.colors} />
               )}
 
               <ShopPagination filters={filters} page={page} pageCount={pageCount} />
