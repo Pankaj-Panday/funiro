@@ -28,7 +28,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw into the base; tools included.",
     warrantyMonths: 24,
-    deliveryDays: 12,
+    dispatchDays: 1,
     attributes: {
       type: "Wing",
       upholstery: "Fabric",
@@ -102,7 +102,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Rockers bolt to the frame; about 20 minutes with the tools provided.",
     warrantyMonths: 36,
-    deliveryDays: 15,
+    dispatchDays: 1,
     attributes: {
       type: "Rocking",
       upholstery: "Cane",
@@ -159,7 +159,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw on in two minutes; no tools needed.",
     warrantyMonths: 18,
-    deliveryDays: 10,
+    dispatchDays: 1,
     attributes: {
       type: "Accent",
       upholstery: "Boucle",
@@ -221,7 +221,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Fit the base, gas lift and seat; takes about 15 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 5,
+    dispatchDays: 1,
     attributes: {
       type: "Study",
       upholstery: "Mesh",
@@ -288,7 +288,7 @@ export const chairProducts: SeedProduct[] = [
     assembly:
       "Shell, cushions and base fit together in about 30 minutes; our team can assemble it on request.",
     warrantyMonths: 36,
-    deliveryDays: 18,
+    dispatchDays: 1,
     attributes: {
       type: "Lounge",
       upholstery: "Leather",
@@ -338,7 +338,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Slide the canvas over the frame; no tools needed.",
     warrantyMonths: 12,
-    deliveryDays: 5,
+    dispatchDays: 1,
     attributes: {
       type: "Outdoor",
       upholstery: "Canvas",
@@ -402,7 +402,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Screw the four legs into the base; no tools needed.",
     warrantyMonths: 12,
-    deliveryDays: 6,
+    dispatchDays: 1,
     attributes: {
       type: "Ottoman",
       upholstery: "Velvet",
@@ -472,7 +472,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Legs attach with bolts; tools included, takes about 15 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 16,
+    dispatchDays: 2,
     attributes: {
       type: "Chaise",
       upholstery: "Linen",
@@ -534,7 +534,7 @@ export const chairProducts: SeedProduct[] = [
     ],
     assembly: "Arrives fully assembled.",
     warrantyMonths: 12,
-    deliveryDays: 5,
+    dispatchDays: 1,
     attributes: {
       type: "Kids",
       upholstery: "Fabric",

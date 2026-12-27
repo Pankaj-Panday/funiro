@@ -1,5 +1,7 @@
 // The shop's filter state. It lives in the URL, so links can be shared and the back button works.
 
+import { formatDays } from "@/lib/delivery/delivery-estimate";
+
 export const sortOptions = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
@@ -9,8 +11,8 @@ export const sortOptions = [
 ] as const;
 
 export const ratingOptions = [4, 3] as const;
-// "Delivered within N days", read against each product's delivery time.
-export const deliveryOptions = [7, 14] as const;
+// Working days until a piece leaves the warehouse, read against each product's dispatch time.
+export const dispatchOptions = [1, 2] as const;
 
 export const PRICE_STEP = 500;
 export const PAGE_SIZE = 12;
@@ -19,7 +21,7 @@ export const NEW_PRODUCT_DAYS = 30;
 
 export type ShopSort = (typeof sortOptions)[number]["value"];
 export type ShopRating = (typeof ratingOptions)[number];
-export type ShopDelivery = (typeof deliveryOptions)[number];
+export type ShopDispatch = (typeof dispatchOptions)[number];
 
 export type ShopFilters = {
   q: string;
@@ -28,7 +30,7 @@ export type ShopFilters = {
   rooms: string[];
   colors: string[];
   rating: ShopRating | null;
-  delivery: ShopDelivery | null;
+  dispatch: ShopDispatch | null;
   // Category details (shape, seats, recliner, ...), only while exactly one category is picked.
   // Keyed by attribute key; a yes/no detail is stored as ["true"].
   attributes: Record<string, string[]>;
@@ -48,7 +50,7 @@ export const emptyFilters: ShopFilters = {
   rooms: [],
   colors: [],
   rating: null,
-  delivery: null,
+  dispatch: null,
   attributes: {},
   minPrice: null,
   maxPrice: null,
@@ -74,7 +76,7 @@ export type ShopFilterOptions = {
 // How many products in the current result set each option would match, with the other filters
 // applied but not its own group (so picking one category still shows the counts of the others).
 export type FacetCounts = {
-  delivery: Record<ShopDelivery, number>;
+  dispatch: Record<ShopDispatch, number>;
   // attribute key → value → count, for the picked category's details.
   attributes: Record<string, Record<string, number>>;
   categories: Record<string, number>;
@@ -130,7 +132,7 @@ export function parseShopFilters(raw: RawSearchParams, options: ShopFilterOption
   const maxPrice = num(raw.max);
   const page = num(raw.page);
   const sort = sortOptions.find((option) => option.value === first(raw.sort));
-  const delivery = num(raw.delivery);
+  const dispatch = num(raw.ships);
   const categories = list(raw.category).filter((c) => options.categories.includes(c));
 
   return {
@@ -139,7 +141,7 @@ export function parseShopFilters(raw: RawSearchParams, options: ShopFilterOption
     rooms: list(raw.room).filter((r) => options.rooms.some((room) => room.slug === r)),
     colors: list(raw.color).filter((c) => options.colors.some((color) => color.family === c)),
     rating: ratingOptions.find((r) => r === rating) ?? null,
-    delivery: deliveryOptions.find((d) => d === delivery) ?? null,
+    dispatch: dispatchOptions.find((d) => d === dispatch) ?? null,
     attributes: parseAttributes(raw, options, categories),
     minPrice: minPrice > options.minPrice && minPrice <= options.maxPrice ? minPrice : null,
     maxPrice: maxPrice >= options.minPrice && maxPrice < options.maxPrice ? maxPrice : null,
@@ -174,7 +176,7 @@ export function toShopQuery(filters: ShopFilters) {
   if (filters.rooms.length) params.set("room", filters.rooms.join(","));
   if (filters.colors.length) params.set("color", filters.colors.join(","));
   if (filters.rating) params.set("rating", String(filters.rating));
-  if (filters.delivery) params.set("delivery", String(filters.delivery));
+  if (filters.dispatch) params.set("ships", String(filters.dispatch));
   for (const [key, values] of Object.entries(filters.attributes)) {
     if (values.length) params.set(key, values.join(","));
   }
@@ -225,7 +227,8 @@ function summarize(values: string[]) {
   return values.length <= 2 ? values.join(", ") : `${values[0]} +${values.length - 1}`;
 }
 
-export const deliveryLabel = (days: number) => `Within ${days} working days`;
+export const dispatchLabel = (days: number) =>
+  `Ships ${days === 1 ? "in" : "within"} ${formatDays(days, "working day")}`;
 
 // One chip per filter group, in the order the groups appear. Prices are formatted by the caller,
 // since formatting lives in a component.
@@ -291,13 +294,13 @@ export function getActiveFilterChips(
     });
   }
 
-  if (filters.delivery) {
-    const label = deliveryLabel(filters.delivery);
+  if (filters.dispatch) {
+    const label = dispatchLabel(filters.dispatch);
     chips.push({
-      key: "delivery",
+      key: "dispatch",
       label,
-      ariaLabel: `Remove Delivery filter: ${label}`,
-      remove: { delivery: null },
+      ariaLabel: `Remove Dispatch filter: ${label}`,
+      remove: { dispatch: null },
     });
   }
 
@@ -348,7 +351,7 @@ export function countActiveFilters(filters: ShopFilters) {
     filters.colors.length +
     (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0) +
     (filters.rating ? 1 : 0) +
-    (filters.delivery ? 1 : 0) +
+    (filters.dispatch ? 1 : 0) +
     Object.values(filters.attributes).reduce((total, values) => total + values.length, 0) +
     offerFlags.filter(({ key }) => filters[key]).length
   );

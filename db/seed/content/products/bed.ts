@@ -11,7 +11,7 @@ export const bedProducts: SeedProduct[] = [
     description: [
       "The Nidra is built from solid sheesham, joined with mortise and tenon at every corner and finished in a natural honey tone. The low slatted headboard keeps the room open and lets you lean back to read without a bulky panel behind you.",
       "Closely spaced wooden slats support the mattress and let air move underneath, which matters in humid cities. The bed takes a standard 183 by 193 cm king mattress, sold separately.",
-      "Solid sheesham is heavy and built to order in our Ramnagar workshop, so allow extra time for delivery. With care it will last through decades and many house moves.",
+      "It is made from solid sheesham in our Ramnagar workshop. With care it will last through decades and many house moves.",
     ],
     dimensions: { widthCm: 200, depthCm: 214, heightCm: 85 },
     weightKg: 95,
@@ -24,7 +24,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Side rails, headboard and slats bolt together; two people, about 45 minutes.",
     warrantyMonths: 60,
-    deliveryDays: 18,
+    dispatchDays: 3,
     attributes: {
       size: "King",
       storage: "None",
@@ -90,7 +90,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Headboard, rails and slats bolt together; two people, about 40 minutes.",
     warrantyMonths: 36,
-    deliveryDays: 12,
+    dispatchDays: 3,
     attributes: {
       size: "Queen",
       storage: "None",
@@ -158,7 +158,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Flat-pack; fitted by our technician at delivery, about 90 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 8,
+    dispatchDays: 3,
     attributes: {
       size: "Queen",
       storage: "Hydraulic",
@@ -206,7 +206,7 @@ export const bedProducts: SeedProduct[] = [
     description: [
       "The Chhaya is a king bed in solid teak with four slim turned posts. The open top frame stays bare for a light look, or you can hang sheer curtains from it.",
       "Teak is dense, resists termites and moisture, and darkens slowly with age. Each post is turned on a lathe and joined to the frame with hidden bolts, so the bed does not creak.",
-      "Its height needs a room with at least 2.7 m ceilings, which most Indian homes have. Made to order; mattress sold separately.",
+      "Its height needs a room with at least 2.7 m ceilings, which most Indian homes have. Mattress sold separately.",
     ],
     dimensions: { widthCm: 200, depthCm: 218, heightCm: 200 },
     weightKg: 110,
@@ -223,7 +223,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Posts and rails are fitted by our team at delivery, about 60 minutes.",
     warrantyMonths: 60,
-    deliveryDays: 21,
+    dispatchDays: 3,
     attributes: {
       size: "King",
       storage: "None",
@@ -284,7 +284,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Rails and ends bolt together; one adult, about 25 minutes.",
     warrantyMonths: 36,
-    deliveryDays: 10,
+    dispatchDays: 2,
     attributes: {
       size: "Single",
       storage: "None",
@@ -340,7 +340,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Headboard and rails bolt together; two people, about 50 minutes.",
     warrantyMonths: 60,
-    deliveryDays: 21,
+    dispatchDays: 3,
     attributes: {
       size: "King",
       storage: "None",
@@ -405,7 +405,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Frame panels join with bolts; two people, about 40 minutes.",
     warrantyMonths: 36,
-    deliveryDays: 12,
+    dispatchDays: 3,
     attributes: {
       size: "Queen",
       storage: "None",
@@ -466,7 +466,7 @@ export const bedProducts: SeedProduct[] = [
     ],
     assembly: "Fitted by our technician at delivery, about 75 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 10,
+    dispatchDays: 3,
     attributes: {
       size: "Bunk",
       storage: "None",

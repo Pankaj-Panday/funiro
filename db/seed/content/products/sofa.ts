@@ -28,7 +28,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Legs and armrests attach with bolts; assembly takes about 20 minutes.",
     warrantyMonths: 36,
-    deliveryDays: 14,
+    dispatchDays: 3,
     attributes: {
       seats: 3,
       shape: "Straight",
@@ -93,7 +93,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Four legs screw into the base; no tools needed.",
     warrantyMonths: 24,
-    deliveryDays: 10,
+    dispatchDays: 3,
     attributes: {
       seats: 2,
       shape: "Straight",
@@ -161,7 +161,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Chaise bolts to the main section and legs screw in; two people, about 30 minutes.",
     warrantyMonths: 36,
-    deliveryDays: 15,
+    dispatchDays: 3,
     attributes: {
       seats: 5,
       shape: "L-shaped",
@@ -211,7 +211,7 @@ export const sofaProducts: SeedProduct[] = [
     description: [
       "Our karigars build the Chandni on the classic chesterfield pattern: deep hand-pulled buttons, rolled arms at the same height as the back, and turned legs in dark stained mango wood. Each button is set by hand, so no two sofas are identical.",
       "The seat and back are covered in full-grain finished leather over a hardwood frame with spring suspension. The leather softens and develops a patina over the years, and it stays cooler than synthetic covers in warm weather.",
-      "It is made to order, which is why delivery takes longer. It suits a large living room or a study with high ceilings.",
+      "It suits a large living room or a study with high ceilings.",
     ],
     dimensions: { widthCm: 215, depthCm: 92, heightCm: 76, seatHeightCm: 44 },
     weightKg: 72,
@@ -229,7 +229,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw into the base; assembly takes about 15 minutes.",
     warrantyMonths: 48,
-    deliveryDays: 18,
+    dispatchDays: 3,
     attributes: {
       seats: 3,
       shape: "Straight",
@@ -296,7 +296,7 @@ export const sofaProducts: SeedProduct[] = [
     assembly:
       "Arrives mostly assembled; the plinth and back attach with bolts in about 25 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 10,
+    dispatchDays: 3,
     attributes: {
       seats: 3,
       shape: "Straight",
@@ -363,7 +363,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Back rests clip on and the arms bolt in; about 30 minutes with two people.",
     warrantyMonths: 24,
-    deliveryDays: 10,
+    dispatchDays: 3,
     attributes: {
       seats: 2,
       shape: "Straight",
@@ -427,7 +427,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Modules arrive complete; clip them together with the supplied connectors.",
     warrantyMonths: 24,
-    deliveryDays: 12,
+    dispatchDays: 3,
     attributes: {
       seats: 3,
       shape: "Modular",
@@ -491,7 +491,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Cushions are loose; the legs and arms bolt on in about 20 minutes.",
     warrantyMonths: 24,
-    deliveryDays: 15,
+    dispatchDays: 3,
     attributes: {
       seats: 3,
       shape: "Straight",
@@ -555,7 +555,7 @@ export const sofaProducts: SeedProduct[] = [
     ],
     assembly: "Four legs screw in; no tools needed.",
     warrantyMonths: 24,
-    deliveryDays: 8,
+    dispatchDays: 3,
     attributes: {
       seats: 2,
       shape: "Curved",

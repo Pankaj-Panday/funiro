@@ -473,7 +473,7 @@ export const tableReviews: SeedReview[] = [
     productSlug: "dehleez-console-table",
     rating: 4,
     title: "Solid teak, good finish",
-    body: "Feels sturdy and the oil finish is lovely. Legs bolt on easily. Delivery took 12 days.",
+    body: "Feels sturdy and the oil finish is lovely. Legs bolt on easily. Delivery took 8 days.",
     author: "Padmini S.",
     city: "Chennai",
     daysAgo: 32,

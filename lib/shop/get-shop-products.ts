@@ -62,7 +62,7 @@ const shopRows = db.$with("shop_rows").as(
       rating: products.ratingAverage,
       reviewCount: products.reviewCount,
       createdAt: products.createdAt,
-      deliveryDays: products.deliveryDays,
+      dispatchDays: products.dispatchDays,
       details: products.details,
       price: mainVariant.price,
       compareAtPrice: mainVariant.compareAtPrice,
@@ -101,7 +101,7 @@ const shopRows = db.$with("shop_rows").as(
 const isOnSale = () => isNotNull(shopRows.discount);
 const isInStock = () => gt(shopRows.totalStock, 0);
 const ratedAtLeast = (rating: number) => gte(shopRows.rating, rating);
-const deliveredWithin = (days: number) => lte(shopRows.deliveryDays, days);
+const dispatchedWithin = (days: number) => lte(shopRows.dispatchDays, days);
 // ->> reads a detail as text, so numbers and yes/no compare with the URL's strings ("3", "true").
 const detail = (key: string) => sql<string | null>`${shopRows.details} ->> ${key}`;
 
@@ -116,7 +116,7 @@ type FilterGroup =
   | "rooms"
   | "colors"
   | "rating"
-  | "delivery"
+  | "dispatch"
   | "attributes"
   | "price"
   | "onSale"
@@ -142,7 +142,7 @@ const conditionFor: Record<FilterGroup, (filters: ShopFilters) => SQL | undefine
   colors: ({ colors }) =>
     colors.length ? sql`${shopRows.colorFamilies} && ${sql.param(colors)}::text[]` : undefined,
   rating: ({ rating }) => (rating ? ratedAtLeast(rating) : undefined),
-  delivery: ({ delivery }) => (delivery ? deliveredWithin(delivery) : undefined),
+  dispatch: ({ dispatch }) => (dispatch ? dispatchedWithin(dispatch) : undefined),
   // Values within one detail are OR (L-shaped or Modular); different details are AND.
   attributes: ({ attributes }) =>
     and(
@@ -352,7 +352,7 @@ async function getAttributeCounts(filters: ShopFilters, attributes: AttributeFil
   return Object.fromEntries(counts);
 }
 
-// The rating, delivery and offer-flag counts, in one row. Each count skips its own group.
+// The rating, dispatch and offer-flag counts, in one row. Each count skips its own group.
 async function getSingleRowCounts(filters: ShopFilters) {
   const forRating = conditionsExcept(filters, "rating");
 
@@ -361,8 +361,8 @@ async function getSingleRowCounts(filters: ShopFilters) {
     .select({
       ratedFour: countWhere(and(forRating, ratedAtLeast(4))),
       ratedThree: countWhere(and(forRating, ratedAtLeast(3))),
-      within7: countWhere(and(conditionsExcept(filters, "delivery"), deliveredWithin(7))),
-      within14: countWhere(and(conditionsExcept(filters, "delivery"), deliveredWithin(14))),
+      ships1: countWhere(and(conditionsExcept(filters, "dispatch"), dispatchedWithin(1))),
+      ships2: countWhere(and(conditionsExcept(filters, "dispatch"), dispatchedWithin(2))),
       onSale: countWhere(and(conditionsExcept(filters, "onSale"), isOnSale())),
       isNew: countWhere(and(conditionsExcept(filters, "isNew"), isNew())),
       inStock: countWhere(and(conditionsExcept(filters, "inStock"), isInStock())),
@@ -413,7 +413,7 @@ export async function getShopProducts(filters: ShopFilters, options: ShopFilterO
     rooms: roomCounts,
     colors: colorCounts,
     rating: { 4: otherCounts.ratedFour, 3: otherCounts.ratedThree },
-    delivery: { 7: otherCounts.within7, 14: otherCounts.within14 },
+    dispatch: { 1: otherCounts.ships1, 2: otherCounts.ships2 },
     attributes: attributeCounts,
     onSale: otherCounts.onSale,
     isNew: otherCounts.isNew,

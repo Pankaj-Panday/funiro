@@ -13,8 +13,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   type AttributeFilter,
-  deliveryLabel,
-  deliveryOptions,
+  dispatchLabel,
+  dispatchOptions,
   type FacetCounts,
   getCategoryAttributes,
   offerFlags,
@@ -32,7 +32,7 @@ type Props = {
   facets: FacetCounts;
 };
 
-const sections = ["category", "room", "price", "rating", "delivery", "colour", "offers"];
+const sections = ["category", "room", "price", "rating", "dispatch", "colour", "offers"];
 
 const optionClass = "flex h-10 cursor-pointer items-center gap-4 text-sm font-normal";
 
@@ -46,7 +46,8 @@ const itemClass = "border-border border-b py-6";
 const contentClass = "pt-4 pb-0";
 
 function Count({ count }: { count: number }) {
-  return <span className="text-muted-foreground ml-auto tabular-nums">{count}</span>;
+  // Takes the label's colour: ink when the option can be picked, greyed out with it when not.
+  return <span className="ml-auto tabular-nums">{count}</span>;
 }
 
 type CheckOptionProps = {
@@ -199,15 +200,15 @@ export default function FilterGroups({ options, facets }: Props) {
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="delivery" className={itemClass}>
-        <AccordionTrigger className={triggerClass}>Delivery</AccordionTrigger>
+      <AccordionItem value="dispatch" className={itemClass}>
+        <AccordionTrigger className={triggerClass}>Dispatch</AccordionTrigger>
         <AccordionContent className={contentClass}>
           <ChoiceOptions
-            choices={deliveryOptions}
-            value={filters.delivery}
-            counts={facets.delivery}
-            label={deliveryLabel}
-            onChange={(delivery) => update({ delivery })}
+            choices={dispatchOptions}
+            value={filters.dispatch}
+            counts={facets.dispatch}
+            label={dispatchLabel}
+            onChange={(dispatch) => update({ dispatch })}
           />
         </AccordionContent>
       </AccordionItem>
@@ -275,7 +276,7 @@ type ChoiceOptionsProps<T extends number> = {
   onChange: (value: T | null) => void;
 };
 
-// One choice or "Any", each with its count: the rating and delivery groups.
+// One choice or "Any", each with its count: the rating and dispatch groups.
 function ChoiceOptions<T extends number>({
   choices,
   value,

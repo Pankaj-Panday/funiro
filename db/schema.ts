@@ -1,4 +1,4 @@
-// The catalog tables. Column names are written in camelCase here and stored in snake_case
+// The database tables. Column names are written in camelCase here and stored in snake_case
 // (see `casing` in db/index.ts and drizzle.config.ts).
 
 import { relations } from "drizzle-orm";
@@ -76,7 +76,10 @@ export const products = pgTable(
     care: text().array().notNull(),
     assembly: text().notNull(),
     warrantyMonths: integer().notNull(),
-    deliveryDays: integer().notNull(),
+    // Working days until the piece leaves the warehouse; ready stock.
+    dispatchDays: integer().notNull(),
+    // Kept only until the deployed code stops reading it, then dropped in a later migration.
+    deliveryDays: integer(),
     // Category-specific details, keyed by attribute_definitions.key and checked in code against it.
     details: jsonb().$type<Record<string, AttributeValue>>().notNull().default({}),
     featured: boolean().notNull().default(false),
@@ -160,6 +163,23 @@ export const reviews = pgTable(
   },
   (t) => [index().on(t.productId)],
 );
+
+export const newsletterSubscribers = pgTable("newsletter_subscribers", {
+  id: serial().primaryKey(),
+  email: text().notNull().unique(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// Messages from the contact form, checked against contactSchema before they are saved.
+export const contactMessages = pgTable("contact_messages", {
+  id: serial().primaryKey(),
+  name: text().notNull(),
+  email: text().notNull(),
+  // Empty when the sender leaves it blank.
+  subject: text().notNull(),
+  message: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 // Relations for db.query (the relational API). TypeScript only: they add no columns or migrations.
 

@@ -29,7 +29,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Assembled by our technician at your home within two days of delivery.",
     warrantyMonths: 36,
-    deliveryDays: 14,
+    dispatchDays: 3,
     attributes: {
       type: "Wardrobe",
       material: "Engineered wood",
@@ -97,7 +97,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Legs screw in by hand; one person can set it up in about ten minutes.",
     warrantyMonths: 24,
-    deliveryDays: 12,
+    dispatchDays: 2,
     attributes: {
       type: "Sideboard",
       material: "Mango wood",
@@ -155,7 +155,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Flat-packed; assembly takes about 30 minutes with the included tools.",
     warrantyMonths: 24,
-    deliveryDays: 8,
+    dispatchDays: 2,
     attributes: {
       type: "Bookshelf",
       material: "Sheesham",
@@ -212,7 +212,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Assembled and aligned by our technician at your home.",
     warrantyMonths: 36,
-    deliveryDays: 16,
+    dispatchDays: 3,
     attributes: {
       type: "Wardrobe",
       material: "Engineered wood",
@@ -267,7 +267,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Flat-packed; assembly takes about 45 minutes with two people.",
     warrantyMonths: 24,
-    deliveryDays: 9,
+    dispatchDays: 2,
     attributes: {
       type: "TV unit",
       material: "Engineered wood",
@@ -328,7 +328,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Drawers arrive fitted; attach the legs and knobs in about 20 minutes.",
     warrantyMonths: 18,
-    deliveryDays: 10,
+    dispatchDays: 2,
     attributes: {
       type: "Chest of drawers",
       material: "Pine",
@@ -384,7 +384,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Delivered fully assembled; shelves are placed by our team.",
     warrantyMonths: 36,
-    deliveryDays: 18,
+    dispatchDays: 2,
     attributes: {
       type: "Display cabinet",
       material: "Sheesham",
@@ -439,7 +439,7 @@ export const storageProducts: SeedProduct[] = [
     ],
     assembly: "Flat-packed; assembly takes about 30 minutes.",
     warrantyMonths: 18,
-    deliveryDays: 7,
+    dispatchDays: 1,
     attributes: {
       type: "Shoe rack",
       material: "Engineered wood",
