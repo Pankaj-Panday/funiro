@@ -32,6 +32,9 @@ export type ProductCardColor = {
   image: CardPhoto | null;
   // The second photo, crossfaded in on hover.
   hoverImage: CardPhoto | null;
+  // The price of the variant quick add picks (the first one when the colour is sold out).
+  price: number;
+  compareAtPrice: number | null;
   // The colour's first variant in stock; null when the colour is sold out.
   variantToAdd: Pick<ProductVariant, "id" | "price" | "stock" | "size"> | null;
 };

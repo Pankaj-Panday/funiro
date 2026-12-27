@@ -16,9 +16,19 @@ type Props = {
 
 const initialState: DeliveryState = { status: "idle" };
 
+// A failed request (database or network) shows in the box instead of reaching the page's error
+// boundary; the saved pincode is checked on load, so this can happen without the user doing anything.
+async function safeCheckDelivery(prev: DeliveryState, formData: FormData): Promise<DeliveryState> {
+  try {
+    return await checkDelivery(prev, formData);
+  } catch {
+    return { status: "error", message: "We couldn't check delivery right now. Please try again." };
+  }
+}
+
 // The estimate comes from the server; the pincode is remembered so the next product checks it too.
 export default function DeliveryCheck({ slug }: Props) {
-  const [state, formAction, pending] = useActionState(checkDelivery, initialState);
+  const [state, formAction, pending] = useActionState(safeCheckDelivery, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const save = usePincode((store) => store.save);
@@ -75,7 +85,7 @@ export default function DeliveryCheck({ slug }: Props) {
             </p>
             <p className="text-muted-foreground">
               Ships in {formatDays(state.dispatchDays, "working day")}, then{" "}
-              {formatDays(state.transitDays)} to reach you
+              {formatDays(state.transitDays, "working day")} to reach you
             </p>
           </>
         )}

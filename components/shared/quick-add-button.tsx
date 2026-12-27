@@ -39,14 +39,16 @@ export default function QuickAddButton({ product, color, className }: Props) {
     <Button
       disabled={!variant}
       onClick={handleAdd}
-      aria-label={variant ? `Add ${name} to cart` : `${name} is out of stock`}
+      aria-label={variant ? `Add ${name} to cart` : `${name} in ${color.name} is out of stock`}
       className={cn(
         "size-9 rounded-full pointer-fine:h-10 pointer-fine:w-auto pointer-fine:rounded-sm",
         className,
       )}
     >
       <ShoppingCart strokeWidth={1.5} className="size-4.5 pointer-fine:hidden" />
-      <span className="hidden pointer-fine:inline">{variant ? "Add to cart" : "Out of stock"}</span>
+      <span className="hidden pointer-fine:inline">
+        {variant ? "Add to cart" : "Colour out of stock"}
+      </span>
     </Button>
   );
 }

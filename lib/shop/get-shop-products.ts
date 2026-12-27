@@ -10,18 +10,16 @@ import {
   inArray,
   isNotNull,
   lte,
-  max,
-  min,
   or,
   type SQL,
   sql,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
 import {
   attributeDefinitions,
   categories,
+  colorFamilyEnum,
   productRooms,
   products,
   productVariants,
@@ -47,9 +45,23 @@ import {
 const roundDownToStep = (price: number) => Math.floor(price / PRICE_STEP) * PRICE_STEP;
 const roundUpToStep = (price: number) => Math.ceil(price / PRICE_STEP) * PRICE_STEP;
 
-// The variant in the main photos (position 0) sets the price on the card, so the shop filters and
-// sorts by it too. The second name lets the query join it next to "all variants" below.
-const mainVariant = alias(productVariants, "main_variant");
+// Each colour of a product once, in the order the card lists them, with the price of the variant
+// quick add would pick for it: the colour's first variant in stock, else its first. Mirrors
+// toCardColors in get-product-cards.ts, so the shop filters and sorts by the price the card shows.
+const colorOptions = sql<string>`(
+  select jsonb_agg(
+    jsonb_build_object('family', shown.color_family, 'price', shown.price, 'compareAtPrice', shown.compare_at_price)
+    order by shown.first_position
+  )
+  from (
+    select distinct on (v.color)
+      v.color_family, v.price, v.compare_at_price,
+      min(v.position) over (partition by v.color) as first_position
+    from ${productVariants} v
+    where v.product_id = ${products.id}
+    order by v.color, (v.stock > 0) desc, v.position
+  ) shown
+)`.as("color_options");
 
 // One row per product with everything the shop filters, counts or sorts on. Every query below
 // reads from this CTE, so the rules (price, sale, stock, colours) live in one place.
@@ -64,14 +76,7 @@ const shopRows = db.$with("shop_rows").as(
       createdAt: products.createdAt,
       dispatchDays: products.dispatchDays,
       details: products.details,
-      price: mainVariant.price,
-      compareAtPrice: mainVariant.compareAtPrice,
-      // The share taken off, or null when the product is not on sale. "On sale" and the discount
-      // sort both read this, so they can never disagree.
-      discount: sql<number | null>`
-        case when ${mainVariant.compareAtPrice} > ${mainVariant.price}
-          then (${mainVariant.compareAtPrice} - ${mainVariant.price})::real / ${mainVariant.compareAtPrice}
-        end`.as("discount"),
+      colorOptions,
       totalStock: sql<number>`sum(${productVariants.stock})`.as("total_stock"),
       // Cast to text[] so it compares with the plain strings that come from the URL.
       colorFamilies: sql<string[]>`array_agg(distinct ${productVariants.colorFamily}::text)`.as(
@@ -87,18 +92,42 @@ const shopRows = db.$with("shop_rows").as(
     })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
-    .innerJoin(
-      mainVariant,
-      and(eq(mainVariant.productId, products.id), eq(mainVariant.position, 0)),
-    )
     // Every variant again (one row each), summed and collected by the GROUP BY.
     .innerJoin(productVariants, eq(productVariants.productId, products.id))
     // Grouping by the primary keys lets Postgres accept the other columns of those tables as is.
-    .groupBy(products.id, categories.id, mainVariant.id),
+    .groupBy(products.id, categories.id),
 );
 
+// The card shows the first colour in the colour filter, or the product's first colour without one.
+// These read that colour's price, so a filtered card is priced, filtered and sorted the same way.
+function shownColorField(colors: string[], field: "price" | "compareAtPrice") {
+  const matching = colors.length
+    ? sql`where shown.option ->> 'family' = any(${sql.param(colors)}::text[])`
+    : sql``;
+  return sql<number | null>`(
+    select (shown.option ->> ${field})::int
+    from jsonb_array_elements(${shopRows.colorOptions}) with ordinality as shown(option, position)
+    ${matching}
+    order by shown.position
+    limit 1
+  )`;
+}
+
+const shownPrice = (colors: string[]) => shownColorField(colors, "price");
+
+// The share taken off, or null when the shown colour is not on sale. "On sale" and the discount
+// sort both read this, so they can never disagree.
+function shownDiscount(colors: string[]) {
+  const price = shownPrice(colors);
+  const compareAtPrice = shownColorField(colors, "compareAtPrice");
+  return sql<number | null>`
+    case when ${compareAtPrice} > ${price}
+      then (${compareAtPrice} - ${price})::real / ${compareAtPrice}
+    end`;
+}
+
 // The plain tests, shared by the filters and by the facet counts.
-const isOnSale = () => isNotNull(shopRows.discount);
+const isOnSale = (colors: string[]) => isNotNull(shownDiscount(colors));
 const isInStock = () => gt(shopRows.totalStock, 0);
 const ratedAtLeast = (rating: number) => gte(shopRows.rating, rating);
 const dispatchedWithin = (days: number) => lte(shopRows.dispatchDays, days);
@@ -150,12 +179,12 @@ const conditionFor: Record<FilterGroup, (filters: ShopFilters) => SQL | undefine
         values.length ? sql`${detail(key)} = any(${sql.param(values)}::text[])` : undefined,
       ),
     ),
-  price: ({ minPrice, maxPrice }) =>
+  price: ({ minPrice, maxPrice, colors }) =>
     and(
-      minPrice === null ? undefined : gte(shopRows.price, minPrice),
-      maxPrice === null ? undefined : lte(shopRows.price, maxPrice),
+      minPrice === null ? undefined : gte(shownPrice(colors), minPrice),
+      maxPrice === null ? undefined : lte(shownPrice(colors), maxPrice),
     ),
-  onSale: ({ onSale }) => (onSale ? isOnSale() : undefined),
+  onSale: ({ onSale, colors }) => (onSale ? isOnSale(colors) : undefined),
   isNew: ({ isNew: newOnly }) => (newOnly ? isNew() : undefined),
   inStock: ({ inStock }) => (inStock ? isInStock() : undefined),
 };
@@ -186,14 +215,17 @@ function conditionsExcept(
   return and(...conditions);
 }
 
-const sortOrder: Record<ShopSort, SQL[]> = {
-  newest: [desc(shopRows.createdAt)],
-  "price-asc": [asc(shopRows.price)],
-  "price-desc": [desc(shopRows.price)],
-  rating: [desc(shopRows.rating), desc(shopRows.reviewCount)],
-  // Products not on sale have no discount (null), so they go last.
-  discount: [sql`${shopRows.discount} desc nulls last`],
-};
+function sortOrder(sort: ShopSort, colors: string[]): SQL[] {
+  const orders: Record<ShopSort, () => SQL[]> = {
+    newest: () => [desc(shopRows.createdAt)],
+    "price-asc": () => [asc(shownPrice(colors))],
+    "price-desc": () => [desc(shownPrice(colors))],
+    rating: () => [desc(shopRows.rating), desc(shopRows.reviewCount)],
+    // Products not on sale have no discount (null), so they go last.
+    discount: () => [sql`${shownDiscount(colors)} desc nulls last`],
+  };
+  return orders[sort]();
+}
 
 // count(*) of only the rows matching `condition`, so one query can return several counts.
 function countWhere(condition: SQL | undefined) {
@@ -218,7 +250,10 @@ export async function getShopFilterOptions(): Promise<ShopFilterOptions> {
 
     db
       .with(shopRows)
-      .select({ lowest: min(shopRows.price), highest: max(shopRows.price) })
+      .select({
+        lowest: sql`min(${shownPrice([])})`.mapWith(Number),
+        highest: sql`max(${shownPrice([])})`.mapWith(Number),
+      })
       .from(shopRows),
 
     // Each filterable detail with the values its category's products actually have.
@@ -310,23 +345,24 @@ async function getRoomCounts(filters: ShopFilters) {
   return Object.fromEntries(rows.map((row) => [row.room, row.total]));
 }
 
+// One count per family, each worked out as if only that family were picked: the price filter then
+// reads that family's price, the one its cards would show.
 async function getColorCounts(filters: ShopFilters) {
-  // unnest turns each product's family list into one row per family, so GROUP BY can count them.
-  // The families are distinct per product, so a product counts once per family.
-  const familyRows = db.$with("family_rows").as(
-    db
-      .select({ family: sql<string>`unnest(${shopRows.colorFamilies})`.as("family") })
-      .from(shopRows)
-      .where(conditionsExcept(filters, "colors")),
-  );
+  const families = colorFamilyEnum.enumValues;
+  const [row] = await db
+    .with(shopRows)
+    .select(
+      Object.fromEntries(
+        families.map((family) => [
+          family,
+          countWhere(conditionsExcept({ ...filters, colors: [family] })),
+        ]),
+      ),
+    )
+    .from(shopRows);
 
-  const rows = await db
-    .with(shopRows, familyRows)
-    .select({ family: familyRows.family, total: count() })
-    .from(familyRows)
-    .groupBy(familyRows.family);
-
-  return Object.fromEntries(rows.map((row) => [row.family, row.total]));
+  // Families nobody matches are left out, like before, so their options show 0.
+  return Object.fromEntries(Object.entries(row).filter(([, total]) => total > 0));
 }
 
 // For the picked category's details: how many products each value would match, leaving out only
@@ -363,7 +399,7 @@ async function getSingleRowCounts(filters: ShopFilters) {
       ratedThree: countWhere(and(forRating, ratedAtLeast(3))),
       ships1: countWhere(and(conditionsExcept(filters, "dispatch"), dispatchedWithin(1))),
       ships2: countWhere(and(conditionsExcept(filters, "dispatch"), dispatchedWithin(2))),
-      onSale: countWhere(and(conditionsExcept(filters, "onSale"), isOnSale())),
+      onSale: countWhere(and(conditionsExcept(filters, "onSale"), isOnSale(filters.colors))),
       isNew: countWhere(and(conditionsExcept(filters, "isNew"), isNew())),
       inStock: countWhere(and(conditionsExcept(filters, "inStock"), isInStock())),
     })
@@ -394,7 +430,7 @@ export async function getShopProducts(filters: ShopFilters, options: ShopFilterO
 
   // No sort ("Recommended") keeps the catalogue order. The id always comes last, so products with
   // the same price or rating keep one order and never move between pages.
-  const order = filters.sort ? sortOrder[filters.sort] : [];
+  const order = filters.sort ? sortOrder(filters.sort, filters.colors) : [];
 
   const pageRows = await db
     .with(shopRows)

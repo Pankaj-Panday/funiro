@@ -29,20 +29,21 @@ type Props = {
 };
 
 export default function ProductCard({ product, colorFilter = [] }: Props) {
-  const { id, slug, name, category, price, compareAtPrice, rating, image, colors, badges } =
-    product;
-
-  const discountPercent = getDiscountPercent(price, compareAtPrice);
+  const { id, slug, name, category, rating, image, colors, badges } = product;
 
   const matchingColor = colors.find((color) => colorFilter.includes(color.family));
   const shownColor = matchingColor ?? colors[0];
-  const isFirstColor = shownColor.name === colors[0].name;
+  // The shown colour's price is the one quick add puts in the cart, filtered or not.
+  const { price, compareAtPrice } = shownColor;
+  const discountPercent = getDiscountPercent(price, compareAtPrice);
   // Colours without photos of their own keep the main photo.
   const photo = shownColor.image ?? image;
   const hoverPhoto = shownColor.image ? shownColor.hoverImage : colors[0].hoverImage;
-  const href = isFirstColor
-    ? `/product/${slug}`
-    : `/product/${slug}?color=${encodeURIComponent(shownColor.name)}`;
+  // A filtered colour always goes in the link: without it the product page opens its first colour
+  // in stock, which is another one when the filtered colour is the first and sold out.
+  const href = matchingColor
+    ? `/product/${slug}?color=${encodeURIComponent(matchingColor.name)}`
+    : `/product/${slug}`;
 
   return (
     <div className="group relative size-full">

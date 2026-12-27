@@ -174,6 +174,7 @@ function toCardColors(product: ProductFromDb): ProductCardColor[] {
       return image ? { url: image.url, alt: image.alt } : null;
     };
     const inStock = ofColor.find((variant) => variant.stock > 0);
+    const pricedVariant = inStock ?? ofColor[0];
 
     return {
       name,
@@ -181,6 +182,8 @@ function toCardColors(product: ProductFromDb): ProductCardColor[] {
       family: ofColor[0].colorFamily,
       image: photo(0),
       hoverImage: photo(1),
+      price: pricedVariant.price,
+      compareAtPrice: pricedVariant.compareAtPrice,
       variantToAdd: inStock
         ? { id: inStock.id, price: inStock.price, stock: inStock.stock, size: inStock.size }
         : null,
