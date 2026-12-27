@@ -19,11 +19,20 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
-import { categories, productRooms, products, productVariants, rooms } from "@/db/schema";
+import {
+  attributeDefinitions,
+  categories,
+  productRooms,
+  products,
+  productVariants,
+  rooms,
+} from "@/db/schema";
 import { getProductCardsByIds } from "@/lib/product/get-product-cards";
 
 import {
+  type AttributeFilter,
   type FacetCounts,
+  getCategoryAttributes,
   NEW_PRODUCT_DAYS,
   PAGE_SIZE,
   PRICE_STEP,
@@ -53,6 +62,8 @@ const shopRows = db.$with("shop_rows").as(
       rating: products.ratingAverage,
       reviewCount: products.reviewCount,
       createdAt: products.createdAt,
+      deliveryDays: products.deliveryDays,
+      details: products.details,
       price: mainVariant.price,
       compareAtPrice: mainVariant.compareAtPrice,
       // The share taken off, or null when the product is not on sale. "On sale" and the discount
@@ -90,6 +101,9 @@ const shopRows = db.$with("shop_rows").as(
 const isOnSale = () => isNotNull(shopRows.discount);
 const isInStock = () => gt(shopRows.totalStock, 0);
 const ratedAtLeast = (rating: number) => gte(shopRows.rating, rating);
+const deliveredWithin = (days: number) => lte(shopRows.deliveryDays, days);
+// ->> reads a detail as text, so numbers and yes/no compare with the URL's strings ("3", "true").
+const detail = (key: string) => sql<string | null>`${shopRows.details} ->> ${key}`;
 
 function isNew() {
   const newSince = new Date(Date.now() - NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000);
@@ -97,7 +111,17 @@ function isNew() {
 }
 
 type FilterGroup =
-  "q" | "categories" | "rooms" | "colors" | "rating" | "price" | "onSale" | "isNew" | "inStock";
+  | "q"
+  | "categories"
+  | "rooms"
+  | "colors"
+  | "rating"
+  | "delivery"
+  | "attributes"
+  | "price"
+  | "onSale"
+  | "isNew"
+  | "inStock";
 
 // Each group's WHERE condition, or undefined when the group is not in use. Facet counts skip their
 // own group, so they are kept separate.
@@ -118,6 +142,14 @@ const conditionFor: Record<FilterGroup, (filters: ShopFilters) => SQL | undefine
   colors: ({ colors }) =>
     colors.length ? sql`${shopRows.colorFamilies} && ${sql.param(colors)}::text[]` : undefined,
   rating: ({ rating }) => (rating ? ratedAtLeast(rating) : undefined),
+  delivery: ({ delivery }) => (delivery ? deliveredWithin(delivery) : undefined),
+  // Values within one detail are OR (L-shaped or Modular); different details are AND.
+  attributes: ({ attributes }) =>
+    and(
+      ...Object.entries(attributes).map(([key, values]) =>
+        values.length ? sql`${detail(key)} = any(${sql.param(values)}::text[])` : undefined,
+      ),
+    ),
   price: ({ minPrice, maxPrice }) =>
     and(
       minPrice === null ? undefined : gte(shopRows.price, minPrice),
@@ -132,10 +164,24 @@ const groups = Object.keys(conditionFor) as FilterGroup[];
 
 // Every group's condition joined with AND, leaving out `skippedGroup` (for its facet counts).
 // and() drops the undefined ones and returns undefined when none are left, meaning "no WHERE".
-function conditionsExcept(filters: ShopFilters, skippedGroup?: FilterGroup) {
+// `skippedAttribute` leaves out just one detail, so its own options keep their counts.
+function conditionsExcept(
+  filters: ShopFilters,
+  skippedGroup?: FilterGroup,
+  skippedAttribute?: string,
+) {
+  const kept = skippedAttribute
+    ? {
+        ...filters,
+        attributes: Object.fromEntries(
+          Object.entries(filters.attributes).filter(([key]) => key !== skippedAttribute),
+        ),
+      }
+    : filters;
+
   const conditions = groups
     .filter((group) => group !== skippedGroup)
-    .map((group) => conditionFor[group](filters));
+    .map((group) => conditionFor[group](kept));
 
   return and(...conditions);
 }
@@ -155,7 +201,7 @@ function countWhere(condition: SQL | undefined) {
 }
 
 export async function getShopFilterOptions(): Promise<ShopFilterOptions> {
-  const [categoryRows, roomRows, colorRows, priceRows] = await Promise.all([
+  const [categoryRows, roomRows, colorRows, priceRows, attributeRows] = await Promise.all([
     db.select({ name: categories.name }).from(categories).orderBy(asc(categories.position)),
 
     db.select({ slug: rooms.slug, name: rooms.name }).from(rooms).orderBy(asc(rooms.position)),
@@ -174,17 +220,58 @@ export async function getShopFilterOptions(): Promise<ShopFilterOptions> {
       .with(shopRows)
       .select({ lowest: min(shopRows.price), highest: max(shopRows.price) })
       .from(shopRows),
+
+    // Each filterable detail with the values its category's products actually have.
+    db
+      .select({
+        category: categories.name,
+        key: attributeDefinitions.key,
+        label: attributeDefinitions.label,
+        type: attributeDefinitions.type,
+        options: attributeDefinitions.options,
+        values: sql<string[]>`array(
+          select distinct ${products.details} ->> ${attributeDefinitions.key}
+          from ${products}
+          where ${products.categoryId} = ${attributeDefinitions.categoryId}
+            and ${products.details} ? ${attributeDefinitions.key}
+        )`,
+      })
+      .from(attributeDefinitions)
+      .innerJoin(categories, eq(categories.id, attributeDefinitions.categoryId))
+      .where(eq(attributeDefinitions.filterable, true))
+      .orderBy(asc(categories.position), asc(attributeDefinitions.position)),
   ]);
 
   const { lowest, highest } = priceRows[0];
 
+  const attributes: Record<string, AttributeFilter[]> = {};
+  for (const row of attributeRows) {
+    const values = orderValues(row.type, row.values, row.options);
+    // A detail with only one value (or a yes/no nobody has) can't narrow anything down.
+    if (row.type === "boolean" ? values.length === 0 : values.length < 2) continue;
+    (attributes[row.category] ??= []).push({
+      key: row.key,
+      label: row.label,
+      type: row.type,
+      values,
+    });
+  }
+
   return {
     categories: categoryRows.map((row) => row.name),
     rooms: roomRows,
+    attributes,
     colors: colorRows,
     minPrice: roundDownToStep(lowest ?? 0),
     maxPrice: roundUpToStep(highest ?? 0),
   };
+}
+
+// Options in the order the definitions list them, numbers smallest first, and yes/no as just "true".
+function orderValues(type: AttributeFilter["type"], values: string[], options: string[] | null) {
+  if (type === "boolean") return values.includes("true") ? ["true"] : [];
+  if (type === "number") return [...values].sort((a, b) => Number(a) - Number(b));
+  return (options ?? []).filter((option) => values.includes(option));
 }
 
 async function countMatches(where: SQL | undefined) {
@@ -197,7 +284,9 @@ async function getCategoryCounts(filters: ShopFilters) {
     .with(shopRows)
     .select({ category: shopRows.categoryName, total: count() })
     .from(shopRows)
-    .where(conditionsExcept(filters, "categories"))
+    // Without the details too: they belong to the picked category, and picking another drops them.
+    // Counting with them would show every other category as 0.
+    .where(conditionsExcept({ ...filters, attributes: {} }, "categories"))
     .groupBy(shopRows.categoryName);
 
   return Object.fromEntries(rows.map((row) => [row.category, row.total]));
@@ -240,8 +329,31 @@ async function getColorCounts(filters: ShopFilters) {
   return Object.fromEntries(rows.map((row) => [row.family, row.total]));
 }
 
-// The rating options and the three offer flags, in one row. Each count skips its own group.
-async function getRatingAndFlagCounts(filters: ShopFilters) {
+// For the picked category's details: how many products each value would match, leaving out only
+// that detail's own selection.
+async function getAttributeCounts(filters: ShopFilters, attributes: AttributeFilter[]) {
+  const counts = await Promise.all(
+    attributes.map(async (attribute) => {
+      const rows = await db
+        .with(shopRows)
+        .select({ value: detail(attribute.key), total: count() })
+        .from(shopRows)
+        .where(conditionsExcept(filters, undefined, attribute.key))
+        // By position: the key goes in as a parameter twice ($1, $2), so Postgres wouldn't see
+        // the two ->> expressions as the same one.
+        .groupBy(sql`1`);
+
+      const byValue: Record<string, number> = {};
+      for (const row of rows) if (row.value !== null) byValue[row.value] = row.total;
+      return [attribute.key, byValue] as const;
+    }),
+  );
+
+  return Object.fromEntries(counts);
+}
+
+// The rating, delivery and offer-flag counts, in one row. Each count skips its own group.
+async function getSingleRowCounts(filters: ShopFilters) {
   const forRating = conditionsExcept(filters, "rating");
 
   const [row] = await db
@@ -249,6 +361,8 @@ async function getRatingAndFlagCounts(filters: ShopFilters) {
     .select({
       ratedFour: countWhere(and(forRating, ratedAtLeast(4))),
       ratedThree: countWhere(and(forRating, ratedAtLeast(3))),
+      within7: countWhere(and(conditionsExcept(filters, "delivery"), deliveredWithin(7))),
+      within14: countWhere(and(conditionsExcept(filters, "delivery"), deliveredWithin(14))),
       onSale: countWhere(and(conditionsExcept(filters, "onSale"), isOnSale())),
       isNew: countWhere(and(conditionsExcept(filters, "isNew"), isNew())),
       inStock: countWhere(and(conditionsExcept(filters, "inStock"), isInStock())),
@@ -258,18 +372,21 @@ async function getRatingAndFlagCounts(filters: ShopFilters) {
   return row;
 }
 
-export async function getShopProducts(filters: ShopFilters) {
+export async function getShopProducts(filters: ShopFilters, options: ShopFilterOptions) {
   const where = conditionsExcept(filters);
+  const attributes = getCategoryAttributes(filters, options);
 
   // The total is needed before the page query: a page past the end (say, after filters shrank the
   // results) shows the last page, and that offset depends on the total. The facets go along.
-  const [total, categoryCounts, roomCounts, colorCounts, otherCounts] = await Promise.all([
-    countMatches(where),
-    getCategoryCounts(filters),
-    getRoomCounts(filters),
-    getColorCounts(filters),
-    getRatingAndFlagCounts(filters),
-  ]);
+  const [total, categoryCounts, roomCounts, colorCounts, otherCounts, attributeCounts] =
+    await Promise.all([
+      countMatches(where),
+      getCategoryCounts(filters),
+      getRoomCounts(filters),
+      getColorCounts(filters),
+      getSingleRowCounts(filters),
+      getAttributeCounts(filters, attributes),
+    ]);
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
@@ -296,6 +413,8 @@ export async function getShopProducts(filters: ShopFilters) {
     rooms: roomCounts,
     colors: colorCounts,
     rating: { 4: otherCounts.ratedFour, 3: otherCounts.ratedThree },
+    delivery: { 7: otherCounts.within7, 14: otherCounts.within14 },
+    attributes: attributeCounts,
     onSale: otherCounts.onSale,
     isNew: otherCounts.isNew,
     inStock: otherCounts.inStock,

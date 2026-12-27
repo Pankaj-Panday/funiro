@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   Accordion,
   AccordionContent,
@@ -10,10 +12,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
+  type AttributeFilter,
+  deliveryLabel,
+  deliveryOptions,
   type FacetCounts,
+  getCategoryAttributes,
+  offerFlags,
   ratingOptions,
   type ShopFilterOptions,
-  type ShopFilters,
   toggleValue,
 } from "@/lib/shop/shop-filters";
 import { cn } from "@/lib/utils";
@@ -26,15 +32,7 @@ type Props = {
   facets: FacetCounts;
 };
 
-type FlagKey = "onSale" | "isNew" | "inStock";
-
-const flags: { key: FlagKey; label: string }[] = [
-  { key: "onSale", label: "On sale" },
-  { key: "isNew", label: "New arrivals" },
-  { key: "inStock", label: "In stock" },
-];
-
-const sections = ["category", "room", "price", "rating", "colour", "offers"];
+const sections = ["category", "room", "price", "rating", "delivery", "colour", "offers"];
 
 const optionClass = "flex h-10 cursor-pointer items-center gap-4 text-sm font-normal";
 
@@ -53,7 +51,8 @@ function Count({ count }: { count: number }) {
 
 type CheckOptionProps = {
   label: string;
-  count: number;
+  // Undefined while the counts are still loading.
+  count?: number;
   checked: boolean;
   onChange: () => void;
 };
@@ -71,7 +70,7 @@ function CheckOption({ label, count, checked, onChange }: CheckOptionProps) {
         className={markClass}
       />
       {label}
-      <Count count={count} />
+      {count !== undefined && <Count count={count} />}
     </Label>
   );
 }
@@ -79,8 +78,36 @@ function CheckOption({ label, count, checked, onChange }: CheckOptionProps) {
 export default function FilterGroups({ options, facets }: Props) {
   const { filters, update } = useShopFilters();
 
+  const attributes = getCategoryAttributes(filters, options);
+  // Yes/no details share one "Features" group; the others get a group each.
+  const listAttributes = attributes.filter((attribute) => attribute.type !== "boolean");
+  const features = attributes.filter((attribute) => attribute.type === "boolean");
+
+  const toggleAttribute = (key: string, value: string) => {
+    const values = toggleValue(filters.attributes[key] ?? [], value);
+    update({ attributes: { ...filters.attributes, [key]: values } });
+  };
+  // Undefined until the server's counts for a newly picked category arrive, so the options don't
+  // flash as empty and disabled.
+  const attributeCount = (attribute: AttributeFilter, value: string) => {
+    const counts = facets.attributes[attribute.key];
+    return counts && (counts[value] ?? 0);
+  };
+
+  // Tracks the groups the user closed, so groups that appear later (a category's details) open.
+  const [closed, setClosed] = useState<string[]>([]);
+  const groups = [
+    ...sections,
+    ...listAttributes.map((attribute) => `attribute-${attribute.key}`),
+    "features",
+  ];
+
   return (
-    <Accordion multiple defaultValue={sections}>
+    <Accordion
+      multiple
+      value={groups.filter((group) => !closed.includes(group))}
+      onValueChange={(open) => setClosed(groups.filter((group) => !open.includes(group)))}
+    >
       <AccordionItem value="category" className={itemClass}>
         <AccordionTrigger className={triggerClass}>Category</AccordionTrigger>
         <AccordionContent className={contentClass}>
@@ -95,6 +122,47 @@ export default function FilterGroups({ options, facets }: Props) {
           ))}
         </AccordionContent>
       </AccordionItem>
+
+      {listAttributes.map((attribute) => (
+        <AccordionItem
+          key={attribute.key}
+          value={`attribute-${attribute.key}`}
+          className={itemClass}
+        >
+          <AccordionTrigger className={triggerClass}>{attribute.label}</AccordionTrigger>
+          <AccordionContent className={contentClass}>
+            {attribute.values.map((value) => (
+              <CheckOption
+                key={value}
+                // "3" alone reads oddly under a heading, so numbers carry the unit: "3 seats".
+                label={
+                  attribute.type === "number" ? `${value} ${attribute.label.toLowerCase()}` : value
+                }
+                count={attributeCount(attribute, value)}
+                checked={filters.attributes[attribute.key]?.includes(value) ?? false}
+                onChange={() => toggleAttribute(attribute.key, value)}
+              />
+            ))}
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+
+      {features.length > 0 && (
+        <AccordionItem value="features" className={itemClass}>
+          <AccordionTrigger className={triggerClass}>Features</AccordionTrigger>
+          <AccordionContent className={contentClass}>
+            {features.map((attribute) => (
+              <CheckOption
+                key={attribute.key}
+                label={attribute.label}
+                count={attributeCount(attribute, "true")}
+                checked={filters.attributes[attribute.key]?.includes("true") ?? false}
+                onChange={() => toggleAttribute(attribute.key, "true")}
+              />
+            ))}
+          </AccordionContent>
+        </AccordionItem>
+      )}
 
       <AccordionItem value="room" className={itemClass}>
         <AccordionTrigger className={triggerClass}>Room</AccordionTrigger>
@@ -121,10 +189,25 @@ export default function FilterGroups({ options, facets }: Props) {
       <AccordionItem value="rating" className={itemClass}>
         <AccordionTrigger className={triggerClass}>Rating</AccordionTrigger>
         <AccordionContent className={contentClass}>
-          <RatingOptions
-            filters={filters}
-            facets={facets}
+          <ChoiceOptions
+            choices={ratingOptions}
+            value={filters.rating}
+            counts={facets.rating}
+            label={(rating) => `${rating.toFixed(1)} & up`}
             onChange={(rating) => update({ rating })}
+          />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="delivery" className={itemClass}>
+        <AccordionTrigger className={triggerClass}>Delivery</AccordionTrigger>
+        <AccordionContent className={contentClass}>
+          <ChoiceOptions
+            choices={deliveryOptions}
+            value={filters.delivery}
+            counts={facets.delivery}
+            label={deliveryLabel}
+            onChange={(delivery) => update({ delivery })}
           />
         </AccordionContent>
       </AccordionItem>
@@ -169,7 +252,7 @@ export default function FilterGroups({ options, facets }: Props) {
       <AccordionItem value="offers" className={itemClass}>
         <AccordionTrigger className={triggerClass}>Offers &amp; availability</AccordionTrigger>
         <AccordionContent className={contentClass}>
-          {flags.map(({ key, label }) => (
+          {offerFlags.map(({ key, label }) => (
             <CheckOption
               key={key}
               label={label}
@@ -184,32 +267,41 @@ export default function FilterGroups({ options, facets }: Props) {
   );
 }
 
-type RatingOptionsProps = {
-  filters: ShopFilters;
-  facets: FacetCounts;
-  onChange: (rating: ShopFilters["rating"]) => void;
+type ChoiceOptionsProps<T extends number> = {
+  choices: readonly T[];
+  value: T | null;
+  counts: Record<T, number>;
+  label: (choice: T) => string;
+  onChange: (value: T | null) => void;
 };
 
-function RatingOptions({ filters, facets, onChange }: RatingOptionsProps) {
+// One choice or "Any", each with its count: the rating and delivery groups.
+function ChoiceOptions<T extends number>({
+  choices,
+  value,
+  counts,
+  label,
+  onChange,
+}: ChoiceOptionsProps<T>) {
   return (
     <RadioGroup
-      value={filters.rating === null ? "any" : String(filters.rating)}
-      onValueChange={(value) =>
-        onChange(ratingOptions.find((rating) => String(rating) === value) ?? null)
+      value={value === null ? "any" : String(value)}
+      onValueChange={(picked) =>
+        onChange(choices.find((choice) => String(choice) === picked) ?? null)
       }
       className="gap-0"
     >
-      {ratingOptions.map((rating) => {
-        const count = facets.rating[rating];
-        const disabled = count === 0 && filters.rating !== rating;
+      {choices.map((choice) => {
+        const count = counts[choice];
+        const disabled = count === 0 && value !== choice;
 
         return (
           <Label
-            key={rating}
+            key={choice}
             className={cn(optionClass, disabled && "text-light cursor-not-allowed")}
           >
-            <RadioGroupItem value={String(rating)} disabled={disabled} className={markClass} />
-            {rating.toFixed(1)} &amp; up
+            <RadioGroupItem value={String(choice)} disabled={disabled} className={markClass} />
+            {label(choice)}
             <Count count={count} />
           </Label>
         );
