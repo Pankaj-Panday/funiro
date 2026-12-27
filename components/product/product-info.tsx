@@ -5,6 +5,7 @@ import RevealTrigger from "@/components/shared/reveal-trigger";
 import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
 import type { ProductDetail } from "@/types/product/catalog.types";
 
+import DeliveryCheck from "./delivery-check";
 import ProductDetails from "./product-details";
 import ProductPrice from "./product-price";
 import ProductPurchase from "./product-purchase";
@@ -58,6 +59,10 @@ export default function ProductInfo({ product }: Props) {
       </RevealTrigger>
 
       <ProductPurchase product={product} />
+
+      <Reveal delay={AFTER_HEADING}>
+        <DeliveryCheck slug={product.slug} />
+      </Reveal>
 
       <Reveal delay={AFTER_HEADING}>
         <ProductDetails product={product} />

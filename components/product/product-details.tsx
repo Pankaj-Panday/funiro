@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { FREE_SHIPPING_THRESHOLD } from "@/constants/shared/brand.constants";
+import { formatDays } from "@/lib/delivery/delivery-estimate";
 import type { AttributeDefinition, ProductDetail } from "@/types/product/catalog.types";
 
 type Props = {
@@ -92,7 +93,10 @@ export default function ProductDetails({ product }: Props) {
       title: "Delivery & returns",
       content: (
         <>
-          <p>Delivered in {product.deliveryDays} working days.</p>
+          <p>
+            Ships in {formatDays(product.dispatchDays, "working day")}. Delivery time depends on
+            your pincode: check it above.
+          </p>
           <p>
             Free delivery on orders over {formatPrice(FREE_SHIPPING_THRESHOLD)}. Below that, a small
             delivery charge is shown in your cart.
