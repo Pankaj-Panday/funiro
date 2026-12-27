@@ -52,7 +52,7 @@ export default async function ShopPage({ searchParams }: Props) {
                   <ClearFiltersButton />
                 </div>
               ) : (
-                <ProductGrid products={products} columns={3} />
+                <ProductGrid products={products} columns={3} colorFilter={filters.colors} />
               )}
 
               <ShopPagination filters={filters} page={page} pageCount={pageCount} />

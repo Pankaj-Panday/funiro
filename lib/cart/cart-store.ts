@@ -5,9 +5,19 @@ import { syncAcrossTabs } from "@/lib/sync-across-tabs";
 import type { CartItem } from "@/types/cart/cart.types";
 import type { ProductDetail, ProductVariant } from "@/types/product/catalog.types";
 
+// Only what a cart line keeps, so the product page and a product card's quick add can both add.
+export type CartProduct = Pick<ProductDetail, "id" | "slug" | "name"> & {
+  category: { name: string };
+  images: { color: string; url: string }[];
+};
+export type CartVariant = Pick<
+  ProductVariant,
+  "id" | "price" | "stock" | "color" | "colorHex" | "size"
+>;
+
 type CartState = {
   items: CartItem[];
-  addItem: (product: ProductDetail, variant: ProductVariant, quantity: number) => void;
+  addItem: (product: CartProduct, variant: CartVariant, quantity: number) => void;
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clear: () => void;

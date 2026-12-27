@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  createContext,
+  type ReactNode,
+  Suspense,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+} from "react";
 
 import type { ProductVariant } from "@/types/product/catalog.types";
 
@@ -67,7 +77,38 @@ export default function ProductSelectionProvider({ variants, children }: Props) 
     };
   }, [variants, variant]);
 
-  return <ProductSelectionContext value={value}>{children}</ProductSelectionContext>;
+  // A shop card filtered by colour links here with ?color=<name>; that colour's first variant in
+  // stock is picked. Unknown names are ignored.
+  function selectUrlColor(color: string) {
+    const ofColor = variants.filter((v) => v.color === color);
+    const next = ofColor.find(inStock) ?? ofColor[0];
+    if (next) setVariantId(next.id);
+  }
+
+  return (
+    <ProductSelectionContext value={value}>
+      <Suspense fallback={null}>
+        <UrlColor onColor={selectUrlColor} />
+      </Suspense>
+      {children}
+    </ProductSelectionContext>
+  );
+}
+
+// useSearchParams on a prerendered (ISR) page renders on the client only, up to the nearest
+// Suspense boundary. Reading it here, in an empty component behind its own boundary, keeps the
+// gallery and purchase block in the static HTML (with the default colour, so hydration matches)
+// and switches to the URL's colour right after.
+function UrlColor({ onColor }: { onColor: (color: string) => void }) {
+  const color = useSearchParams().get("color");
+  const applyColor = useEffectEvent(onColor);
+
+  // Only when the URL's colour changes: a colour the shopper picks afterwards stays picked.
+  useEffect(() => {
+    if (color) applyColor(color);
+  }, [color]);
+
+  return null;
 }
 
 export function useProductSelection() {

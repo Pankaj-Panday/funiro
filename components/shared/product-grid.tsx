@@ -9,9 +9,11 @@ type Props = {
   products: ProductCardData[];
   // The shop sits beside a sidebar, so it keeps three columns on wide screens.
   columns?: 3 | 4;
+  // The shop's colour filter, so each card shows the colour that matched.
+  colorFilter?: string[];
 };
 
-export default function ProductGrid({ products, columns = 4 }: Props) {
+export default function ProductGrid({ products, columns = 4, colorFilter }: Props) {
   return (
     <ul
       className={cn(
@@ -22,7 +24,7 @@ export default function ProductGrid({ products, columns = 4 }: Props) {
       {products.map((product, index) => (
         // Each card watches itself, so every row opens as it scrolls in, not with the first.
         <RevealTrigger as="li" key={product.id} delay={cascadeDelay(index)}>
-          <ProductCard product={product} />
+          <ProductCard product={product} colorFilter={colorFilter} />
         </RevealTrigger>
       ))}
     </ul>
