@@ -5,7 +5,8 @@ import { productRooms, products, productVariants } from "@/db/schema";
 import { getProductBadges } from "@/lib/product/badges";
 import type { ProductCardData, ProductDetail } from "@/types/product/catalog.types";
 
-// One product as the card query returns it: the first variant and each colour's first photo.
+// One product as the card query returns it: its variants in order (the first sets the price) and
+// each colour's first photo.
 type ProductFromDb = {
   id: number;
   slug: string;
@@ -108,7 +109,6 @@ async function getProductCards(where: SQL | undefined): Promise<ProductCardData[
       variants: {
         columns: { color: true, price: true, compareAtPrice: true, stock: true },
         orderBy: (t) => [asc(t.position)],
-        limit: 1,
       },
       images: {
         columns: { color: true, url: true, alt: true },
@@ -126,6 +126,9 @@ async function getProductCards(where: SQL | undefined): Promise<ProductCardData[
 function toProductCard(product: ProductFromDb): ProductCardData {
   const firstVariant = product.variants[0];
   const firstPhoto = product.images.find((image) => image.color === firstVariant.color);
+  // "N left" counts every colour and size: one low variant doesn't mean the product is running out.
+  let totalStock = 0;
+  for (const variant of product.variants) totalStock += variant.stock;
 
   return {
     id: product.id,
@@ -137,9 +140,6 @@ function toProductCard(product: ProductFromDb): ProductCardData {
     rating: product.ratingAverage,
     image: firstPhoto ? { url: firstPhoto.url, alt: firstPhoto.alt } : null,
     // Worked out here on the server, so the date is the same wherever the card is rendered.
-    badges: getProductBadges(
-      { stock: firstVariant.stock, createdAt: product.createdAt },
-      new Date(),
-    ),
+    badges: getProductBadges({ stock: totalStock, createdAt: product.createdAt }, new Date()),
   };
 }
