@@ -78,8 +78,6 @@ export const products = pgTable(
     warrantyMonths: integer().notNull(),
     // Working days until the piece leaves the warehouse; ready stock.
     dispatchDays: integer().notNull(),
-    // Kept only until the deployed code stops reading it, then dropped in a later migration.
-    deliveryDays: integer(),
     // Category-specific details, keyed by attribute_definitions.key and checked in code against it.
     details: jsonb().$type<Record<string, AttributeValue>>().notNull().default({}),
     featured: boolean().notNull().default(false),
