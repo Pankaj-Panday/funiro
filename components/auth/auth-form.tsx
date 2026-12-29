@@ -42,21 +42,24 @@ const tabClass = "text-light data-active:text-ink tracking-[0.12em] uppercase af
 
 // The Suspense boundary is here, not in the page, so this works wherever it is dropped in. Its
 // fallback is the log in tab, which keeps the form in the prerendered HTML.
-// `headings` adds a page heading above the tabs that follows the picked tab.
-export default function AuthForm({ headings }: { headings?: Record<Tab, string> }) {
+// `headings` adds a page heading above the tabs that follows the picked tab. `onDone` replaces the
+// usual redirect after a successful log in or sign up, so the popup can close instead.
+type AuthFormProps = { headings?: Record<Tab, string>; onDone?: () => void };
+
+export default function AuthForm(props: AuthFormProps) {
   return (
-    <Suspense fallback={<AuthTabs initialTab="login" headings={headings} />}>
-      <AuthTabsFromUrl headings={headings} />
+    <Suspense fallback={<AuthTabs initialTab="login" {...props} />}>
+      <AuthTabsFromUrl {...props} />
     </Suspense>
   );
 }
 
-function AuthTabsFromUrl({ headings }: { headings?: Record<Tab, string> }) {
+function AuthTabsFromUrl(props: AuthFormProps) {
   const tab = useSearchParams().get("tab") === "signup" ? "signup" : "login";
-  return <AuthTabs key={tab} initialTab={tab} headings={headings} />;
+  return <AuthTabs key={tab} initialTab={tab} {...props} />;
 }
 
-function AuthTabs({ initialTab, headings }: { initialTab: Tab; headings?: Record<Tab, string> }) {
+function AuthTabs({ initialTab, headings, onDone }: AuthFormProps & { initialTab: Tab }) {
   const [tab, setTab] = useState(initialTab);
 
   return (
@@ -83,12 +86,12 @@ function AuthTabs({ initialTab, headings }: { initialTab: Tab; headings?: Record
             form's field reveals again instead of waiting on the page's, which already played. */}
         <TabsContent value="login">
           <RevealTrigger>
-            <LoginForm />
+            <LoginForm onDone={onDone} />
           </RevealTrigger>
         </TabsContent>
         <TabsContent value="signup">
           <RevealTrigger>
-            <SignupForm />
+            <SignupForm onDone={onDone} />
           </RevealTrigger>
         </TabsContent>
       </Tabs>
@@ -116,7 +119,7 @@ function AuthHeading({ text }: { text: string }) {
 }
 
 // Runs a sign in or sign up call, then either leaves the form or says what went wrong.
-function useAuthSubmit() {
+function useAuthSubmit(onDone?: () => void) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
@@ -128,8 +131,12 @@ function useAuthSubmit() {
         setError(errorMessages[result.error.code ?? ""] ?? fallbackError);
         return;
       }
+      if (onDone) {
+        onDone();
+        return;
+      }
 
-      // Read at submit time: the popup may sit on a URL that changed since it mounted.
+      // Back to the page that sent the user here (`?next=`), or home.
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(safeNextPath(next));
       router.refresh();
@@ -141,8 +148,8 @@ function useAuthSubmit() {
   return { error, submit };
 }
 
-function LoginForm() {
-  const { error, submit } = useAuthSubmit();
+function LoginForm({ onDone }: { onDone?: () => void }) {
+  const { error, submit } = useAuthSubmit(onDone);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     mode: "onTouched",
@@ -176,8 +183,8 @@ function LoginForm() {
   );
 }
 
-function SignupForm() {
-  const { error, submit } = useAuthSubmit();
+function SignupForm({ onDone }: { onDone?: () => void }) {
+  const { error, submit } = useAuthSubmit(onDone);
   const form = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
     mode: "onTouched",
