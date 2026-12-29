@@ -141,6 +141,8 @@ export const productImages = pgTable(
     alt: text().notNull(),
     width: integer().notNull(),
     height: integer().notNull(),
+    // A tiny blurred copy as a data URL, shown instantly while the photo loads.
+    blurDataUrl: text(),
   },
   (t) => [unique().on(t.productId, t.color, t.position)],
 );

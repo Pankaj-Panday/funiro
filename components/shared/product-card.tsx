@@ -55,6 +55,7 @@ export default function ProductCard({ product, colorFilter = [] }: Props) {
             <ProductPhoto
               src={photo?.url}
               alt={photo?.alt ?? name}
+              blurDataUrl={photo?.blurDataUrl}
               sizes={PHOTO_SIZES}
               imageClassName={ZOOM_ON_HOVER}
             />

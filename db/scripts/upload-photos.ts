@@ -14,6 +14,7 @@ import sharp from "sharp";
 
 import { db } from "../index";
 import { productImages, products, productVariants } from "../schema";
+import { blurDataUrl } from "./blur-data-url";
 
 const views = ["three-quarter view", "front view", "detail", "in a room"] as const;
 const maxWidth = 1600;
@@ -147,6 +148,8 @@ async function main() {
         .webp({ quality: 80 })
         .toBuffer({ resolveWithObject: true });
 
+      const blur = await blurDataUrl(data);
+
       const blob = await put(job.pathname, data, {
         access: "public",
         contentType: "image/webp",
@@ -163,6 +166,7 @@ async function main() {
         alt: `${job.productName} in ${job.color}, ${views[job.n - 1]}`,
         width: info.width,
         height: info.height,
+        blurDataUrl: blur,
       });
 
       uploaded++;
