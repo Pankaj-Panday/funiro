@@ -22,7 +22,7 @@ import SearchForm from "./search-form";
 import WishlistIcon from "./wishlist-icon";
 
 const accountLinks = [
-  { href: "#", label: "Account", icon: <User className="size-5" /> },
+  { href: "/login", label: "Account", icon: <User className="size-5" /> },
   { href: "/wishlist", label: "Wishlist", icon: <WishlistIcon /> },
   { href: "/cart", label: "Cart", icon: <CartIcon /> },
 ];
@@ -120,7 +120,7 @@ export default function Header() {
                 </li>
 
                 <li>
-                  <Link href="#">
+                  <Link href="/login">
                     <User className="size-5" />
                   </Link>
                 </li>

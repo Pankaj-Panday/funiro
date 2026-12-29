@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { type Control, Controller, type FieldPath, type FieldValues } from "react-hook-form";
 
 import Reveal from "@/components/shared/reveal";
@@ -17,6 +17,8 @@ type Props<T extends FieldValues> = Pick<
   label: string;
   // A fixed cell at the start of the input, such as a country code.
   prefix?: string;
+  // A control at the end of the input, such as a show password toggle.
+  suffix?: ReactNode;
   // Renders a textarea this many rows tall instead of a one-line input.
   rows?: number;
   delay?: number;
@@ -29,6 +31,7 @@ export default function FormField<T extends FieldValues>({
   name,
   label,
   prefix,
+  suffix,
   rows,
   delay,
   className,
@@ -69,8 +72,9 @@ export default function FormField<T extends FieldValues>({
                   type={type}
                   inputMode={inputMode}
                   aria-invalid={fieldState.invalid}
-                  className={cn(fieldInputClass, prefix && "pl-20")}
+                  className={cn(fieldInputClass, prefix && "pl-20", suffix && "pr-20")}
                 />
+                {suffix && <span className="absolute inset-y-0 right-0">{suffix}</span>}
               </div>
             )}
             {fieldState.invalid && <FieldError errors={[fieldState.error]} className="text-xs" />}
