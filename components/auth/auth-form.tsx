@@ -2,13 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useState } from "react";
 import { type Control, type FieldPath, useForm } from "react-hook-form";
 
 import FormField from "@/components/shared/form-field";
 import Reveal from "@/components/shared/reveal";
+import RevealTrigger from "@/components/shared/reveal-trigger";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -39,11 +40,6 @@ const fallbackError = "Something went wrong. Please try again.";
 // The shared indicator replaces each trigger's own underline.
 const tabClass = "text-light data-active:text-ink tracking-[0.12em] uppercase after:hidden";
 
-// The old panel leaves towards one side, a bit faster than the new one arrives from the other.
-// "right" means the newly picked tab is to the right of the previous one.
-const panelClass =
-  "transition-[translate,opacity] duration-500 ease-expo-out motion-reduce:transition-none data-starting-style:opacity-0 data-ending-style:absolute data-ending-style:inset-x-1 data-ending-style:top-1 data-ending-style:opacity-0 data-ending-style:duration-300 data-[activation-direction=right]:data-starting-style:translate-x-8 data-[activation-direction=right]:data-ending-style:-translate-x-8 data-[activation-direction=left]:data-starting-style:-translate-x-8 data-[activation-direction=left]:data-ending-style:translate-x-8";
-
 // The Suspense boundary is here, not in the page, so this works wherever it is dropped in. Its
 // fallback is the log in tab, which keeps the form in the prerendered HTML.
 // `headings` adds a page heading above the tabs that follows the picked tab.
@@ -62,19 +58,11 @@ function AuthTabsFromUrl({ headings }: { headings?: Record<Tab, string> }) {
 
 function AuthTabs({ initialTab, headings }: { initialTab: Tab; headings?: Record<Tab, string> }) {
   const [tab, setTab] = useState(initialTab);
-  const [switched, setSwitched] = useState(false);
-  const { panelsRef, keepHeight } = useHeightTransition(tab);
-
-  function changeTab(next: Tab) {
-    keepHeight();
-    setSwitched(true);
-    setTab(next);
-  }
 
   return (
     <>
-      {headings && <AuthHeading text={headings[tab]} switched={switched} />}
-      <Tabs value={tab} onValueChange={changeTab} className="gap-6">
+      {headings && <AuthHeading text={headings[tab]} />}
+      <Tabs value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
           variant="line"
           className="border-border relative w-full gap-0 border-b p-0 group-data-horizontal/tabs:h-12"
@@ -91,84 +79,40 @@ function AuthTabs({ initialTab, headings }: { initialTab: Tab; headings?: Record
           />
         </TabsList>
 
-        {/* The padding, cancelled by the margin, keeps focus rings from being clipped. */}
-        <div ref={panelsRef} className="relative -m-1 overflow-clip p-1">
-          <TabsContent value="login" className={panelClass}>
-            <PanelContent slidesIn={switched}>
-              <LoginForm />
-            </PanelContent>
-          </TabsContent>
-          <TabsContent value="signup" className={panelClass}>
-            <PanelContent slidesIn={switched}>
-              <SignupForm />
-            </PanelContent>
-          </TabsContent>
-        </div>
+        {/* Only the picked panel is mounted. Each has its own trigger, so a switch plays the new
+            form's field reveals again instead of waiting on the page's, which already played. */}
+        <TabsContent value="login">
+          <RevealTrigger>
+            <LoginForm />
+          </RevealTrigger>
+        </TabsContent>
+        <TabsContent value="signup">
+          <RevealTrigger>
+            <SignupForm />
+          </RevealTrigger>
+        </TabsContent>
       </Tabs>
     </>
   );
 }
 
-// Rises out of a line mask like the site's other headings; on a tab switch the old text slides up
-// out of the mask as the new one rises in, timed with the panels.
-function AuthHeading({ text, switched }: { text: string; switched: boolean }) {
+// Rises out of a line mask like the site's other headings on the first view; a tab switch just
+// swaps the text.
+function AuthHeading({ text }: { text: string }) {
   return (
     <h1 className="text-dark mt-2 mb-6 text-3xl font-semibold">
       <span className={MASK_CLASS}>
-        <AnimatePresence mode="popLayout">
-          <motion.span
-            key={text}
-            className="block"
-            initial={{ y: "110%" }}
-            animate={{ y: 0 }}
-            // Its own timing: the leaving text still holds the first entrance's delay otherwise.
-            exit={{ y: "-110%", transition: { duration: 0.3, ease: EASE_EXPO_OUT } }}
-            transition={
-              switched
-                ? { duration: 0.5, ease: EASE_EXPO_OUT }
-                : { duration: DURATION.text, delay: AFTER_HEADING, ease: EASE_EXPO_OUT }
-            }
-          >
-            {text}
-          </motion.span>
-        </AnimatePresence>
+        <motion.span
+          className="block"
+          initial={{ y: "110%" }}
+          animate={{ y: 0 }}
+          transition={{ duration: DURATION.text, delay: AFTER_HEADING, ease: EASE_EXPO_OUT }}
+        >
+          {text}
+        </motion.span>
       </span>
     </h1>
   );
-}
-
-// A panel that slides in arrives whole: initial={false} skips the fields' own entrance reveals,
-// which only play on the first view.
-function PanelContent({ slidesIn, children }: { slidesIn: boolean; children: ReactNode }) {
-  return <AnimatePresence initial={!slidesIn}>{children}</AnimatePresence>;
-}
-
-// Eases the panel area from the old tab's height to the new one's. It is only sized while this
-// runs, so validation messages still grow it at once.
-function useHeightTransition(tab: Tab) {
-  const panelsRef = useRef<HTMLDivElement>(null);
-  const previousHeight = useRef<number | null>(null);
-  const reducedMotion = useReducedMotion();
-
-  // Read before the switch. Mid-animation this is the current height, so a quick switch back
-  // carries on from there.
-  function keepHeight() {
-    previousHeight.current = panelsRef.current?.offsetHeight ?? null;
-  }
-
-  useLayoutEffect(() => {
-    const panels = panelsRef.current;
-    const from = previousHeight.current;
-    if (!panels || from === null || reducedMotion) return;
-
-    const animation = panels.animate(
-      { height: [`${from}px`, `${panels.offsetHeight}px`] },
-      { duration: 500, easing: `cubic-bezier(${EASE_EXPO_OUT.join()})` },
-    );
-    return () => animation.cancel();
-  }, [tab, reducedMotion]);
-
-  return { panelsRef, keepHeight };
 }
 
 // Runs a sign in or sign up call, then either leaves the form or says what went wrong.
