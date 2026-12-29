@@ -10,6 +10,9 @@ type Props = {
   alt: string;
   sizes?: string;
   eager?: boolean;
+  // Loads now but behind everything else: for a photo that isn't seen yet but should be ready.
+  lowPriority?: boolean;
+  onLoad?: () => void;
   // Sizes the frame. By default it fills its positioned parent, so the container decides.
   className?: string;
   // For effects on the picture itself, like a hover zoom.
@@ -24,6 +27,8 @@ export default function ProductPhoto({
   alt,
   sizes = "100vw",
   eager = false,
+  lowPriority = false,
+  onLoad,
   className,
   imageClassName,
   caption,
@@ -34,8 +39,9 @@ export default function ProductPhoto({
         src={src || PLACEHOLDER}
         alt={alt}
         fill
-        loading={eager ? "eager" : undefined}
-        fetchPriority={eager ? "high" : undefined}
+        loading={eager || lowPriority ? "eager" : undefined}
+        fetchPriority={eager ? "high" : lowPriority ? "low" : undefined}
+        onLoad={onLoad}
         sizes={sizes}
         className={cn("object-cover", imageClassName)}
       />
