@@ -11,6 +11,8 @@ const errorMessages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "That didn't match. Joined with Google? Use it below.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email has an account. Log in or use Google.",
 };
+// Better Auth's answer to too many attempts has a status but no code.
+const rateLimitError = "Too many attempts. Wait a few seconds and try again.";
 const fallbackError = "Something went wrong. Please try again.";
 
 // Runs a sign in or sign up call, then either leaves the form or says what went wrong.
@@ -20,12 +22,15 @@ export function useAuthSubmit(onDone?: () => void) {
   const [pending, setPending] = useState(false);
 
   // The last error stays up while a retry is pending, so the form doesn't jump on every attempt.
-  async function submit(request: () => Promise<{ error: { code?: string } | null }>) {
+  async function submit(
+    request: () => Promise<{ error: { code?: string; status?: number } | null }>,
+  ) {
     setPending(true);
     try {
       const result = await request();
       if (result.error) {
-        setError(errorMessages[result.error.code ?? ""] ?? fallbackError);
+        const { code = "", status } = result.error;
+        setError(status === 429 ? rateLimitError : (errorMessages[code] ?? fallbackError));
         return;
       }
       if (onDone) {

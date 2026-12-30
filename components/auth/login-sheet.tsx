@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { safeNextPath } from "@/lib/auth/auth-schema";
 
 import AuthForm from "./auth-form";
 
@@ -38,6 +39,19 @@ export default function LoginSheet() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  function handleSignedIn() {
+    // A protected page sent the visitor here, so go there instead of back. A full page load, so the
+    // sheet doesn't stay open over it.
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next) {
+      window.location.replace(safeNextPath(next));
+      return;
+    }
+
+    signedIn.current = true;
+    setOpen(false);
+  }
+
   function handleClosed() {
     // The page underneath was rendered for a guest, so fetch it again with the new session. Only
     // once we are back on it: refreshing /login while logged in redirects to the account page.
@@ -63,13 +77,7 @@ export default function LoginSheet() {
 
         <ScrollArea className="min-h-0 flex-1">
           <div className="px-6 py-8">
-            <AuthForm
-              getReturnPath={getPageUnderneath}
-              onDone={() => {
-                signedIn.current = true;
-                setOpen(false);
-              }}
-            />
+            <AuthForm getReturnPath={getPageUnderneath} onDone={handleSignedIn} />
           </div>
         </ScrollArea>
       </SheetContent>

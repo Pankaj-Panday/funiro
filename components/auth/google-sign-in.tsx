@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import Reveal from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
@@ -26,10 +26,27 @@ type Props = {
 
 export default function GoogleSignIn({ getReturnPath, delay }: Props) {
   const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState(false);
 
-  // On success the browser leaves for Google, so only a failure needs handling here.
+  // Coming back from Google with the Back button can restore this page as it was, still pending.
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) setPending(false);
+    }
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
+  function handleFailure() {
+    setFailed(true);
+    setPending(false);
+  }
+
+  // On success the button stays disabled while the browser leaves for Google. A second request would
+  // replace the state cookie the first one needs when Google sends the visitor back.
   async function handleClick() {
     setFailed(false);
+    setPending(true);
     const next = new URLSearchParams(window.location.search).get("next");
     const returnPath = safeNextPath(next ?? getReturnPath?.() ?? null);
 
@@ -39,9 +56,9 @@ export default function GoogleSignIn({ getReturnPath, delay }: Props) {
         callbackURL: window.location.origin + returnPath,
         errorCallbackURL: `${window.location.origin}/login?next=${encodeURIComponent(returnPath)}`,
       });
-      if (error) setFailed(true);
+      if (error) handleFailure();
     } catch {
-      setFailed(true);
+      handleFailure();
     }
   }
 
@@ -52,7 +69,12 @@ export default function GoogleSignIn({ getReturnPath, delay }: Props) {
         or
         <span className="bg-border h-px flex-1" />
       </div>
-      <Button variant="outline" onClick={handleClick} className="h-13 w-full gap-3">
+      <Button
+        variant="outline"
+        disabled={pending}
+        onClick={handleClick}
+        className="h-13 w-full gap-3"
+      >
         <Image src="/assets/shared/google-g.svg" alt="" width={18} height={18} />
         Continue with Google
       </Button>
