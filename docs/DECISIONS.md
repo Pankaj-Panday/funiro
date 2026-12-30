@@ -205,3 +205,16 @@ Each entry records what was decided, what else was considered, and why. Newest l
 - Mixing stock and generated photos. Two visible styles in one catalog.
 
 **Why:** a consistent catalog where every photo shows the product it belongs to matters more than photo realism. The README will say the photos are generated.
+
+## 15. Authentication: Better Auth
+
+**Context:** M5 needs sign-up and login with email and password and with Google, `user` and `admin` roles, and checks on the server for the account, orders, checkout and admin pages.
+
+**Decision:** Better Auth (stable 1.x) with its Drizzle adapter, so its tables live in the same schema and migrations as the catalog. Email and password and Google are built in; the admin plugin adds the role column and user management. Sessions are stored in the database. `proxy.ts` sends logged-out visitors to the login page, and every protected page and server action checks the session again on the server, because the proxy only guards navigation.
+
+**Alternatives:**
+
+- Auth.js v5. Still a beta (`next-auth@latest` installs v4), and in maintenance mode since its team joined Better Auth. Email and password need a credentials provider with our own sign-up and hashing, which its docs discourage, and it forces token sessions, so a logout or a ban only takes effect when the token expires. Roles need custom JWT and session callbacks.
+- A hosted service (Clerk). Least code, but the users live outside our database, and writing the auth flow is part of what this project is meant to show.
+
+**Why:** a stable, maintained library that covers all three requirements without custom security code, with users and sessions in our own Postgres, where orders and carts will reference them.

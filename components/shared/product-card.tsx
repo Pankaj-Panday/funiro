@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import FormatPrice from "@/components/shared/format-price";
 import ImageReveal from "@/components/shared/image-reveal";
+import ProductCardHoverPhoto from "@/components/shared/product-card-hover-photo";
 import ProductCardSwatches from "@/components/shared/product-card-swatches";
 import ProductPhoto from "@/components/shared/product-photo";
 import QuickAddButton from "@/components/shared/quick-add-button";
@@ -54,24 +55,16 @@ export default function ProductCard({ product, colorFilter = [] }: Props) {
             <ProductPhoto
               src={photo?.url}
               alt={photo?.alt ?? name}
+              blurDataUrl={photo?.blurDataUrl}
               sizes={PHOTO_SIZES}
               imageClassName={ZOOM_ON_HOVER}
             />
-            {/* Stacked on the first and uncovered from the bottom on hover, the same curtain the
-                card opens with on scroll; touch has no hover, so it never shows there.
-                Lazy-loaded (the default), since it is never the first thing seen. */}
             {hoverPhoto && (
-              <div
-                aria-hidden
-                className="ease-expo-out absolute inset-0 transition-[clip-path] duration-900 [clip-path:inset(100%_0_0_0)] motion-reduce:transition-none pointer-fine:group-hover:[clip-path:inset(0_0_0_0)]"
-              >
-                <ProductPhoto
-                  src={hoverPhoto.url}
-                  alt=""
-                  sizes={PHOTO_SIZES}
-                  imageClassName={ZOOM_ON_HOVER}
-                />
-              </div>
+              <ProductCardHoverPhoto
+                photo={hoverPhoto}
+                sizes={PHOTO_SIZES}
+                imageClassName={ZOOM_ON_HOVER}
+              />
             )}
           </>
         }

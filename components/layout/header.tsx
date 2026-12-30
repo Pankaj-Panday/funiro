@@ -10,6 +10,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { navItems } from "@/constants/header/header.constants";
 import { categories } from "@/constants/homepage/homepage";
 import { EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
+import { authClient } from "@/lib/auth/auth-client";
 
 import CartButton from "../cart/cart-button";
 import CartSheet from "../cart/cart-sheet";
@@ -21,14 +22,17 @@ import MobileMenuRooms from "./mobile-menu-rooms";
 import SearchForm from "./search-form";
 import WishlistIcon from "./wishlist-icon";
 
-const accountLinks = [
-  { href: "#", label: "Account", icon: <User className="size-5" /> },
-  { href: "/wishlist", label: "Wishlist", icon: <WishlistIcon /> },
-  { href: "/cart", label: "Cart", icon: <CartIcon /> },
-];
-
 export default function Header() {
   const pathname = usePathname();
+  // Asked from the browser, because reading the session on the server would stop every page under
+  // this header from being prerendered.
+  const { data: session } = authClient.useSession();
+  const accountHref = session ? "/account" : "/login";
+  const accountLinks = [
+    { href: accountHref, label: "Account", icon: <User className="size-5" /> },
+    { href: "/wishlist", label: "Wishlist", icon: <WishlistIcon /> },
+    { href: "/cart", label: "Cart", icon: <CartIcon /> },
+  ];
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchToggleRef = useRef<HTMLButtonElement>(null);
@@ -120,7 +124,7 @@ export default function Header() {
                 </li>
 
                 <li>
-                  <Link href="#">
+                  <Link href={accountHref}>
                     <User className="size-5" />
                   </Link>
                 </li>

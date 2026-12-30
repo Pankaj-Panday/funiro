@@ -21,7 +21,8 @@ export type ProductDetail = typeof products.$inferSelect & {
   productRooms: (typeof productRooms.$inferSelect & { room: typeof rooms.$inferSelect })[];
 };
 
-type CardPhoto = { url: string; alt: string };
+// blurDataUrl is a tiny blurred copy, shown until the photo arrives.
+type CardPhoto = { url: string; alt: string; blurDataUrl: string | null };
 
 // One colour on a card: its swatch, its photos and what quick add puts in the cart.
 export type ProductCardColor = {

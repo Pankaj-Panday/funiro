@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import FeaturesStrip from "@/components/shared/features-strip";
-import PageBanner from "@/components/shared/page-banner";
 import ProductGrid from "@/components/shared/product-grid";
 import Reveal from "@/components/shared/reveal";
 import ClearFiltersButton from "@/components/shop/clear-filters-button";
@@ -31,8 +30,6 @@ export default async function ShopPage({ searchParams }: Props) {
 
   return (
     <>
-      <PageBanner title="Shop" />
-
       <ShopFiltersProvider filters={filters}>
         <div className="content-container grid gap-x-10 py-8 lg:grid-cols-[16rem_1fr] xl:gap-x-14">
           <FilterSidebar options={options} facets={facets} />

@@ -62,6 +62,11 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   );
 }
 
+// Sits inside a relative TabsList and follows the active tab. Its look comes from the caller.
+function TabsIndicator(props: TabsPrimitive.Indicator.Props) {
+  return <TabsPrimitive.Indicator data-slot="tabs-indicator" {...props} />;
+}
+
 function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
@@ -72,4 +77,4 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   );
 }
 
-export { Tabs, TabsContent, TabsList, tabsListVariants, TabsTrigger };
+export { Tabs, TabsContent, TabsIndicator, TabsList, tabsListVariants, TabsTrigger };

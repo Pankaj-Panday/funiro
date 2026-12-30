@@ -23,7 +23,13 @@ type ProductFromDb = {
     ProductVariant,
     "id" | "color" | "colorHex" | "colorFamily" | "size" | "price" | "compareAtPrice" | "stock"
   >[];
-  images: { color: string; position: number; url: string; alt: string }[];
+  images: {
+    color: string;
+    position: number;
+    url: string;
+    alt: string;
+    blurDataUrl: string | null;
+  }[];
 };
 
 export async function getFeaturedProducts(): Promise<ProductCardData[]> {
@@ -129,7 +135,7 @@ async function getProductCards(where: SQL | undefined): Promise<ProductCardData[
       },
       // The first photo of each colour, and the second for the hover crossfade.
       images: {
-        columns: { color: true, position: true, url: true, alt: true },
+        columns: { color: true, position: true, url: true, alt: true, blurDataUrl: true },
         where: (t) => lte(t.position, 1),
       },
     },
@@ -171,7 +177,7 @@ function toCardColors(product: ProductFromDb): ProductCardColor[] {
     const ofColor = product.variants.filter((variant) => variant.color === name);
     const photo = (position: number) => {
       const image = product.images.find((i) => i.color === name && i.position === position);
-      return image ? { url: image.url, alt: image.alt } : null;
+      return image ? { url: image.url, alt: image.alt, blurDataUrl: image.blurDataUrl } : null;
     };
     const inStock = ofColor.find((variant) => variant.stock > 0);
     const pricedVariant = inStock ?? ofColor[0];
