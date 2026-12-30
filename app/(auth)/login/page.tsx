@@ -61,7 +61,7 @@ export default async function LoginPage() {
           <BackLink />
         </div>
 
-        <div className="mx-auto w-full max-w-md lg:flex lg:max-w-105 lg:flex-1 lg:flex-col lg:justify-center lg:pb-24">
+        <div className="mx-auto w-full max-w-md lg:flex lg:max-w-105 lg:flex-1 lg:flex-col lg:justify-center lg:pb-12">
           <RevealTrigger>
             <Reveal as="p" className="text-ink-muted text-xs tracking-widest uppercase">
               Your account

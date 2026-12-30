@@ -11,6 +11,8 @@
     "db:seed": "tsx --env-file=.env db/seed/index.ts",
     "db:photos": "tsx --env-file=.env db/scripts/upload-photos.ts",
     "db:blur": "tsx --env-file=.env db/scripts/backfill-blur.ts",
+    "db:demo-users": "tsx --env-file=.env db/scripts/demo-users.ts",
+    "db:make-admin": "tsx --env-file=.env db/scripts/make-admin.ts",
     "db:studio": "drizzle-kit studio",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import { motion } from "motion/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { type Control, type FieldPath, useForm } from "react-hook-form";
 
@@ -23,21 +23,15 @@ import { authClient } from "@/lib/auth/auth-client";
 import {
   loginSchema,
   type LoginValues,
-  safeNextPath,
   signupSchema,
   type SignupValues,
 } from "@/lib/auth/auth-schema";
 
+import DemoLogins from "./demo-logins";
 import GoogleSignIn from "./google-sign-in";
+import { useAuthSubmit } from "./use-auth-submit";
 
 type Tab = "login" | "signup";
-
-const errorMessages: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "That email and password don't match.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-    "An account with this email already exists. Log in instead.",
-};
-const fallbackError = "Something went wrong. Please try again.";
 
 // The shared indicator replaces each trigger's own underline.
 const tabClass = "text-light data-active:text-ink tracking-[0.12em] uppercase after:hidden";
@@ -100,6 +94,7 @@ function AuthTabs({
           <RevealTrigger>
             <LoginForm onDone={onDone} />
             <GoogleSignIn getReturnPath={getReturnPath} delay={STAGGER * 3} />
+            <DemoLogins onDone={onDone} delay={STAGGER * 4} />
           </RevealTrigger>
         </TabsContent>
         <TabsContent value="signup">
@@ -130,36 +125,6 @@ function AuthHeading({ text }: { text: string }) {
       </span>
     </h1>
   );
-}
-
-// Runs a sign in or sign up call, then either leaves the form or says what went wrong.
-function useAuthSubmit(onDone?: () => void) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-
-  // The last error stays up while a retry is pending, so the form doesn't jump on every attempt.
-  async function submit(request: () => Promise<{ error: { code?: string } | null }>) {
-    try {
-      const result = await request();
-      if (result.error) {
-        setError(errorMessages[result.error.code ?? ""] ?? fallbackError);
-        return;
-      }
-      if (onDone) {
-        onDone();
-        return;
-      }
-
-      // Back to the page that sent the user here (`?next=`), or home.
-      const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(safeNextPath(next));
-      router.refresh();
-    } catch {
-      setError(fallbackError);
-    }
-  }
-
-  return { error, submit };
 }
 
 function LoginForm({ onDone }: { onDone?: () => void }) {
