@@ -15,6 +15,16 @@ export const auth = betterAuth({
     schema: { users, sessions, accounts, verifications },
   }),
   emailAndPassword: { enabled: true },
+  // A Google login never joins an existing password account whose email was not verified (Better
+  // Auth's default). Otherwise anyone could sign up with someone else's email and wait for them to
+  // log in with Google, then share the account.
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      prompt: "select_account",
+    },
+  },
   // nextCookies has to be last: it sets the cookies when auth is called from a server action.
   plugins: [admin(), nextCookies()],
 });

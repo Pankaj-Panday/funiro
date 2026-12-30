@@ -28,6 +28,8 @@ import {
   type SignupValues,
 } from "@/lib/auth/auth-schema";
 
+import GoogleSignIn from "./google-sign-in";
+
 type Tab = "login" | "signup";
 
 const errorMessages: Record<string, string> = {
@@ -43,8 +45,13 @@ const tabClass = "text-light data-active:text-ink tracking-[0.12em] uppercase af
 // The Suspense boundary is here, not in the page, so this works wherever it is dropped in. Its
 // fallback is the log in tab, which keeps the form in the prerendered HTML.
 // `headings` adds a page heading above the tabs that follows the picked tab. `onDone` replaces the
-// usual redirect after a successful log in or sign up, so the popup can close instead.
-type AuthFormProps = { headings?: Record<Tab, string>; onDone?: () => void };
+// usual redirect after a successful log in or sign up, so the popup can close instead. Google leaves
+// the site, so for it the popup says which page to come back to with `getReturnPath`.
+type AuthFormProps = {
+  headings?: Record<Tab, string>;
+  onDone?: () => void;
+  getReturnPath?: () => string;
+};
 
 export default function AuthForm(props: AuthFormProps) {
   return (
@@ -59,7 +66,12 @@ function AuthTabsFromUrl(props: AuthFormProps) {
   return <AuthTabs key={tab} initialTab={tab} {...props} />;
 }
 
-function AuthTabs({ initialTab, headings, onDone }: AuthFormProps & { initialTab: Tab }) {
+function AuthTabs({
+  initialTab,
+  headings,
+  onDone,
+  getReturnPath,
+}: AuthFormProps & { initialTab: Tab }) {
   const [tab, setTab] = useState(initialTab);
 
   return (
@@ -87,11 +99,13 @@ function AuthTabs({ initialTab, headings, onDone }: AuthFormProps & { initialTab
         <TabsContent value="login">
           <RevealTrigger>
             <LoginForm onDone={onDone} />
+            <GoogleSignIn getReturnPath={getReturnPath} delay={STAGGER * 3} />
           </RevealTrigger>
         </TabsContent>
         <TabsContent value="signup">
           <RevealTrigger>
             <SignupForm onDone={onDone} />
+            <GoogleSignIn getReturnPath={getReturnPath} delay={STAGGER * 4} />
           </RevealTrigger>
         </TabsContent>
       </Tabs>

@@ -8,6 +8,23 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 
 import AuthForm from "./auth-form";
 
+// The page under the sheet is the history entry before /login. TypeScript's DOM types don't include
+// the Navigation API yet, and older browsers don't have it, so those return home.
+function getPageUnderneath() {
+  const { navigation } = window as Window & {
+    navigation?: {
+      entries: () => { url: string | null }[];
+      currentEntry: { index: number } | null;
+    };
+  };
+  const index = navigation?.currentEntry?.index ?? 0;
+  const previous = navigation?.entries()[index - 1]?.url;
+  if (!previous) return "/";
+
+  const { pathname, search } = new URL(previous);
+  return pathname + search;
+}
+
 // The login form in a side sheet, styled like the cart. Opening it pushed /login onto the history,
 // so closing it steps back to the page underneath once the slide-out has finished.
 export default function LoginSheet() {
@@ -44,6 +61,7 @@ export default function LoginSheet() {
         <ScrollArea className="min-h-0 flex-1">
           <div className="px-6 py-8">
             <AuthForm
+              getReturnPath={getPageUnderneath}
               onDone={() => {
                 signedIn.current = true;
                 setOpen(false);
