@@ -39,9 +39,12 @@ export default function LoginSheet() {
   }, []);
 
   function handleClosed() {
+    // The page underneath was rendered for a guest, so fetch it again with the new session. Only
+    // once we are back on it: refreshing /login while logged in redirects to the account page.
+    if (signedIn.current) {
+      window.addEventListener("popstate", () => router.refresh(), { once: true });
+    }
     router.back();
-    // The page underneath was rendered for a guest; fetch it again with the new session.
-    if (signedIn.current) router.refresh();
   }
 
   return (

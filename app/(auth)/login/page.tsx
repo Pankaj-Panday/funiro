@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 
 import AuthForm from "@/components/auth/auth-form";
 import BackLink from "@/components/auth/back-link";
@@ -8,12 +9,15 @@ import Logo from "@/components/shared/logo";
 import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
+import { getSession } from "@/lib/auth/get-session";
 
 export const metadata: Metadata = {
   title: "Log in | Funiro",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  if (await getSession()) redirect("/account");
+
   return (
     <main className="flex min-h-svh flex-col lg:grid lg:grid-cols-2">
       {/* A band at the top on small screens, the left half on large. */}
