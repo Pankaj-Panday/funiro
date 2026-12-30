@@ -1,4 +1,3 @@
-import PageBanner from "@/components/shared/page-banner";
 import ProductGridSkeleton from "@/components/shared/product-grid-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -6,8 +5,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function ShopLoading() {
   return (
     <>
-      <PageBanner title="Shop" />
-
       <div className="content-container grid gap-x-10 py-8 lg:grid-cols-[16rem_1fr] xl:gap-x-14">
         <aside aria-hidden className="hidden py-8 pr-4 lg:block">
           <Skeleton className="mb-8 h-4 w-1/3" />
