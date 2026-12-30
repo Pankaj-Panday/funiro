@@ -5,10 +5,11 @@ import { useState } from "react";
 
 import { safeNextPath } from "@/lib/auth/auth-schema";
 
+// Both mention Google, because someone who joined that way has no password to log in with. The log in
+// message is the same for every email, so it doesn't reveal who has an account or how they log in.
 const errorMessages: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "That email and password don't match.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-    "An account with this email already exists. Log in instead.",
+  INVALID_EMAIL_OR_PASSWORD: "That didn't match. Joined with Google? Use it below.",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email has an account. Log in or use Google.",
 };
 const fallbackError = "Something went wrong. Please try again.";
 
