@@ -8,6 +8,7 @@ import SlidingValue from "@/components/shared/sliding-value";
 import TotalBar from "@/components/shared/total-bar";
 import { ButtonLink } from "@/components/ui/button";
 import { AFTER_HEADING, cascadeDelay, STAGGER } from "@/constants/shared/motion.constants";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
@@ -22,6 +23,7 @@ export default function CartContents() {
   const items = useCart((state) => state.items);
   const hydrated = useHydrated();
   const totals = getCartTotals(items);
+  useCartRefresh();
 
   return (
     <section className="min-h-130 pt-10">

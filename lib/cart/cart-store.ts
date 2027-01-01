@@ -1,8 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { getCartItemId } from "@/lib/cart/cart-item-id";
+import { fitQuantity, refreshCartItems } from "@/lib/cart/refresh-cart-items";
 import { syncAcrossTabs } from "@/lib/sync-across-tabs";
-import type { CartItem } from "@/types/cart/cart.types";
+import type { CartItem, CartProductDetails } from "@/types/cart/cart.types";
 import type { ProductDetail, ProductVariant } from "@/types/product/catalog.types";
 
 // Only what a cart line keeps, so the product page and a product card's quick add can both add.
@@ -20,10 +22,9 @@ type CartState = {
   addItem: (product: CartProduct, variant: CartVariant, quantity: number) => void;
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
+  refresh: (requestedIds: number[], products: CartProductDetails[]) => void;
   clear: () => void;
 };
-
-const clampQuantity = (quantity: number, stock: number) => Math.min(Math.max(quantity, 1), stock);
 
 export const useCart = create<CartState>()(
   persist(
@@ -32,7 +33,7 @@ export const useCart = create<CartState>()(
 
       addItem: (product, variant, quantity) =>
         set((state) => {
-          const id = `${product.id}-${variant.id}`;
+          const id = getCartItemId(product.id, variant.id);
           const { price, stock } = variant;
 
           if (state.items.some((item) => item.id === id)) {
@@ -44,7 +45,7 @@ export const useCart = create<CartState>()(
                       category: product.category.name,
                       price,
                       stock,
-                      quantity: clampQuantity(item.quantity + quantity, stock),
+                      quantity: fitQuantity(item.quantity + quantity, stock),
                     }
                   : item,
               ),
@@ -64,7 +65,7 @@ export const useCart = create<CartState>()(
             colorHex: variant.colorHex,
             size: variant.size,
             stock,
-            quantity: clampQuantity(quantity, stock),
+            quantity: fitQuantity(quantity, stock),
           };
 
           return { items: [...state.items, newItem] };
@@ -73,11 +74,14 @@ export const useCart = create<CartState>()(
       updateQuantity: (id, quantity) =>
         set((state) => ({
           items: state.items.map((item) =>
-            item.id === id ? { ...item, quantity: clampQuantity(quantity, item.stock) } : item,
+            item.id === id ? { ...item, quantity: fitQuantity(quantity, item.stock) } : item,
           ),
         })),
 
       removeItem: (id) => set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
+
+      refresh: (requestedIds, products) =>
+        set((state) => ({ items: refreshCartItems(state.items, requestedIds, products) })),
 
       clear: () => set({ items: [] }),
     }),

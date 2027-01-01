@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cascadeDelay, SHEET_CONTENT_DELAY, STAGGER } from "@/constants/shared/motion.constants";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useCartSheet } from "@/lib/cart/cart-sheet-store";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
@@ -24,9 +25,11 @@ export default function CartSheet() {
   const { openOn, close } = useCartSheet();
   const items = useCart((state) => state.items);
   const totals = getCartTotals(items);
+  const open = openOn === pathname;
+  useCartRefresh(open);
 
   return (
-    <Sheet open={openOn === pathname} onOpenChange={(open) => !open && close()}>
+    <Sheet open={open} onOpenChange={(open) => !open && close()}>
       <SheetContent
         overlayClassName="z-55"
         className="z-60 gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-110"

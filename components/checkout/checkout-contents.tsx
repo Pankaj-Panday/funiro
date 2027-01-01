@@ -13,6 +13,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { type CheckoutSectionId, checkoutSections } from "@/constants/checkout/checkout.constants";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
@@ -61,6 +62,7 @@ export default function CheckoutContents() {
   const hydrated = useHydrated();
   const items = useCart((state) => state.items);
   const clearCart = useCart((state) => state.clear);
+  useCartRefresh();
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [open, setOpen] = useState<CheckoutSectionId[]>(checkoutSections.map(({ id }) => id));
 

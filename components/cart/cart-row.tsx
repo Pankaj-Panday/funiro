@@ -8,7 +8,6 @@ import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import SlidingValue from "@/components/shared/sliding-value";
 import { Button } from "@/components/ui/button";
-import { colorNames } from "@/constants/shared/colors.constants";
 import { AFTER_HEADING, EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
 import { useCart } from "@/lib/cart/cart-store";
 import { cn } from "@/lib/utils";
@@ -25,15 +24,10 @@ type Props = {
 };
 
 export default function CartRow({ item, delay = 0, compact = false, onNavigate }: Props) {
-  const { id, productId, slug, name, category, image, price, color, colorHex, size, quantity } =
-    item;
+  const { id, slug, name, category, image, price, color, colorHex, size, quantity } = item;
   const removeItem = useCart((state) => state.removeItem);
-  const productHref = `/product/${slug ?? productId}`;
-  // Older carts stored the colour as a hex, named through the old colour list.
-  const finish = colorHex ? color : colorNames[color.toLowerCase()];
-  const variantLabel = [finish, size && (finish ? `size ${size}` : `Size ${size}`)]
-    .filter(Boolean)
-    .join(", ");
+  const productHref = `/product/${slug}`;
+  const variantLabel = [color, size && `size ${size}`].filter(Boolean).join(", ");
 
   return (
     // Rendered inside an AnimatePresence: a removed row closes up, so the ones below glide into place.
@@ -73,7 +67,7 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
         <Reveal delay={AFTER_HEADING} className="flex min-w-0 flex-1 flex-col">
           <div className="flex justify-between gap-4">
             <div className="min-w-0">
-              {!compact && category && (
+              {!compact && (
                 <p className="text-muted-foreground mb-1.5 text-xs tracking-widest uppercase">
                   {category}
                 </p>
@@ -90,7 +84,7 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
               </Link>
               <p className="text-ink-muted mt-2 flex items-center gap-2 text-sm">
                 <span
-                  style={{ backgroundColor: colorHex ?? color }}
+                  style={{ backgroundColor: colorHex }}
                   className="border-ink/15 size-3 shrink-0 rounded-full border"
                 />
                 {variantLabel}
