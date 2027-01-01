@@ -5,8 +5,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { cartItems, mergedGuestCarts, productVariants } from "@/db/schema";
-import { getSession } from "@/lib/auth/get-session";
-import { isDemoEmail } from "@/lib/auth/is-demo-email";
+import { getAccountUserId } from "@/lib/auth/get-account-user-id";
 import { variantIdSchema } from "@/lib/cart/cart-item-id";
 import { cartVariantFields, toCartProductDetails } from "@/lib/cart/cart-product-details";
 import { cleanGuestCartLines, type GuestCartLine } from "@/lib/cart/guest-cart-lines";
@@ -31,18 +30,10 @@ const mergeSchema = z.object({
   lines: z.array(z.unknown()).max(100),
 });
 
-// Many visitors share the demo accounts, so those have no cart here.
-async function getCartUserId() {
-  const session = await getSession();
-  if (!session || isDemoEmail(session.user.email)) return null;
-
-  return session.user.id;
-}
-
 // The quantities are as saved, which can be more than the stock by now.
 export async function getAccountCart(): Promise<GetAccountCartResult> {
   try {
-    const userId = await getCartUserId();
+    const userId = await getAccountUserId();
     if (!userId) return { ok: false };
 
     const rows = await db.query.cartItems.findMany({
@@ -68,7 +59,7 @@ async function changeCart(
   change: (userId: string) => Promise<boolean>,
 ): Promise<ChangeAccountCartResult> {
   try {
-    const userId = await getCartUserId();
+    const userId = await getAccountUserId();
     if (!userId) return { ok: false };
 
     return { ok: await change(userId) };

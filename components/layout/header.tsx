@@ -10,7 +10,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { navItems } from "@/constants/header/header.constants";
 import { categories } from "@/constants/homepage/homepage";
 import { EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
-import { useCartAccount } from "@/hooks/use-cart-account";
+import { useAccountSync } from "@/hooks/use-account-sync";
 import { authClient } from "@/lib/auth/auth-client";
 
 import CartButton from "../cart/cart-button";
@@ -28,7 +28,7 @@ export default function Header() {
   // Asked from the browser, because reading the session on the server would stop every page under
   // this header from being prerendered.
   const { data: session } = authClient.useSession();
-  useCartAccount();
+  useAccountSync();
   const accountHref = session ? "/account" : "/login";
   const accountLinks = [
     { href: accountHref, label: "Account", icon: <User className="size-5" /> },

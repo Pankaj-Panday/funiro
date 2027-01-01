@@ -1,6 +1,4 @@
-type PersistedStore<T> = {
-  getInitialState: () => T;
-  setState: (state: T) => unknown;
+type PersistedStore = {
   persist: {
     getOptions: () => { name?: string };
     rehydrate: () => unknown;
@@ -8,21 +6,16 @@ type PersistedStore<T> = {
 };
 
 // Without this, a tab holding an old copy of the store overwrites newer changes from other tabs.
-export function syncAcrossTabs<T>(
-  store: PersistedStore<T>,
-  // Rehydrating keeps the current state when nothing is saved, so a clear needs its own reset.
-  onRemoved: () => unknown = () => store.setState(store.getInitialState()),
-) {
+// A removed copy is reread too: rehydrating only reads, while a reset would save again, and so bring
+// back the account copy that a log out in another tab has just removed. For this the store's `merge`
+// must start from an empty state.
+export function syncAcrossTabs(store: PersistedStore) {
   if (typeof window === "undefined") return;
 
-  window.addEventListener("storage", ({ key, newValue }) => {
+  window.addEventListener("storage", ({ key }) => {
     // The key is null when another tab calls localStorage.clear().
     if (key !== null && key !== store.persist.getOptions().name) return;
 
-    if (newValue === null) {
-      onRemoved();
-    } else {
-      store.persist.rehydrate();
-    }
+    store.persist.rehydrate();
   });
 }

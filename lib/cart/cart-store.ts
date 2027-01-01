@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { getInitialKey } from "@/lib/account-mode";
 import { getCartItemId } from "@/lib/cart/cart-item-id";
 import { fitQuantity, refreshCartItems } from "@/lib/cart/refresh-cart-items";
 import { syncAcrossTabs } from "@/lib/sync-across-tabs";
@@ -30,21 +31,9 @@ type CartState = {
   clear: () => void;
 };
 
-export const GUEST_CART_KEY = "funiro-cart";
-// A copy of the logged-in user's cart, only so it can be painted before the server answers.
-export const ACCOUNT_CART_KEY = "funiro-account-cart";
+export const CART_KEYS = { guest: "funiro-cart", account: "funiro-account-cart" };
 
 export const emptyCart = () => ({ items: [], userId: null, saveFailed: false });
-
-// Starting from the account copy when there is one, so its owner doesn't see the guest cart first.
-function getInitialKey() {
-  try {
-    return window.localStorage.getItem(ACCOUNT_CART_KEY) ? ACCOUNT_CART_KEY : GUEST_CART_KEY;
-  } catch {
-    // No localStorage: on the server, or blocked by the browser.
-    return GUEST_CART_KEY;
-  }
-}
 
 const withoutNote = (item: CartItem): CartItem => ({ ...item, lowered: false });
 const getVariantIds = (items: CartItem[]) => items.map((item) => item.variantId);
@@ -144,7 +133,7 @@ export const useCart = create<CartState>()(
       },
     }),
     {
-      name: getInitialKey(),
+      name: getInitialKey(CART_KEYS),
       // The notes are for the cart on screen only, so a page reload doesn't repeat them.
       partialize: ({ items, userId }) => ({ items: items.map(withoutNote), userId }),
       // Starts from an empty cart, so switching to a key with nothing saved shows nothing.
@@ -153,6 +142,4 @@ export const useCart = create<CartState>()(
   ),
 );
 
-// Rehydrating only reads. Resetting would save again, and so bring back the account copy that a log
-// out in another tab has just removed.
-syncAcrossTabs(useCart, () => useCart.persist.rehydrate());
+syncAcrossTabs(useCart);

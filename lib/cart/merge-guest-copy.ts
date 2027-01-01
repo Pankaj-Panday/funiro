@@ -1,5 +1,6 @@
+import { removeGuestCopy } from "@/lib/account-mode";
 import { mergeGuestCart } from "@/lib/cart/account-cart";
-import { GUEST_CART_KEY, useCart } from "@/lib/cart/cart-store";
+import { CART_KEYS, useCart } from "@/lib/cart/cart-store";
 import type { GuestCartLine } from "@/lib/cart/guest-cart-lines";
 
 // Names the guest cart while it is being merged, so the server can tell a retry from a new cart.
@@ -13,7 +14,10 @@ export async function mergeGuestCopy() {
     if (lines.length === 0) return;
 
     const result = await mergeGuestCart(getGuestCartId(), lines);
-    if (result.ok) removeGuestCopy();
+    if (!result.ok) return;
+
+    removeGuestCopy(useCart, CART_KEYS.guest);
+    window.localStorage.removeItem(GUEST_CART_ID_KEY);
   } catch (error) {
     // Also when the browser blocks localStorage: then there is no copy to merge.
     console.error("guest cart merge failed", error);
@@ -22,7 +26,7 @@ export async function mergeGuestCopy() {
 
 // The server checks the values; here they only need to have the right shape.
 function readGuestLines(): GuestCartLine[] {
-  const copy = JSON.parse(window.localStorage.getItem(GUEST_CART_KEY) ?? "null");
+  const copy = JSON.parse(window.localStorage.getItem(CART_KEYS.guest) ?? "null");
   const items = copy?.state?.items;
   if (!Array.isArray(items)) return [];
 
@@ -36,13 +40,4 @@ function getGuestCartId() {
   const id = crypto.randomUUID();
   window.localStorage.setItem(GUEST_CART_ID_KEY, id);
   return id;
-}
-
-function removeGuestCopy() {
-  window.localStorage.removeItem(GUEST_CART_KEY);
-  window.localStorage.removeItem(GUEST_CART_ID_KEY);
-
-  // Logged out while waiting: this tab shows the guest cart again, and its next change would save
-  // the merged items back.
-  if (useCart.persist.getOptions().name === GUEST_CART_KEY) useCart.persist.rehydrate();
 }
