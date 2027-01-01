@@ -10,7 +10,7 @@ type Props = {
 export default function OrderSummaryItems({ items }: Props) {
   return (
     <ul className="grid gap-5">
-      {items.map(({ id, name, category, image, price, quantity }) => {
+      {items.map(({ id, name, category, image, price, quantity, stock }) => {
         const meta = [category, quantity > 1 && `${formatPrice(price)} each`].filter(Boolean);
 
         return (
@@ -31,7 +31,11 @@ export default function OrderSummaryItems({ items }: Props) {
               )}
             </div>
 
-            <FormatPrice price={price * quantity} className="text-sm font-medium tabular-nums" />
+            {stock === 0 ? (
+              <p className="text-destructive text-sm font-medium">Sold out</p>
+            ) : (
+              <FormatPrice price={price * quantity} className="text-sm font-medium tabular-nums" />
+            )}
           </li>
         );
       })}

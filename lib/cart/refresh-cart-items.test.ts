@@ -53,13 +53,55 @@ describe("refreshCartItems", () => {
   it("takes the fresh details and keeps the quantity", () => {
     const fresh = makeProduct(10, { name: "Ash chair", price: 1200, stock: 9, image: "/ash.jpg" });
 
-    expect(refreshCartItems([makeItem(10, 2)], [10], [fresh])).toEqual([{ ...fresh, quantity: 2 }]);
+    expect(refreshCartItems([makeItem(10, 2)], [10], [fresh])).toEqual([
+      { ...fresh, quantity: 2, lowered: false },
+    ]);
   });
 
   it("fits the quantity to the fresh stock", () => {
     const [item] = refreshCartItems([makeItem(10, 4)], [10], [makeProduct(10, { stock: 2 })]);
 
     expect(item.quantity).toBe(2);
+  });
+
+  it("notes that it lowered the quantity", () => {
+    const [item] = refreshCartItems([makeItem(10, 4)], [10], [makeProduct(10, { stock: 2 })]);
+
+    expect(item.lowered).toBe(true);
+  });
+
+  it("keeps the lowered note on a second refresh", () => {
+    const products = [makeProduct(10, { stock: 2 })];
+    const once = refreshCartItems([makeItem(10, 4)], [10], products);
+    const [item] = refreshCartItems(once, [10], products);
+
+    expect(item).toMatchObject({ quantity: 2, lowered: true });
+  });
+
+  it("drops the lowered note once there is more stock than the quantity", () => {
+    const lowered = { ...makeItem(10, 2), lowered: true };
+    const [item] = refreshCartItems([lowered], [10], [makeProduct(10, { stock: 3 })]);
+
+    expect(item.lowered).toBe(false);
+  });
+
+  it("has no lowered note when the stock covers the quantity", () => {
+    const [item] = refreshCartItems([makeItem(10, 2)], [10], [makeProduct(10, { stock: 2 })]);
+
+    expect(item.lowered).toBe(false);
+  });
+
+  it("has no lowered note for an invalid saved quantity", () => {
+    const [item] = refreshCartItems([makeItem(10, 7.5)], [10], [makeProduct(10)]);
+
+    expect(item.lowered).toBe(false);
+  });
+
+  it("has no lowered note on a sold out item", () => {
+    const lowered = { ...makeItem(10, 2), lowered: true };
+    const [item] = refreshCartItems([lowered], [10], [makeProduct(10, { stock: 0 })]);
+
+    expect(item.lowered).toBe(false);
   });
 
   it("keeps a sold out item and its quantity", () => {

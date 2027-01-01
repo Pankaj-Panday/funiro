@@ -14,7 +14,9 @@ export interface CartItem {
   size: string | null;
   stock: number;
   quantity: number;
+  // The quantity was lowered to the stock, so the cart says how many are left.
+  lowered?: boolean;
 }
 
 // What the server knows about a cart line; the quantity is the user's.
-export type CartProductDetails = Omit<CartItem, "quantity">;
+export type CartProductDetails = Omit<CartItem, "quantity" | "lowered">;

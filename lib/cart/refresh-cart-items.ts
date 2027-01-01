@@ -9,6 +9,14 @@ export function fitQuantity(quantity: number, stock: number) {
   return Math.min(wholeQuantity, stock);
 }
 
+// Whether to tell the customer that their quantity was lowered.
+function isLowered(item: CartItem, quantity: number, stock: number) {
+  if (stock === 0) return false;
+  if (Number.isInteger(item.quantity) && quantity < item.quantity) return true;
+  // A second refresh finds the quantity already lowered, so the note is carried over.
+  return quantity === stock && Boolean(item.lowered);
+}
+
 // Applies the server's reply to the cart as it is now, which may have changed since the request.
 export function refreshCartItems(
   items: CartItem[],
@@ -30,7 +38,9 @@ export function refreshCartItems(
     // Asked for but not returned: it no longer exists.
     if (!product) continue;
 
-    refreshedItems.push({ ...product, quantity: fitQuantity(item.quantity, product.stock) });
+    const quantity = fitQuantity(item.quantity, product.stock);
+    const lowered = isLowered(item, quantity, product.stock);
+    refreshedItems.push({ ...product, quantity, lowered });
   }
 
   return refreshedItems;

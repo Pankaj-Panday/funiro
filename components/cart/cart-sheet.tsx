@@ -17,6 +17,7 @@ import { getCartTotals } from "@/lib/cart/cart-totals";
 import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartTotals from "./cart-totals";
+import CheckoutLink from "./checkout-link";
 import DeliveryProgress from "./delivery-progress";
 
 // A quick view of the cart over the current page; the full page is one link away.
@@ -83,9 +84,11 @@ export default function CartSheet() {
               <div className="bg-surface p-6">
                 <Reveal delay={SHEET_CONTENT_DELAY + STAGGER * 3} className="text-center">
                   <CartTotals totals={totals} className="text-left" />
-                  <ButtonLink href="/checkout" onClick={close} className="mt-6 flex h-13 w-full">
-                    Check out
-                  </ButtonLink>
+                  <CheckoutLink
+                    hasSoldOut={totals.hasSoldOut}
+                    onClick={close}
+                    className="mt-6 flex h-13 w-full"
+                  />
                   <ButtonLink
                     href="/cart"
                     variant="text"

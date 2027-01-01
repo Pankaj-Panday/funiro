@@ -10,7 +10,7 @@ import MaskReveal from "@/components/shared/mask-reveal";
 import Reveal from "@/components/shared/reveal";
 import TotalBar from "@/components/shared/total-bar";
 import { Accordion } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { type CheckoutSectionId, checkoutSections } from "@/constants/checkout/checkout.constants";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
 import { useCartRefresh } from "@/hooks/use-cart-refresh";
@@ -81,6 +81,9 @@ export default function CheckoutContents() {
 
   // Phase 2 sends this to the server, which recalculates prices and takes payment.
   function onSubmit(submitted: CheckoutValues) {
+    // Enter in a field submits even with the Place order button gone.
+    if (totals.hasSoldOut) return;
+
     setPlacedOrder({
       firstName: submitted.fullName.trim().split(/\s+/)[0],
       email: submitted.email.trim(),
@@ -185,15 +188,21 @@ export default function CheckoutContents() {
                 </div>
 
                 <TotalBar total={totals.total}>
-                  {/* The bar sits outside the form, so the button names it. */}
-                  <Button
-                    type="submit"
-                    form="checkout-form"
-                    disabled={form.formState.isSubmitting}
-                    className="h-13 flex-1"
-                  >
-                    Place order
-                  </Button>
+                  {totals.hasSoldOut ? (
+                    <ButtonLink href="/cart" className="h-13 flex-1 text-center whitespace-normal">
+                      Review your cart
+                    </ButtonLink>
+                  ) : (
+                    // The bar sits outside the form, so the button names it.
+                    <Button
+                      type="submit"
+                      form="checkout-form"
+                      disabled={form.formState.isSubmitting}
+                      className="h-13 flex-1"
+                    >
+                      Place order
+                    </Button>
+                  )}
                 </TotalBar>
               </>
             )}

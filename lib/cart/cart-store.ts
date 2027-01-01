@@ -46,6 +46,8 @@ export const useCart = create<CartState>()(
                       price,
                       stock,
                       quantity: fitQuantity(item.quantity + quantity, stock),
+                      // Says why the quantity didn't go up by what was asked.
+                      lowered: stock > 0 && item.quantity + quantity > stock,
                     }
                   : item,
               ),
@@ -74,7 +76,9 @@ export const useCart = create<CartState>()(
       updateQuantity: (id, quantity) =>
         set((state) => ({
           items: state.items.map((item) =>
-            item.id === id ? { ...item, quantity: fitQuantity(quantity, item.stock) } : item,
+            item.id === id
+              ? { ...item, quantity: fitQuantity(quantity, item.stock), lowered: false }
+              : item,
           ),
         })),
 
