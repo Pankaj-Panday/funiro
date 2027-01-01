@@ -5,15 +5,18 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { type FieldErrors, useForm } from "react-hook-form";
 
-import CartEmpty from "@/components/cart/cart-empty";
+import CartWithoutItems from "@/components/cart/cart-without-items";
+import LoweredNote from "@/components/cart/lowered-note";
 import MaskReveal from "@/components/shared/mask-reveal";
 import Reveal from "@/components/shared/reveal";
 import TotalBar from "@/components/shared/total-bar";
 import { Accordion } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { type CheckoutSectionId, checkoutSections } from "@/constants/checkout/checkout.constants";
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 import { checkoutSchema, type CheckoutValues } from "@/lib/checkout/checkout-schema";
@@ -61,6 +64,8 @@ export default function CheckoutContents() {
   const hydrated = useHydrated();
   const items = useCart((state) => state.items);
   const clearCart = useCart((state) => state.clear);
+  useCartRefresh();
+  useLoweredNotes();
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [open, setOpen] = useState<CheckoutSectionId[]>(checkoutSections.map(({ id }) => id));
 
@@ -79,6 +84,9 @@ export default function CheckoutContents() {
 
   // Phase 2 sends this to the server, which recalculates prices and takes payment.
   function onSubmit(submitted: CheckoutValues) {
+    // Enter in a field submits even with the Place order button gone.
+    if (totals.hasSoldOut) return;
+
     setPlacedOrder({
       firstName: submitted.fullName.trim().split(/\s+/)[0],
       email: submitted.email.trim(),
@@ -118,7 +126,7 @@ export default function CheckoutContents() {
 
             {view === "empty" && (
               <div className="content-container">
-                <CartEmpty className="bg-surface min-h-130" />
+                <CartWithoutItems className="bg-surface min-h-130" />
               </div>
             )}
 
@@ -136,6 +144,10 @@ export default function CheckoutContents() {
                     >
                       Contact · Delivery · Payment
                     </Reveal>
+                    {/* Outside the order summary, which is collapsed below lg. */}
+                    {items.map((item) => (
+                      <LoweredNote key={item.id} item={item} delay={AFTER_HEADING} showName />
+                    ))}
                   </div>
 
                   <form
@@ -183,15 +195,21 @@ export default function CheckoutContents() {
                 </div>
 
                 <TotalBar total={totals.total}>
-                  {/* The bar sits outside the form, so the button names it. */}
-                  <Button
-                    type="submit"
-                    form="checkout-form"
-                    disabled={form.formState.isSubmitting}
-                    className="h-13 flex-1"
-                  >
-                    Place order
-                  </Button>
+                  {totals.hasSoldOut ? (
+                    <ButtonLink href="/cart" className="h-13 flex-1 text-center whitespace-normal">
+                      Review your cart
+                    </ButtonLink>
+                  ) : (
+                    // The bar sits outside the form, so the button names it.
+                    <Button
+                      type="submit"
+                      form="checkout-form"
+                      disabled={form.formState.isSubmitting}
+                      className="h-13 flex-1"
+                    >
+                      Place order
+                    </Button>
+                  )}
                 </TotalBar>
               </>
             )}

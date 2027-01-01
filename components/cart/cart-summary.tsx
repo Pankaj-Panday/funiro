@@ -5,6 +5,7 @@ import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
 import type { CartTotals as Totals } from "@/lib/cart/cart-totals";
 
 import CartTotals from "./cart-totals";
+import CheckoutLink from "./checkout-link";
 import DeliveryProgress from "./delivery-progress";
 
 type Props = {
@@ -23,9 +24,10 @@ export default function CartSummary({ totals }: Props) {
         </Reveal>
         <Reveal delay={AFTER_HEADING + STAGGER * 2} className="mt-8 text-center">
           {/* Below lg the bar at the bottom of the screen has this button. */}
-          <ButtonLink href="/checkout" className="mb-6 hidden h-13 w-full lg:flex">
-            Check out
-          </ButtonLink>
+          <CheckoutLink
+            hasSoldOut={totals.hasSoldOut}
+            className="mb-6 hidden h-13 w-full lg:flex"
+          />
           <ButtonLink
             href="/shop"
             variant="text"

@@ -9,14 +9,18 @@ import { ButtonLink } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cascadeDelay, SHEET_CONTENT_DELAY, STAGGER } from "@/constants/shared/motion.constants";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
+import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCartSheet } from "@/lib/cart/cart-sheet-store";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 
-import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartTotals from "./cart-totals";
+import CartWithoutItems from "./cart-without-items";
+import CheckoutLink from "./checkout-link";
 import DeliveryProgress from "./delivery-progress";
+import SaveFailed from "./save-failed";
 
 // A quick view of the cart over the current page; the full page is one link away.
 export default function CartSheet() {
@@ -24,9 +28,12 @@ export default function CartSheet() {
   const { openOn, close } = useCartSheet();
   const items = useCart((state) => state.items);
   const totals = getCartTotals(items);
+  const open = openOn === pathname;
+  useCartRefresh(open);
+  useLoweredNotes(open);
 
   return (
-    <Sheet open={openOn === pathname} onOpenChange={(open) => !open && close()}>
+    <Sheet open={open} onOpenChange={(open) => !open && close()}>
       <SheetContent
         overlayClassName="z-55"
         className="z-60 gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-110"
@@ -42,9 +49,11 @@ export default function CartSheet() {
           </SheetTitle>
         </SheetHeader>
 
+        <SaveFailed className="px-6 pt-5" />
+
         <AnimatePresence mode="wait">
           {items.length === 0 ? (
-            <CartEmpty
+            <CartWithoutItems
               key="empty"
               delay={SHEET_CONTENT_DELAY}
               onNavigate={close}
@@ -80,9 +89,11 @@ export default function CartSheet() {
               <div className="bg-surface p-6">
                 <Reveal delay={SHEET_CONTENT_DELAY + STAGGER * 3} className="text-center">
                   <CartTotals totals={totals} className="text-left" />
-                  <ButtonLink href="/checkout" onClick={close} className="mt-6 flex h-13 w-full">
-                    Check out
-                  </ButtonLink>
+                  <CheckoutLink
+                    hasSoldOut={totals.hasSoldOut}
+                    onClick={close}
+                    className="mt-6 flex h-13 w-full"
+                  />
                   <ButtonLink
                     href="/cart"
                     variant="text"

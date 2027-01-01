@@ -36,12 +36,6 @@ export async function getFeaturedProducts(): Promise<ProductCardData[]> {
   return getProductCards(eq(products.featured, true));
 }
 
-// Every product's card. The wishlist uses it: the saved ids live in the browser, so the server
-// can't know which cards to send and sends all of them (50 is small).
-export async function getAllProductCards(): Promise<ProductCardData[]> {
-  return getProductCards(undefined);
-}
-
 // The cards for these slugs, in no particular order. A slug with no product is simply missing.
 export async function getProductCardsBySlugs(slugs: string[]): Promise<ProductCardData[]> {
   // inArray with an empty list is invalid SQL, so there is nothing to look up.
@@ -113,7 +107,7 @@ export async function getRoomProducts(product: ProductDetail): Promise<ProductCa
   return getProductCardsByIds(rows.map((row) => row.id));
 }
 
-async function getProductCards(where: SQL | undefined): Promise<ProductCardData[]> {
+async function getProductCards(where: SQL): Promise<ProductCardData[]> {
   const matchingProducts: ProductFromDb[] = await db.query.products.findMany({
     where,
     orderBy: asc(products.id),

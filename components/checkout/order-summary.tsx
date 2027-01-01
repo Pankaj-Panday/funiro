@@ -2,7 +2,7 @@ import CartTotals from "@/components/cart/cart-totals";
 import DeliveryProgress from "@/components/cart/delivery-progress";
 import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AFTER_HEADING, STAGGER } from "@/constants/shared/motion.constants";
 import type { CartTotals as Totals } from "@/lib/cart/cart-totals";
@@ -46,9 +46,15 @@ export default function OrderSummary({ items, totals, submitting }: Props) {
           <DeliveryProgress toFreeShipping={totals.toFreeShipping} />
         </Reveal>
         <Reveal delay={STAGGER * 2} className="pt-5">
-          <Button type="submit" disabled={submitting} className="h-11 w-full">
-            Place order
-          </Button>
+          {totals.hasSoldOut ? (
+            <ButtonLink href="/cart" className="h-11 w-full">
+              Review your cart
+            </ButtonLink>
+          ) : (
+            <Button type="submit" disabled={submitting} className="h-11 w-full">
+              Place order
+            </Button>
+          )}
           <PrivacyNote className="mt-3" />
         </Reveal>
       </RevealTrigger>

@@ -6,15 +6,18 @@ import MaskReveal from "@/components/shared/mask-reveal";
 import Reveal from "@/components/shared/reveal";
 import SlidingValue from "@/components/shared/sliding-value";
 import TotalBar from "@/components/shared/total-bar";
-import { ButtonLink } from "@/components/ui/button";
 import { AFTER_HEADING, cascadeDelay, STAGGER } from "@/constants/shared/motion.constants";
+import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 
-import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartSummary from "./cart-summary";
+import CartWithoutItems from "./cart-without-items";
+import CheckoutLink from "./checkout-link";
+import SaveFailed from "./save-failed";
 
 const formatCount = (count: number) => `${count} ${count === 1 ? "item" : "items"}`;
 
@@ -22,15 +25,18 @@ export default function CartContents() {
   const items = useCart((state) => state.items);
   const hydrated = useHydrated();
   const totals = getCartTotals(items);
+  useCartRefresh();
+  useLoweredNotes();
 
   return (
     <section className="min-h-130 pt-10">
+      <SaveFailed className="content-container pb-6" />
       {/* The saved cart only exists in the browser, so wait for it instead of flashing an empty one. */}
       {hydrated && (
         <AnimatePresence mode="wait">
           {items.length === 0 ? (
             <div key="empty" className="content-container">
-              <CartEmpty className="bg-surface min-h-130" />
+              <CartWithoutItems className="bg-surface min-h-130" />
             </div>
           ) : (
             <motion.div key="filled" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
@@ -60,9 +66,7 @@ export default function CartContents() {
               </div>
 
               <TotalBar total={totals.total}>
-                <ButtonLink href="/checkout" className="h-13 flex-1">
-                  Check out
-                </ButtonLink>
+                <CheckoutLink hasSoldOut={totals.hasSoldOut} className="h-13 flex-1" />
               </TotalBar>
             </motion.div>
           )}
