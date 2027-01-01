@@ -2,7 +2,6 @@ import { Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
-import Collapse from "@/components/shared/collapse";
 import { formatPrice } from "@/components/shared/format-price";
 import ImageReveal from "@/components/shared/image-reveal";
 import ProductPhoto from "@/components/shared/product-photo";
@@ -16,6 +15,7 @@ import { useCart } from "@/lib/cart/cart-store";
 import { cn } from "@/lib/utils";
 import type { CartItem } from "@/types/cart/cart.types";
 
+import LoweredNote from "./lowered-note";
 import QuantityStepper from "./quantity-stepper";
 
 type Props = {
@@ -28,7 +28,7 @@ type Props = {
 
 export default function CartRow({ item, delay = 0, compact = false, onNavigate }: Props) {
   const { id, slug, name, category, image, price, color, colorHex, size } = item;
-  const { stock, quantity, lowered } = item;
+  const { stock, quantity } = item;
   const soldOut = stock === 0;
   const removeItem = useCart((state) => state.removeItem);
   const productHref = `/product/${slug}`;
@@ -141,15 +141,7 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
         </div>
 
         {/* A row of its own, so the details above stay put when it opens. */}
-        <Collapse open={Boolean(lowered)}>
-          <Reveal
-            as="p"
-            delay={AFTER_HEADING + STAGGER}
-            className="bg-primary/15 text-dark mt-4 rounded-sm px-3 py-2 text-sm font-medium"
-          >
-            Only {stock} in stock, so we lowered your quantity to {stock}.
-          </Reveal>
-        </Collapse>
+        <LoweredNote item={item} delay={AFTER_HEADING + STAGGER} />
       </RevealTrigger>
     </motion.li>
   );

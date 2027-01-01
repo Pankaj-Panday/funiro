@@ -13,9 +13,9 @@ import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 
-import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartSummary from "./cart-summary";
+import CartWithoutItems from "./cart-without-items";
 import CheckoutLink from "./checkout-link";
 import SaveFailed from "./save-failed";
 
@@ -36,7 +36,7 @@ export default function CartContents() {
         <AnimatePresence mode="wait">
           {items.length === 0 ? (
             <div key="empty" className="content-container">
-              <CartEmpty className="bg-surface min-h-130" />
+              <CartWithoutItems className="bg-surface min-h-130" />
             </div>
           ) : (
             <motion.div key="filled" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>

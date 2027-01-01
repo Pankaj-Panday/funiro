@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { idSchema } from "@/lib/id-schema";
+import { isValidId } from "@/lib/is-valid-id";
 import { getWishlistProducts } from "@/lib/wishlist/get-wishlist-products";
 import type { ProductCardData } from "@/types/product/catalog.types";
 
@@ -10,7 +10,7 @@ type Answer = ProductCardData | "gone" | "failed";
 // Null when the products couldn't be loaded.
 async function fetchProducts(ids: number[]) {
   // One bad id (hand-edited localStorage) would fail the whole request.
-  const validIds = ids.filter((id) => idSchema.safeParse(id).success);
+  const validIds = ids.filter(isValidId);
 
   try {
     const result = await getWishlistProducts(validIds);

@@ -1,7 +1,8 @@
 import { addAccountCartItem, getAccountCart, setAccountCartItem } from "@/lib/cart/account-cart";
-import { useCart } from "@/lib/cart/cart-store";
+import { useCart, useCartStatus } from "@/lib/cart/cart-store";
 import { mergeGuestCopy } from "@/lib/cart/merge-guest-copy";
 import { refreshCartItems } from "@/lib/cart/refresh-cart-items";
+import { markListFailed } from "@/lib/list-status";
 import type { AccountCartItem, CartItem } from "@/types/cart/cart.types";
 
 type CartChange = {
@@ -88,7 +89,8 @@ export function createAccountCartSync(userId: string) {
 
   async function mergeGuest() {
     wantsMerge = false;
-    await mergeGuestCopy();
+    // More was added to the guest cart than was sent: the rest goes next.
+    if (await mergeGuestCopy()) wantsMerge = true;
   }
 
   async function saveNext() {
@@ -157,6 +159,8 @@ export function createAccountCartSync(userId: string) {
     if (savedItems || (needsRestore && isShown())) {
       useCart.setState({ items: confirmedItems, userId });
     }
+    if (savedItems) useCartStatus.setState({ status: "ready" });
+    else markListFailed(useCartStatus);
     needsRestore = false;
   }
 
@@ -166,6 +170,7 @@ export function createAccountCartSync(userId: string) {
     // Called once the session confirms the user; changes made before that wait here.
     // The guest cart goes first, so those changes apply to the merged cart.
     start() {
+      if (!started) useCartStatus.setState({ status: "pending" });
       started = true;
       wantsMerge = true;
       wantsLoad = true;
@@ -173,6 +178,8 @@ export function createAccountCartSync(userId: string) {
     },
 
     load() {
+      // A merge that failed earlier is tried again.
+      wantsMerge = true;
       wantsLoad = true;
       work();
     },

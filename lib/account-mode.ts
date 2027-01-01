@@ -106,9 +106,20 @@ export function createAccountMode<
   };
 }
 
-// Called once the guest list has been merged into the account's.
-export function removeGuestCopy(store: PersistedStore<unknown>, guestKey: string) {
-  window.localStorage.removeItem(guestKey);
+// Called once the guest list has been merged into the account's, with the part of the guest state
+// that is still only the guest's; null when nothing is left.
+export function saveGuestCopy(
+  store: PersistedStore<unknown>,
+  guestKey: string,
+  remaining: object | null,
+) {
+  if (remaining) {
+    const copy = JSON.parse(window.localStorage.getItem(guestKey) ?? "null");
+    const state = { ...copy?.state, ...remaining };
+    window.localStorage.setItem(guestKey, JSON.stringify({ ...copy, state }));
+  } else {
+    window.localStorage.removeItem(guestKey);
+  }
 
   // Logged out while waiting: this tab shows the guest list again, and its next change would save
   // the merged items back.

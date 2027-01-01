@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 
-import { variantIdSchema } from "@/lib/cart/cart-item-id";
 import { loadAccountCart } from "@/lib/cart/cart-mode";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartProducts } from "@/lib/cart/get-cart-products";
+import { isValidId } from "@/lib/is-valid-id";
 
 async function refreshGuestCart() {
   const requestedIds = useCart.getState().items.map((item) => item.variantId);
@@ -11,7 +11,7 @@ async function refreshGuestCart() {
 
   // One bad id (hand-edited localStorage) would fail the whole request. It isn't sent, but still
   // counts as requested, so its item is dropped.
-  const validIds = requestedIds.filter((id) => variantIdSchema.safeParse(id).success);
+  const validIds = requestedIds.filter(isValidId);
 
   try {
     const result = await getCartProducts(validIds);

@@ -15,9 +15,9 @@ import { useCartSheet } from "@/lib/cart/cart-sheet-store";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 
-import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartTotals from "./cart-totals";
+import CartWithoutItems from "./cart-without-items";
 import CheckoutLink from "./checkout-link";
 import DeliveryProgress from "./delivery-progress";
 import SaveFailed from "./save-failed";
@@ -53,7 +53,7 @@ export default function CartSheet() {
 
         <AnimatePresence mode="wait">
           {items.length === 0 ? (
-            <CartEmpty
+            <CartWithoutItems
               key="empty"
               delay={SHEET_CONTENT_DELAY}
               onNavigate={close}

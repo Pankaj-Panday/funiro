@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { variantIdSchema } from "@/lib/cart/cart-item-id";
+import { idSchema } from "@/lib/id-schema";
 
 const guestCartLineSchema = z.object({
-  variantId: variantIdSchema,
+  variantId: idSchema,
   quantity: z.number().int().min(1).max(999),
 });
 

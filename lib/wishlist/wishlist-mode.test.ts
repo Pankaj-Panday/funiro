@@ -149,6 +149,8 @@ describe("loading the account wishlist", () => {
     getAccountWishlist.mockReturnValueOnce(oldAnswer.promise);
 
     loadAccountWishlist();
+    // The request goes out once the merge step has found nothing to send.
+    await settle();
     toggle(2);
     getAccountWishlist.mockResolvedValue({ ok: true, ids: [1, 2, 3] });
     oldAnswer.resolve({ ok: true, ids: [1] });
@@ -297,6 +299,20 @@ describe("merging the guest wishlist", () => {
     expect(ids()).toEqual([]);
   });
 
+  it("drops an invalid id instead of merging it forever", async () => {
+    saved.set(GUEST_KEY, '{"state":{"ids":[{}],"userId":null},"version":0}');
+    // Fails after a few calls, so that an endless merge cannot hang the test.
+    mergeGuestWishlist.mockImplementation(async () => ({
+      ok: mergeGuestWishlist.mock.calls.length < 4,
+    }));
+
+    const { ids } = await loadPageAs("asha", [1]);
+
+    expect(mergeGuestWishlist).toHaveBeenCalledTimes(1);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+    expect(ids()).toEqual([1]);
+  });
+
   it("keeps it when the merge fails, and retries on the next page load", async () => {
     mergeGuestWishlist.mockResolvedValueOnce({ ok: false });
     await loadPageAs("asha", [1]);
@@ -338,5 +354,34 @@ describe("merging the guest wishlist", () => {
     load.resolve({ ok: true, ids: [1, 8, 9] });
     await settle();
     expect(ids()).toEqual([1, 8, 9]);
+  });
+
+  it("tries a failed merge again on the next load", async () => {
+    mergeGuestWishlist.mockResolvedValueOnce({ ok: false });
+    const { ids, loadAccountWishlist } = await loadPageAs("asha", [1]);
+    getAccountWishlist.mockResolvedValue({ ok: true, ids: [1, 8, 9] });
+
+    loadAccountWishlist();
+    await settle();
+
+    expect(mergeGuestWishlist).toHaveBeenCalledTimes(2);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+    expect(ids()).toEqual([1, 8, 9]);
+  });
+
+  it("keeps a heart added after a log out during the merge", async () => {
+    const merge = defer<ChangeAccountWishlistResult>();
+    mergeGuestWishlist.mockReturnValueOnce(merge.promise);
+    const { toggle, ids, showAccountWishlist, showGuestWishlist } = await loadPage();
+    showAccountWishlist("asha");
+    showGuestWishlist();
+    toggle(7);
+
+    merge.resolve({ ok: true });
+    await settle();
+
+    expect(ids()).toEqual([7]);
+    expect(saved.get(GUEST_KEY)).toContain("[7]");
+    expect(mergeGuestWishlist).toHaveBeenCalledTimes(1);
   });
 });

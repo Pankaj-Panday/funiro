@@ -1,6 +1,6 @@
 import { createAccountMode } from "@/lib/account-mode";
 import { createAccountCartSync } from "@/lib/cart/account-cart-sync";
-import { CART_KEYS, emptyCart, onCartChange, useCart } from "@/lib/cart/cart-store";
+import { CART_KEYS, emptyCart, onCartChange, useCart, useCartStatus } from "@/lib/cart/cart-store";
 
 const cartMode = createAccountMode({
   store: useCart,
@@ -12,5 +12,9 @@ const cartMode = createAccountMode({
 onCartChange((variantIds, added) => cartMode.getSync()?.change(variantIds, added));
 
 export const showAccountCart = cartMode.showAccount;
-export const showGuestCart = cartMode.showGuest;
 export const loadAccountCart = cartMode.load;
+
+export function showGuestCart() {
+  cartMode.showGuest();
+  useCartStatus.setState({ status: "ready" });
+}

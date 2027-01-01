@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import { getInitialKey } from "@/lib/account-mode";
 import { getCartItemId } from "@/lib/cart/cart-item-id";
 import { fitQuantity, refreshCartItems } from "@/lib/cart/refresh-cart-items";
+import { createListStatus } from "@/lib/list-status";
 import { syncAcrossTabs } from "@/lib/sync-across-tabs";
 import type { CartItem, CartProductDetails } from "@/types/cart/cart.types";
 import type { ProductDetail, ProductVariant } from "@/types/product/catalog.types";
@@ -143,3 +144,5 @@ export const useCart = create<CartState>()(
 );
 
 syncAcrossTabs(useCart);
+
+export const useCartStatus = createListStatus();

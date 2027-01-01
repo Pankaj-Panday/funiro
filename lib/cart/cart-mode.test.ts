@@ -46,7 +46,7 @@ const variant = { id: 10, price: 1000, stock: 9, color: "Oak", colorHex: "#b08a5
 
 const GUEST_KEY = "funiro-cart";
 const ACCOUNT_KEY = "funiro-account-cart";
-const GUEST_ID_KEY = "funiro-guest-cart-id";
+const PENDING_KEY = "funiro-pending-merge";
 
 let saved: Map<string, string>;
 let sendStorageEvent: (event: { key: string | null; newValue: string | null }) => void;
@@ -66,11 +66,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 // The modules keep state and read localStorage when they load, so this is one page load.
 async function loadPage() {
   vi.resetModules();
-  const { useCart } = await import("./cart-store");
+  const { useCart, useCartStatus } = await import("./cart-store");
   const mode = await import("./cart-mode");
   const quantities = () =>
     useCart.getState().items.map((item) => [item.variantId, item.quantity] as const);
-  return { useCart, quantities, ...mode };
+  const status = () => useCartStatus.getState().status;
+  return { useCart, quantities, status, ...mode };
 }
 
 async function loadPageAs(userId: string, items: AccountCartItem[]) {
@@ -310,6 +311,8 @@ describe("loading the account cart", () => {
     setAccountCartItem.mockReturnValueOnce(save.promise);
 
     loadAccountCart();
+    // The request goes out once the merge step has found nothing to send.
+    await settle();
     useCart.getState().updateQuantity("1-10", 4);
     oldAnswer.resolve({ ok: true, items: [makeItem(10, 1)] });
     await settle();
@@ -322,6 +325,42 @@ describe("loading the account cart", () => {
       [10, 4],
       [11, 1],
     ]);
+  });
+});
+
+describe("account cart status", () => {
+  it("is pending until the server has answered", async () => {
+    const load = defer<GetAccountCartResult>();
+    getAccountCart.mockReturnValueOnce(load.promise);
+    const { status, showAccountCart } = await loadPage();
+    showAccountCart("asha");
+    await settle();
+    expect(status()).toBe("pending");
+
+    load.resolve({ ok: true, items: [] });
+    await settle();
+    expect(status()).toBe("ready");
+  });
+
+  it("says when the first load failed, but not when a later one did", async () => {
+    getAccountCart.mockResolvedValue({ ok: false });
+    const { status, showAccountCart, loadAccountCart } = await loadPage();
+    showAccountCart("asha");
+    await settle();
+    expect(status()).toBe("failed");
+
+    getAccountCart.mockResolvedValueOnce({ ok: true, items: [] });
+    loadAccountCart();
+    await settle();
+    loadAccountCart();
+    await settle();
+    expect(status()).toBe("ready");
+  });
+
+  it("is ready for guests", async () => {
+    const { status, showGuestCart } = await loadPage();
+    showGuestCart();
+    expect(status()).toBe("ready");
   });
 });
 
@@ -443,7 +482,7 @@ describe("merging the guest cart", () => {
 
     expect(mergeGuestCart.mock.calls).toEqual([[expect.any(String), guestLines]]);
     expect(saved.has(GUEST_KEY)).toBe(false);
-    expect(saved.has(GUEST_ID_KEY)).toBe(false);
+    expect(saved.has(PENDING_KEY)).toBe(false);
     expect(quantities()).toEqual([[20, 5]]);
 
     showAccountCart("asha");
@@ -452,6 +491,21 @@ describe("merging the guest cart", () => {
 
     showGuestCart();
     expect(quantities()).toEqual([]);
+  });
+
+  it("drops an invalid id instead of merging it forever", async () => {
+    saved.set(
+      GUEST_KEY,
+      '{"state":{"items":[{"variantId":{},"quantity":1}],"userId":null},"version":0}',
+    );
+    // Fails after a few calls, so that an endless merge cannot hang the test.
+    mergeGuestCart.mockImplementation(async () => ({ ok: mergeGuestCart.mock.calls.length < 4 }));
+
+    const { quantities } = await loadPageAs("asha", [makeItem(20, 5)]);
+
+    expect(mergeGuestCart).toHaveBeenCalledTimes(1);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+    expect(quantities()).toEqual([[20, 5]]);
   });
 
   it("keeps it when the merge fails, and retries with the same id", async () => {
@@ -568,5 +622,71 @@ describe("merging the guest cart", () => {
 
     expect(mergeGuestCart).not.toHaveBeenCalled();
     expect(quantities()).toEqual([[10, 1]]);
+  });
+
+  it("tries a failed merge again on the next load", async () => {
+    mergeGuestCart.mockResolvedValueOnce({ ok: false });
+    const { quantities, loadAccountCart } = await loadPageAs("asha", []);
+    getAccountCart.mockResolvedValue({ ok: true, items: [makeItem(20, 2)] });
+
+    loadAccountCart();
+    await settle();
+
+    expect(mergeGuestCart).toHaveBeenCalledTimes(2);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+    expect(quantities()).toEqual([[20, 2]]);
+  });
+
+  it("keeps items added after a merge whose reply was lost", async () => {
+    // The server takes the cart, but the browser never hears of it.
+    mergeGuestCart.mockRejectedValueOnce(new Error("reply lost"));
+    const { useCart, showAccountCart, showGuestCart } = await loadPageAs("asha", []);
+    showGuestCart();
+    useCart.getState().addItem(product, variant, 1);
+
+    showAccountCart("asha");
+    await settle();
+
+    const [first, second, third] = mergeGuestCart.mock.calls;
+    expect(second).toEqual([first[0], guestLines]);
+    expect(third[1]).toEqual([{ variantId: 10, quantity: 1 }]);
+    expect(third[0]).not.toBe(first[0]);
+    expect(mergeGuestCart).toHaveBeenCalledTimes(3);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+  });
+
+  it("doesn't send an item the guest removed after a failed merge", async () => {
+    saveCopy(GUEST_KEY, [makeItem(20, 2), makeItem(21, 1)], null);
+    mergeGuestCart.mockResolvedValueOnce({ ok: false });
+    const { useCart, showAccountCart, showGuestCart } = await loadPageAs("asha", []);
+    showGuestCart();
+    useCart.getState().removeItem("1-20");
+
+    showAccountCart("asha");
+    await settle();
+
+    const [first, second] = mergeGuestCart.mock.calls;
+    expect(second).toEqual([first[0], [{ variantId: 21, quantity: 1 }]]);
+    expect(mergeGuestCart).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps what is added after a log out during the merge", async () => {
+    const merge = defer<ChangeAccountCartResult>();
+    mergeGuestCart.mockReturnValueOnce(merge.promise);
+    const { useCart, quantities, showAccountCart, showGuestCart } = await loadPage();
+    showAccountCart("asha");
+    showGuestCart();
+    useCart.getState().addItem(product, variant, 1);
+    useCart.getState().updateQuantity("1-20", 3);
+
+    merge.resolve({ ok: true });
+    await settle();
+
+    expect(quantities()).toEqual([
+      [20, 1],
+      [10, 1],
+    ]);
+    expect(saved.get(GUEST_KEY)).toContain('"variantId":10');
+    expect(mergeGuestCart).toHaveBeenCalledTimes(1);
   });
 });

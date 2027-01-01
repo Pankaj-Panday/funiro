@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { getInitialKey } from "@/lib/account-mode";
+import { createListStatus } from "@/lib/list-status";
 import { syncAcrossTabs } from "@/lib/sync-across-tabs";
 
 type WishlistState = {
@@ -53,15 +54,4 @@ export const useWishlist = create<WishlistState>()(
 
 syncAcrossTabs(useWishlist);
 
-// Whether the list above is the real one yet, so the page doesn't call it empty too early.
-// A store of its own, because every change to the one above is saved in the browser.
-type WishlistStatus = { status: "pending" | "ready" | "failed" };
-
-export const useWishlistStatus = create<WishlistStatus>()(() => ({ status: "pending" }));
-
-// Once the list has been ready, a later failed load changes nothing.
-export function markWishlistFailed() {
-  if (useWishlistStatus.getState().status === "pending") {
-    useWishlistStatus.setState({ status: "failed" });
-  }
-}
+export const useWishlistStatus = createListStatus();

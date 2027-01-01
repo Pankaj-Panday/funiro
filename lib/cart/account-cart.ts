@@ -6,21 +6,21 @@ import { z } from "zod";
 import { db } from "@/db";
 import { cartItems, mergedGuestCarts, productVariants } from "@/db/schema";
 import { getAccountUserId } from "@/lib/auth/get-account-user-id";
-import { variantIdSchema } from "@/lib/cart/cart-item-id";
 import { cartVariantFields, toCartProductDetails } from "@/lib/cart/cart-product-details";
 import { cleanGuestCartLines, type GuestCartLine } from "@/lib/cart/guest-cart-lines";
 import { fitQuantity } from "@/lib/cart/refresh-cart-items";
+import { idSchema } from "@/lib/id-schema";
 import type { AccountCartItem } from "@/types/cart/cart.types";
 
 export type GetAccountCartResult = { ok: true; items: AccountCartItem[] } | { ok: false };
 export type ChangeAccountCartResult = { ok: boolean };
 
 const setItemSchema = z.object({
-  variantId: variantIdSchema,
+  variantId: idSchema,
   quantity: z.number().int().min(0).max(999),
 });
 const addItemSchema = z.object({
-  variantId: variantIdSchema,
+  variantId: idSchema,
   amount: z.number().int().min(1).max(999),
 });
 

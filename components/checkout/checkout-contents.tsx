@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { type FieldErrors, useForm } from "react-hook-form";
 
-import CartEmpty from "@/components/cart/cart-empty";
+import CartWithoutItems from "@/components/cart/cart-without-items";
+import LoweredNote from "@/components/cart/lowered-note";
 import MaskReveal from "@/components/shared/mask-reveal";
 import Reveal from "@/components/shared/reveal";
 import TotalBar from "@/components/shared/total-bar";
@@ -15,6 +16,7 @@ import { type CheckoutSectionId, checkoutSections } from "@/constants/checkout/c
 import { AFTER_HEADING } from "@/constants/shared/motion.constants";
 import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 import { checkoutSchema, type CheckoutValues } from "@/lib/checkout/checkout-schema";
@@ -63,6 +65,7 @@ export default function CheckoutContents() {
   const items = useCart((state) => state.items);
   const clearCart = useCart((state) => state.clear);
   useCartRefresh();
+  useLoweredNotes();
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [open, setOpen] = useState<CheckoutSectionId[]>(checkoutSections.map(({ id }) => id));
 
@@ -123,7 +126,7 @@ export default function CheckoutContents() {
 
             {view === "empty" && (
               <div className="content-container">
-                <CartEmpty className="bg-surface min-h-130" />
+                <CartWithoutItems className="bg-surface min-h-130" />
               </div>
             )}
 
@@ -141,6 +144,10 @@ export default function CheckoutContents() {
                     >
                       Contact · Delivery · Payment
                     </Reveal>
+                    {/* Outside the order summary, which is collapsed below lg. */}
+                    {items.map((item) => (
+                      <LoweredNote key={item.id} item={item} delay={AFTER_HEADING} showName />
+                    ))}
                   </div>
 
                   <form

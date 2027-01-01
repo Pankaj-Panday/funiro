@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-// The largest value a Postgres integer column holds.
-const MAX_INTEGER = 2_147_483_647;
+import { isValidId } from "@/lib/is-valid-id";
 
 // An id that comes from the browser.
-export const idSchema = z.number().int().positive().max(MAX_INTEGER);
+export const idSchema = z.custom<number>(isValidId);

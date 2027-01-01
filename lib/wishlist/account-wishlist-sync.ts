@@ -1,6 +1,7 @@
+import { markListFailed } from "@/lib/list-status";
 import { getAccountWishlist, setAccountWishlistItem } from "@/lib/wishlist/account-wishlist";
 import { mergeGuestWishlistCopy } from "@/lib/wishlist/merge-guest-wishlist-copy";
-import { markWishlistFailed, useWishlist, useWishlistStatus } from "@/lib/wishlist/wishlist-store";
+import { useWishlist, useWishlistStatus } from "@/lib/wishlist/wishlist-store";
 
 // Null when the wishlist couldn't be loaded.
 async function fetchIds() {
@@ -53,7 +54,8 @@ export function createAccountWishlistSync(userId: string) {
 
   async function mergeGuest() {
     wantsMerge = false;
-    await mergeGuestWishlistCopy();
+    // More was added to the guest wishlist than was sent: the rest goes next.
+    if (await mergeGuestWishlistCopy()) wantsMerge = true;
   }
 
   async function saveNext() {
@@ -107,7 +109,7 @@ export function createAccountWishlistSync(userId: string) {
     // After a log out in another tab the store has no owner, and must not get the list back.
     const isShown = useWishlist.getState().userId === userId;
     if (needsRestore && isShown) useWishlist.setState({ ids: confirmedIds });
-    markWishlistFailed();
+    markListFailed(useWishlistStatus);
   }
 
   return {
@@ -124,6 +126,8 @@ export function createAccountWishlistSync(userId: string) {
     },
 
     load() {
+      // A merge that failed earlier is tried again.
+      wantsMerge = true;
       wantsLoad = true;
       work();
     },
