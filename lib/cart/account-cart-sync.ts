@@ -70,6 +70,9 @@ export function createAccountCartSync(userId: string) {
   let stopped = false;
   let working = false;
 
+  // False after a log out in another tab: the store has no owner then, and must not get this cart back.
+  const isShown = () => useCart.getState().userId === userId;
+
   // The only place that sends requests, one at a time, so they can't overtake each other.
   async function work() {
     if (!started || working) return;
@@ -105,7 +108,7 @@ export function createAccountCartSync(userId: string) {
     unsaved.clear();
     needsRestore = true;
     wantsLoad = true;
-    useCart.setState({ saveFailed: true });
+    if (isShown()) useCart.setState({ saveFailed: true });
   }
 
   function needsLoadAfter(variantId: number, { item, added }: CartChange) {
@@ -151,7 +154,9 @@ export function createAccountCartSync(userId: string) {
     }
 
     if (savedItems) confirmedItems = toCartItems(savedItems, shownItems);
-    if (savedItems || needsRestore) useCart.setState({ items: confirmedItems, userId });
+    if (savedItems || (needsRestore && isShown())) {
+      useCart.setState({ items: confirmedItems, userId });
+    }
     needsRestore = false;
   }
 

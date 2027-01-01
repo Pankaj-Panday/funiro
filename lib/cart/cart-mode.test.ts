@@ -397,6 +397,22 @@ describe("switching carts", () => {
     expect(saved.has(GUEST_KEY)).toBe(true);
   });
 
+  it("writes nothing back when another tab logs out during a save", async () => {
+    const { useCart, quantities } = await loadPageAs("asha", [makeItem(10, 1)]);
+    const save = defer<ChangeAccountCartResult>();
+    setAccountCartItem.mockReturnValueOnce(save.promise);
+    getAccountCart.mockResolvedValue({ ok: false });
+    useCart.getState().updateQuantity("1-10", 2);
+
+    saved.delete(ACCOUNT_KEY);
+    sendStorageEvent({ key: ACCOUNT_KEY, newValue: null });
+    save.resolve({ ok: false });
+    await settle();
+
+    expect(quantities()).toEqual([]);
+    expect(saved.has(ACCOUNT_KEY)).toBe(false);
+  });
+
   it("writes nothing back when another tab logs out", async () => {
     // Not merged, so there is a guest cart that could be overwritten.
     mergeGuestCart.mockResolvedValue({ ok: false });
