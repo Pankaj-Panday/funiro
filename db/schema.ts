@@ -1,9 +1,10 @@
 // The database tables. Column names are written in camelCase here and stored in snake_case
 // (see `casing` in db/index.ts and drizzle.config.ts).
 
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -265,6 +266,43 @@ export const verifications = pgTable(
   (t) => [index().on(t.identifier)],
 );
 
+// Logged-in users' carts; a guest's cart stays in the browser. Price and stock are left out on
+// purpose: they are read from the variant each time, so a cart never holds an old price.
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    variantId: integer()
+      .notNull()
+      .references(() => productVariants.id, { onDelete: "cascade" }),
+    quantity: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // One row per variant, so adding the same one again raises its quantity.
+    primaryKey({ columns: [t.userId, t.variantId] }),
+    index().on(t.variantId),
+    check("cart_items_quantity_positive", sql`${t.quantity} > 0`),
+  ],
+);
+
+// A wishlist saves the product, not one colour or size of it.
+export const wishlistItems = pgTable(
+  "wishlist_items",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.productId] }), index().on(t.productId)],
+);
+
 // Relations for db.query (the relational API). TypeScript only: they add no columns or migrations.
 
 export const categoriesRelations = relations(categories, ({ many }) => ({
@@ -306,6 +344,8 @@ export const productImagesRelations = relations(productImages, ({ one }) => ({
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
+  cartItems: many(cartItems),
+  wishlistItems: many(wishlistItems),
 }));
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
@@ -314,4 +354,17 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
   user: one(users, { fields: [accounts.userId], references: [users.id] }),
+}));
+
+export const cartItemsRelations = relations(cartItems, ({ one }) => ({
+  user: one(users, { fields: [cartItems.userId], references: [users.id] }),
+  variant: one(productVariants, {
+    fields: [cartItems.variantId],
+    references: [productVariants.id],
+  }),
+}));
+
+export const wishlistItemsRelations = relations(wishlistItems, ({ one }) => ({
+  user: one(users, { fields: [wishlistItems.userId], references: [users.id] }),
+  product: one(products, { fields: [wishlistItems.productId], references: [products.id] }),
 }));
