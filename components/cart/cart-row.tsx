@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
@@ -8,6 +9,7 @@ import Reveal from "@/components/shared/reveal";
 import RevealTrigger from "@/components/shared/reveal-trigger";
 import SlidingValue from "@/components/shared/sliding-value";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { AFTER_HEADING, EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
 import { useCart } from "@/lib/cart/cart-store";
 import { cn } from "@/lib/utils";
@@ -108,17 +110,19 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
             </div>
           </div>
 
-          <div className="mt-auto flex items-center gap-6 pt-4">
+          <div className="mt-auto flex items-center justify-between pt-4">
             <QuantityStepper item={item} />
-            <Button
-              variant="text"
-              size="none"
-              aria-label={`Remove ${name} from cart`}
-              onClick={() => removeItem(id)}
-              className="text-muted-foreground decoration-ring font-normal underline underline-offset-4"
-            >
-              Remove
-            </Button>
+            <Tooltip label="Remove">
+              <Button
+                variant="ghost"
+                size="none"
+                aria-label={`Remove ${name} from cart`}
+                onClick={() => removeItem(id)}
+                className="text-muted-foreground -mr-3 size-11 lg:size-10"
+              >
+                <Trash2 strokeWidth={1.5} className="size-4.5" />
+              </Button>
+            </Tooltip>
           </div>
         </Reveal>
       </RevealTrigger>
