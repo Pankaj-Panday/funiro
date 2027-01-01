@@ -9,6 +9,7 @@ import TotalBar from "@/components/shared/total-bar";
 import { AFTER_HEADING, cascadeDelay, STAGGER } from "@/constants/shared/motion.constants";
 import { useCartRefresh } from "@/hooks/use-cart-refresh";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
 
@@ -16,6 +17,7 @@ import CartEmpty from "./cart-empty";
 import CartRow from "./cart-row";
 import CartSummary from "./cart-summary";
 import CheckoutLink from "./checkout-link";
+import SaveFailed from "./save-failed";
 
 const formatCount = (count: number) => `${count} ${count === 1 ? "item" : "items"}`;
 
@@ -24,9 +26,11 @@ export default function CartContents() {
   const hydrated = useHydrated();
   const totals = getCartTotals(items);
   useCartRefresh();
+  useLoweredNotes();
 
   return (
     <section className="min-h-130 pt-10">
+      <SaveFailed className="content-container pb-6" />
       {/* The saved cart only exists in the browser, so wait for it instead of flashing an empty one. */}
       {hydrated && (
         <AnimatePresence mode="wait">

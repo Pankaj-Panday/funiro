@@ -1,6 +1,6 @@
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 
-import { demoAccounts } from "@/constants/auth/demo-accounts.constants";
+import { isDemoEmail } from "./is-demo-email";
 
 // Logging in and out, and reading your own session.
 const openPaths = ["/sign-in/", "/sign-up/", "/sign-out", "/get-session", "/callback/", "/error"];
@@ -12,7 +12,7 @@ export const protectDemoAccounts = createAuthMiddleware(async (ctx) => {
   if (openPaths.some((path) => ctx.path.startsWith(path))) return;
 
   const session = await getSessionFromCtx(ctx);
-  if (demoAccounts.some((account) => account.email === session?.user.email)) {
+  if (isDemoEmail(session?.user.email)) {
     throw new APIError("FORBIDDEN", {
       code: "DEMO_ACCOUNT",
       message: "The demo accounts can't be changed.",

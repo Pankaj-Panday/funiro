@@ -10,6 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cascadeDelay, SHEET_CONTENT_DELAY, STAGGER } from "@/constants/shared/motion.constants";
 import { useCartRefresh } from "@/hooks/use-cart-refresh";
+import { useLoweredNotes } from "@/hooks/use-lowered-notes";
 import { useCartSheet } from "@/lib/cart/cart-sheet-store";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartTotals } from "@/lib/cart/cart-totals";
@@ -19,6 +20,7 @@ import CartRow from "./cart-row";
 import CartTotals from "./cart-totals";
 import CheckoutLink from "./checkout-link";
 import DeliveryProgress from "./delivery-progress";
+import SaveFailed from "./save-failed";
 
 // A quick view of the cart over the current page; the full page is one link away.
 export default function CartSheet() {
@@ -28,6 +30,7 @@ export default function CartSheet() {
   const totals = getCartTotals(items);
   const open = openOn === pathname;
   useCartRefresh(open);
+  useLoweredNotes(open);
 
   return (
     <Sheet open={open} onOpenChange={(open) => !open && close()}>
@@ -45,6 +48,8 @@ export default function CartSheet() {
             )}
           </SheetTitle>
         </SheetHeader>
+
+        <SaveFailed className="px-6 pt-5" />
 
         <AnimatePresence mode="wait">
           {items.length === 0 ? (

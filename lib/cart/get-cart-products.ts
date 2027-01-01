@@ -1,11 +1,12 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { productVariants } from "@/db/schema";
-import { getCartItemId, variantIdSchema } from "@/lib/cart/cart-item-id";
+import { variantIdSchema } from "@/lib/cart/cart-item-id";
+import { cartVariantFields, toCartProductDetails } from "@/lib/cart/cart-product-details";
 import type { CartProductDetails } from "@/types/cart/cart.types";
 
 export type GetCartProductsResult = { ok: true; products: CartProductDetails[] } | { ok: false };
@@ -24,42 +25,10 @@ export async function getCartProducts(variantIds: number[]): Promise<GetCartProd
   try {
     const variants = await db.query.productVariants.findMany({
       where: inArray(productVariants.id, parsed.data),
-      columns: {
-        id: true,
-        color: true,
-        colorHex: true,
-        size: true,
-        price: true,
-        stock: true,
-      },
-      with: {
-        product: {
-          columns: { id: true, slug: true, name: true },
-          with: {
-            category: { columns: { name: true } },
-            // The main photo of each colour.
-            images: { columns: { color: true, url: true }, where: (t) => eq(t.position, 0) },
-          },
-        },
-      },
+      ...cartVariantFields,
     });
 
-    const products = variants.map(({ product, ...variant }) => ({
-      id: getCartItemId(product.id, variant.id),
-      productId: product.id,
-      variantId: variant.id,
-      slug: product.slug,
-      name: product.name,
-      category: product.category.name,
-      image: product.images.find((image) => image.color === variant.color)?.url ?? null,
-      price: variant.price,
-      color: variant.color,
-      colorHex: variant.colorHex,
-      size: variant.size,
-      stock: variant.stock,
-    }));
-
-    return { ok: true, products };
+    return { ok: true, products: variants.map(toCartProductDetails) };
   } catch (error) {
     console.error("cart products failed", error);
     return { ok: false };

@@ -34,4 +34,12 @@ describe("adding to the cart", () => {
 
     expect(useCart.getState().items[0]).toMatchObject({ quantity: 2, lowered: false });
   });
+
+  it("shows the note once, then keeps the lowered quantity", () => {
+    useCart.getState().addItem(product, variant, 2);
+    useCart.getState().addItem(product, variant, 1);
+    useCart.getState().clearLoweredNotes();
+
+    expect(useCart.getState().items[0]).toMatchObject({ quantity: 2, lowered: false });
+  });
 });

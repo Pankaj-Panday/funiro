@@ -11,7 +11,7 @@ import RevealTrigger from "@/components/shared/reveal-trigger";
 import SlidingValue from "@/components/shared/sliding-value";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
-import { AFTER_HEADING, EASE_EXPO_OUT } from "@/constants/shared/motion.constants";
+import { AFTER_HEADING, EASE_EXPO_OUT, STAGGER } from "@/constants/shared/motion.constants";
 import { useCart } from "@/lib/cart/cart-store";
 import { cn } from "@/lib/utils";
 import type { CartItem } from "@/types/cart/cart.types";
@@ -142,9 +142,13 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
 
         {/* A row of its own, so the details above stay put when it opens. */}
         <Collapse open={Boolean(lowered)}>
-          <p className="bg-primary/15 text-dark mt-4 rounded-sm px-3 py-2 text-sm font-medium">
-            Only {stock} left
-          </p>
+          <Reveal
+            as="p"
+            delay={AFTER_HEADING + STAGGER}
+            className="bg-primary/15 text-dark mt-4 rounded-sm px-3 py-2 text-sm font-medium"
+          >
+            Only {stock} in stock, so we set your quantity to {stock}.
+          </Reveal>
         </Collapse>
       </RevealTrigger>
     </motion.li>

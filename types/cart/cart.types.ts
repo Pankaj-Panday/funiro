@@ -20,3 +20,6 @@ export interface CartItem {
 
 // What the server knows about a cart line; the quantity is the user's.
 export type CartProductDetails = Omit<CartItem, "quantity" | "lowered">;
+
+// A line of a logged-in user's cart as the server saved it.
+export type AccountCartItem = CartProductDetails & { quantity: number };

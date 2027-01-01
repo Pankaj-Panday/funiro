@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 
 import { variantIdSchema } from "@/lib/cart/cart-item-id";
+import { loadAccountCart } from "@/lib/cart/cart-mode";
 import { useCart } from "@/lib/cart/cart-store";
 import { getCartProducts } from "@/lib/cart/get-cart-products";
 
-async function refreshCart() {
+async function refreshGuestCart() {
   const requestedIds = useCart.getState().items.map((item) => item.variantId);
   if (requestedIds.length === 0) return;
 
@@ -14,6 +15,8 @@ async function refreshCart() {
 
   try {
     const result = await getCartProducts(validIds);
+    // Logged in while waiting: the answer is about the guest cart, which is no longer shown.
+    if (useCart.getState().userId !== null) return;
     if (result.ok) useCart.getState().refresh(requestedIds, result.products);
   } catch (error) {
     // The saved copy stays on screen.
@@ -21,9 +24,10 @@ async function refreshCart() {
   }
 }
 
-// The saved cart is a copy from when each item was added, so this corrects it whenever it is shown.
+// The cart in the browser is a saved copy, so this corrects it whenever it is shown.
 export function useCartRefresh(active = true) {
   useEffect(() => {
-    if (active) refreshCart();
+    if (!active) return;
+    if (!loadAccountCart()) refreshGuestCart();
   }, [active]);
 }
