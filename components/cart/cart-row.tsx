@@ -147,7 +147,7 @@ export default function CartRow({ item, delay = 0, compact = false, onNavigate }
             delay={AFTER_HEADING + STAGGER}
             className="bg-primary/15 text-dark mt-4 rounded-sm px-3 py-2 text-sm font-medium"
           >
-            Only {stock} in stock, so we set your quantity to {stock}.
+            Only {stock} in stock, so we lowered your quantity to {stock}.
           </Reveal>
         </Collapse>
       </RevealTrigger>
