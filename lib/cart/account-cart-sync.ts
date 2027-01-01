@@ -1,5 +1,6 @@
 import { addAccountCartItem, getAccountCart, setAccountCartItem } from "@/lib/cart/account-cart";
 import { useCart } from "@/lib/cart/cart-store";
+import { mergeGuestCopy } from "@/lib/cart/merge-guest-copy";
 import { refreshCartItems } from "@/lib/cart/refresh-cart-items";
 import type { AccountCartItem, CartItem } from "@/types/cart/cart.types";
 
@@ -62,6 +63,7 @@ export function createAccountCartSync(userId: string) {
   const unsaved = new Map<number, CartChange>();
   // The cart as the server last confirmed it, to go back to when a save and a load both fail.
   let confirmedItems = useCart.getState().items;
+  let wantsMerge = false;
   let wantsLoad = false;
   let needsRestore = false;
   let started = false;
@@ -73,11 +75,17 @@ export function createAccountCartSync(userId: string) {
     if (!started || working) return;
 
     working = true;
-    while (!stopped && (unsaved.size > 0 || wantsLoad)) {
-      if (unsaved.size > 0) await saveNext();
+    while (!stopped && (wantsMerge || unsaved.size > 0 || wantsLoad)) {
+      if (wantsMerge) await mergeGuest();
+      else if (unsaved.size > 0) await saveNext();
       else await loadCart();
     }
     working = false;
+  }
+
+  async function mergeGuest() {
+    wantsMerge = false;
+    await mergeGuestCopy();
   }
 
   async function saveNext() {
@@ -151,8 +159,10 @@ export function createAccountCartSync(userId: string) {
     userId,
 
     // Called once the session confirms the user; changes made before that wait here.
+    // The guest cart goes first, so those changes apply to the merged cart.
     start() {
       started = true;
+      wantsMerge = true;
       wantsLoad = true;
       work();
     },

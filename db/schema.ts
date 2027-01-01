@@ -17,6 +17,7 @@ import {
   text,
   timestamp,
   unique,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 import { type AttributeValue, colorFamilies } from "./seed/content/types";
@@ -287,6 +288,17 @@ export const cartItems = pgTable(
     check("cart_items_quantity_positive", sql`${t.quantity} > 0`),
   ],
 );
+
+// Guest carts already added to an account at login. Merging adds quantities, so a retry or a second
+// tab sending the same cart again would double them.
+export const mergedGuestCarts = pgTable("merged_guest_carts", {
+  // Made by the browser, so a retry carries the same id.
+  id: uuid().primaryKey(),
+  userId: text()
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  mergedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 // A wishlist saves the product, not one colour or size of it.
 export const wishlistItems = pgTable(

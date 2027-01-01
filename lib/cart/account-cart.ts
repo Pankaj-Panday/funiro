@@ -1,14 +1,15 @@
 "use server";
 
-import { and, asc, eq, type SQL, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { cartItems, productVariants } from "@/db/schema";
+import { cartItems, mergedGuestCarts, productVariants } from "@/db/schema";
 import { getSession } from "@/lib/auth/get-session";
 import { isDemoEmail } from "@/lib/auth/is-demo-email";
 import { variantIdSchema } from "@/lib/cart/cart-item-id";
 import { cartVariantFields, toCartProductDetails } from "@/lib/cart/cart-product-details";
+import { cleanGuestCartLines, type GuestCartLine } from "@/lib/cart/guest-cart-lines";
 import { fitQuantity } from "@/lib/cart/refresh-cart-items";
 import type { AccountCartItem } from "@/types/cart/cart.types";
 
@@ -22,6 +23,12 @@ const setItemSchema = z.object({
 const addItemSchema = z.object({
   variantId: variantIdSchema,
   amount: z.number().int().min(1).max(999),
+});
+
+const mergeSchema = z.object({
+  guestCartId: z.uuid(),
+  // Each line is checked on its own, so a bad one doesn't fail the rest.
+  lines: z.array(z.unknown()).max(100),
 });
 
 // Many visitors share the demo accounts, so those have no cart here.
@@ -56,7 +63,7 @@ export async function getAccountCart(): Promise<GetAccountCartResult> {
   }
 }
 
-// The steps both changes below share: who is asking, and what to answer when it fails.
+// The steps the changes below share: who is asking, and what to answer when it fails.
 async function changeCart(
   change: (userId: string) => Promise<boolean>,
 ): Promise<ChangeAccountCartResult> {
@@ -143,4 +150,58 @@ export async function addAccountCartItem(
     await saveCartItem(userId, change.variantId, fitQuantity(change.amount, stock), total);
     return true;
   });
+}
+
+// Adds a guest cart to the account at login. The sums aren't lowered to the stock here: loading the
+// cart does that and tells the customer.
+export async function mergeGuestCart(
+  guestCartId: string,
+  lines: GuestCartLine[],
+): Promise<ChangeAccountCartResult> {
+  const parsed = mergeSchema.safeParse({ guestCartId, lines });
+  if (!parsed.success) return { ok: false };
+  const id = parsed.data.guestCartId;
+  const cleanLines = cleanGuestCartLines(parsed.data.lines);
+
+  return changeCart(async (userId) => {
+    if (await isMerged(id)) return true;
+
+    const knownLines = await dropUnknownVariants(cleanLines);
+    if (knownLines.length === 0) return true;
+
+    // One transaction. If another tab merged this cart a moment ago, the id is taken and nothing
+    // is added.
+    await db.batch([
+      db.insert(mergedGuestCarts).values({ id, userId }),
+      db
+        .insert(cartItems)
+        .values(knownLines.map((line) => ({ userId, ...line })))
+        .onConflictDoUpdate({
+          target: [cartItems.userId, cartItems.variantId],
+          set: { quantity: sql`${cartItems.quantity} + excluded.quantity` },
+        }),
+    ]);
+    return true;
+  });
+}
+
+async function isMerged(guestCartId: string) {
+  const merged = await db
+    .select({ id: mergedGuestCarts.id })
+    .from(mergedGuestCarts)
+    .where(eq(mergedGuestCarts.id, guestCartId));
+  return merged.length > 0;
+}
+
+async function dropUnknownVariants(lines: GuestCartLine[]) {
+  // inArray with an empty list is invalid SQL.
+  if (lines.length === 0) return [];
+
+  const variantIds = lines.map((line) => line.variantId);
+  const variants = await db
+    .select({ id: productVariants.id })
+    .from(productVariants)
+    .where(inArray(productVariants.id, variantIds));
+  const knownIds = new Set(variants.map((variant) => variant.id));
+  return lines.filter((line) => knownIds.has(line.variantId));
 }

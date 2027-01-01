@@ -3,13 +3,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountCartItem } from "@/types/cart/cart.types";
 
 import type { ChangeAccountCartResult, GetAccountCartResult } from "./account-cart";
+import type { GuestCartLine } from "./guest-cart-lines";
 
 const getAccountCart = vi.fn<() => Promise<GetAccountCartResult>>();
 const setAccountCartItem =
   vi.fn<(variantId: number, quantity: number) => Promise<ChangeAccountCartResult>>();
 const addAccountCartItem =
   vi.fn<(variantId: number, amount: number) => Promise<ChangeAccountCartResult>>();
-vi.mock("./account-cart", () => ({ getAccountCart, setAccountCartItem, addAccountCartItem }));
+const mergeGuestCart =
+  vi.fn<(guestCartId: string, lines: GuestCartLine[]) => Promise<ChangeAccountCartResult>>();
+vi.mock("./account-cart", () => ({
+  getAccountCart,
+  setAccountCartItem,
+  addAccountCartItem,
+  mergeGuestCart,
+}));
 
 const makeItem = (variantId: number, quantity: number, stock = 9): AccountCartItem => ({
   id: `1-${variantId}`,
@@ -38,6 +46,7 @@ const variant = { id: 10, price: 1000, stock: 9, color: "Oak", colorHex: "#b08a5
 
 const GUEST_KEY = "funiro-cart";
 const ACCOUNT_KEY = "funiro-account-cart";
+const GUEST_ID_KEY = "funiro-guest-cart-id";
 
 let saved: Map<string, string>;
 let sendStorageEvent: (event: { key: string | null; newValue: string | null }) => void;
@@ -88,6 +97,7 @@ beforeEach(() => {
   getAccountCart.mockReset().mockResolvedValue({ ok: true, items: [] });
   setAccountCartItem.mockReset().mockResolvedValue({ ok: true });
   addAccountCartItem.mockReset().mockResolvedValue({ ok: true });
+  mergeGuestCart.mockReset().mockResolvedValue({ ok: true });
 });
 
 describe("saving the account cart", () => {
@@ -185,6 +195,7 @@ describe("adding to the account cart", () => {
     getAccountCart.mockReturnValueOnce(firstLoad.promise);
     const { useCart, quantities, showAccountCart } = await loadPage();
     showAccountCart("asha");
+    await settle();
 
     useCart.getState().addItem(product, variant, 1);
     getAccountCart.mockResolvedValue({ ok: true, items: [makeItem(10, 4)] });
@@ -345,9 +356,7 @@ describe("switching carts", () => {
     expect(saved.get(ACCOUNT_KEY)).not.toContain("asha");
   });
 
-  it("leaves the guest cart alone and shows it again after a log out", async () => {
-    saveCopy(GUEST_KEY, [makeItem(20, 1)], null);
-    const guestCopy = saved.get(GUEST_KEY);
+  it("removes the account cart after a log out and ignores late answers", async () => {
     const page = await loadPageAs("asha", [makeItem(10, 1)]);
     expect(page.quantities()).toEqual([[10, 1]]);
 
@@ -358,8 +367,7 @@ describe("switching carts", () => {
     lateAnswer.resolve({ ok: true, items: [makeItem(10, 7)] });
     await settle();
 
-    expect(page.quantities()).toEqual([[20, 1]]);
-    expect(saved.get(GUEST_KEY)).toBe(guestCopy);
+    expect(page.quantities()).toEqual([]);
     expect(saved.has(ACCOUNT_KEY)).toBe(false);
   });
 
@@ -385,9 +393,13 @@ describe("switching carts", () => {
     await settle();
 
     expect(setAccountCartItem).not.toHaveBeenCalled();
+    expect(mergeGuestCart).not.toHaveBeenCalled();
+    expect(saved.has(GUEST_KEY)).toBe(true);
   });
 
   it("writes nothing back when another tab logs out", async () => {
+    // Not merged, so there is a guest cart that could be overwritten.
+    mergeGuestCart.mockResolvedValue({ ok: false });
     saveCopy(GUEST_KEY, [makeItem(20, 1)], null);
     const guestCopy = saved.get(GUEST_KEY);
     const { quantities, showGuestCart } = await loadPageAs("asha", [makeItem(10, 1)]);
@@ -400,5 +412,145 @@ describe("switching carts", () => {
 
     showGuestCart();
     expect(quantities()).toEqual([[20, 1]]);
+  });
+});
+
+describe("merging the guest cart", () => {
+  const guestLines = [{ variantId: 20, quantity: 2 }];
+
+  beforeEach(() => saveCopy(GUEST_KEY, [makeItem(20, 2)], null));
+
+  it("sends it once with an id, then removes it from the browser", async () => {
+    const { quantities, showAccountCart, showGuestCart } = await loadPageAs("asha", [
+      makeItem(20, 5),
+    ]);
+
+    expect(mergeGuestCart.mock.calls).toEqual([[expect.any(String), guestLines]]);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+    expect(saved.has(GUEST_ID_KEY)).toBe(false);
+    expect(quantities()).toEqual([[20, 5]]);
+
+    showAccountCart("asha");
+    await settle();
+    expect(mergeGuestCart).toHaveBeenCalledTimes(1);
+
+    showGuestCart();
+    expect(quantities()).toEqual([]);
+  });
+
+  it("keeps it when the merge fails, and retries with the same id", async () => {
+    mergeGuestCart.mockRejectedValueOnce(new Error("offline"));
+    const { useCart } = await loadPageAs("asha", []);
+    expect(saved.has(GUEST_KEY)).toBe(true);
+    expect(useCart.getState().saveFailed).toBe(false);
+
+    await loadPageAs("asha", []);
+
+    const [first, second] = mergeGuestCart.mock.calls;
+    expect(second).toEqual(first);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+  });
+
+  it("gives items added later in an unaware tab a new id", async () => {
+    const { showAccountCart } = await loadPageAs("asha", []);
+    saveCopy(GUEST_KEY, [makeItem(21, 1)], null);
+
+    showAccountCart("asha");
+    await settle();
+
+    const [first, second] = mergeGuestCart.mock.calls;
+    expect(second[1]).toEqual([{ variantId: 21, quantity: 1 }]);
+    expect(second[0]).not.toBe(first[0]);
+  });
+
+  it("merges before the queued changes and the load", async () => {
+    saveCopy(ACCOUNT_KEY, [makeItem(10, 1)], "asha");
+    const merge = defer<ChangeAccountCartResult>();
+    mergeGuestCart.mockReturnValueOnce(merge.promise);
+    const { useCart, showAccountCart } = await loadPage();
+    useCart.getState().updateQuantity("1-10", 2);
+
+    showAccountCart("asha");
+    await settle();
+    expect(mergeGuestCart).toHaveBeenCalledTimes(1);
+    expect(setAccountCartItem).not.toHaveBeenCalled();
+    expect(getAccountCart).not.toHaveBeenCalled();
+
+    merge.resolve({ ok: true });
+    await settle();
+    expect(setAccountCartItem.mock.calls).toEqual([[10, 2]]);
+    expect(getAccountCart).toHaveBeenCalled();
+  });
+
+  it("keeps the guest items on screen until the account cart has loaded", async () => {
+    const load = defer<GetAccountCartResult>();
+    getAccountCart.mockReturnValueOnce(load.promise);
+    const { quantities, showAccountCart } = await loadPage();
+
+    showAccountCart("asha");
+    expect(quantities()).toEqual([[20, 2]]);
+    await settle();
+    expect(quantities()).toEqual([[20, 2]]);
+
+    load.resolve({ ok: true, items: [makeItem(10, 1), makeItem(20, 3)] });
+    await settle();
+    expect(quantities()).toEqual([
+      [10, 1],
+      [20, 3],
+    ]);
+  });
+
+  it("is gone when the merge succeeds after a log out", async () => {
+    const merge = defer<ChangeAccountCartResult>();
+    mergeGuestCart.mockReturnValueOnce(merge.promise);
+    const { quantities, showAccountCart, showGuestCart } = await loadPage();
+    showAccountCart("asha");
+    showGuestCart();
+    expect(quantities()).toEqual([[20, 2]]);
+
+    merge.resolve({ ok: true });
+    await settle();
+
+    expect(quantities()).toEqual([]);
+    expect(saved.has(GUEST_KEY)).toBe(false);
+    expect(getAccountCart).not.toHaveBeenCalled();
+  });
+
+  it("doesn't touch the next user's cart when it succeeds late", async () => {
+    const merge = defer<ChangeAccountCartResult>();
+    mergeGuestCart.mockReturnValueOnce(merge.promise);
+    const { quantities, showAccountCart } = await loadPage();
+    showAccountCart("asha");
+
+    getAccountCart.mockResolvedValue({ ok: true, items: [makeItem(11, 1)] });
+    showAccountCart("ravi");
+    expect(quantities()).toEqual([]);
+    await settle();
+    merge.resolve({ ok: true });
+    await settle();
+
+    expect(quantities()).toEqual([[11, 1]]);
+  });
+
+  it("sends nothing when there is no guest cart", async () => {
+    saveCopy(GUEST_KEY, [], null);
+    await loadPageAs("asha", []);
+    saved.delete(GUEST_KEY);
+    await loadPageAs("asha", []);
+
+    expect(mergeGuestCart).not.toHaveBeenCalled();
+  });
+
+  it("still loads the account cart when the browser blocks localStorage", async () => {
+    vi.stubGlobal("window", {
+      get localStorage() {
+        throw new Error("blocked");
+      },
+      addEventListener: () => {},
+    });
+    const { quantities } = await loadPageAs("asha", [makeItem(10, 1)]);
+
+    expect(mergeGuestCart).not.toHaveBeenCalled();
+    expect(quantities()).toEqual([[10, 1]]);
   });
 });

@@ -6,6 +6,7 @@ import {
   onCartChange,
   useCart,
 } from "@/lib/cart/cart-store";
+import type { CartItem } from "@/types/cart/cart.types";
 
 // The store shows one of two carts: the guest's, kept only in the browser, or the logged-in
 // user's, kept on the server. Null in guest mode.
@@ -21,8 +22,10 @@ function resumeAccountCart() {
 
 export function showAccountCart(userId: string) {
   if (accountSync?.userId !== userId) {
+    // Kept on screen until the account cart has loaded, so the cart doesn't flash empty.
+    const guestItems = accountSync ? [] : useCart.getState().items;
     accountSync?.stop();
-    openAccountCopy(userId);
+    openAccountCopy(userId, guestItems);
     accountSync = createAccountCartSync(userId);
   }
   accountSync.start();
@@ -42,11 +45,15 @@ export function loadAccountCart() {
 
 // In both functions below, `persist` is missing when the browser blocks localStorage.
 
-function openAccountCopy(userId: string) {
+function openAccountCopy(userId: string, guestItems: CartItem[]) {
   useCart.persist?.setOptions({ name: ACCOUNT_CART_KEY });
   useCart.persist?.rehydrate();
-  // No copy yet, or one that belongs to another user.
-  if (useCart.getState().userId !== userId) useCart.setState({ ...emptyCart(), userId });
+
+  const copyOwner = useCart.getState().userId;
+  if (copyOwner === userId) return;
+  // No copy yet, or one of another user, which is replaced by an empty cart.
+  const items = copyOwner === null ? guestItems : [];
+  useCart.setState({ ...emptyCart(), items, userId });
 }
 
 function openGuestCopy() {
